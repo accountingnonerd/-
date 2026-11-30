@@ -1,0 +1,35 @@
+1
+00:00:00,450 --> 00:00:05,762
+The owner asks: will we make payroll this winter? The answer is already in three reports.
+
+2
+00:00:06,762 --> 00:00:10,986
+Drop in the bank's download, what customers owe, and what the client owes.
+
+3
+00:00:11,986 --> 00:00:18,194
+It reads how late each customer really pays, and puts every invoice in the week it's likely to arrive.
+
+4
+00:00:19,194 --> 00:00:24,186
+It finds payroll, rent and loan payments in the bank's history, and carries them forward.
+
+5
+00:00:25,186 --> 00:00:30,178
+You add what only you know: the owner's cushion, and the tax payment due in January.
+
+6
+00:00:34,778 --> 00:00:39,941
+Now you see the next thirteen weeks. In late January, the cash dips below the cushion.
+
+7
+00:00:40,941 --> 00:00:44,610
+It shows what would close the gap, and the questions to ask the owner.
+
+8
+00:00:45,610 --> 00:00:49,429
+It's free. It runs in your browser, and nothing is ever uploaded.
+
+9
+00:00:50,429 --> 00:00:57,192
+Open the link in the post. Download the tool, or copy the prompt to build your own. Then try the sample first.

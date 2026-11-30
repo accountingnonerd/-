@@ -1,0 +1,42 @@
+/* The tutorial video for "Will the cash last?": node tools/video/make-video.js order-to-cash/03-will-the-cash-last/video/storyboard.js
+   One idea per scene. Each scene: the narration (also the caption), the headline, where the camera looks, and what the cursor does.
+   Times in actions are seconds from the start of the scene. The sample client is Mapleton Landscaping going into winter (sample/). */
+const EP = "order-to-cash/03-will-the-cash-last";
+module.exports = {
+  tool: EP + "/agent/will-the-cash-last.html",
+  url: "will-the-cash-last.html",
+  kicker: "One Painful Problem · Series 2 · Agent 2",
+  voice: "af_heart", speed: 0.95, posterAt: 1.2, toolWidth: 500,
+  scenes: [
+    { card: `<div class="k">One Painful Problem · Series 2 · Agent 2</div><h1>Will the cash last?</h1><p>A free 13-week cash forecast, from three reports you already have.</p>`,
+      vo: "The owner asks: will we make payroll this winter? The answer is already in three reports.", headline: "" },
+    { headline: "Drop in three files.", camera: { target: ".drops", maxScale: 1.9, pad: 18 },
+      vo: "Drop in the bank's download, what customers owe, and what the client owes.",
+      actions: [ { at: 1.2, type: "drop", box: 'label.drop[for="bank-file"]', input: "#bank-file", file: EP + "/sample/mapleton-bank-download.csv", label: "Bank download.csv", ext: "CSV", color: "#2e7d63" },
+                 { at: 2.6, type: "drop", box: 'label.drop[for="ar-file"]', input: "#ar-file", file: EP + "/sample/mapleton-ar-aging-detail.xlsx", label: "A/R aging.xlsx", ext: "XLSX", color: "#1d6f42" },
+                 { at: 4.0, type: "drop", box: 'label.drop[for="ap-file"]', input: "#ap-file", file: EP + "/sample/mapleton-ap-aging-detail.xlsx", label: "A/P aging.xlsx", ext: "XLSX", color: "#1d6f42", wait: true } ] },
+    { headline: "It knows who pays late.", camera: { target: "#customers tbody tr:nth-child(5)", maxScale: 1.9, pad: 20 },
+      vo: "It reads how late each customer really pays, and puts every invoice in the week it's likely to arrive." },
+    { headline: "It finds what repeats.", camera: { target: "#recurring tbody tr:nth-child(2)", maxScale: 1.9, pad: 20 },
+      vo: "It finds payroll, rent and loan payments in the bank's history, and carries them forward.",
+      actions: [ { at: 3.2, type: "camera", target: "#recurring tbody tr:nth-child(5)", maxScale: 1.9, pad: 20, dur: 1.2 } ] },
+    { headline: "You add what it can't know.", camera: { target: 'label[for="cushion"]', maxScale: 1.9, pad: 40 }, cursor: true,
+      vo: "You add what only you know: the owner's cushion, and the tax payment due in January.", hold: 3.6,
+      actions: [ { at: 1.4, type: "type", sel: "#cushion", text: "25,000", dur: 0.8 },
+                 { at: 2.6, type: "camera", target: ".others .orow:first-child", maxScale: 1.9, pad: 30, dur: 0.9 },
+                 { at: 3.9, type: "type", sel: '.oth-date[data-i="0"]', text: "1/15", dur: 0.5, dx: 30 },
+                 { at: 4.9, type: "type", sel: '.oth-desc[data-i="0"]', text: "Estimated tax", dur: 0.8, dx: 30 },
+                 { at: 6.2, type: "type", sel: '.oth-amt[data-i="0"]', text: "-9,500", dur: 0.6, dx: 30 },
+                 { at: 7.0, type: "camera", target: "#new-out", maxScale: 1.6, pad: 120, dur: 0.8 },
+                 { at: 8.3, type: "click", sel: "button.apply-3", dx: 60 } ] },
+    { headline: "See every week ahead.", camera: { target: ".chartbox", maxScale: 1.9, pad: 12 },
+      vo: "Now you see the next thirteen weeks. In late January, the cash dips below the cushion." },
+    { headline: "And what would fix it.", camera: { target: "#levers", maxScale: 1.9, pad: 20 },
+      vo: "It shows what would close the gap, and the questions to ask the owner.",
+      actions: [ { at: 2.6, type: "camera", target: "#questions", maxScale: 1.9, pad: 20, dur: 1.2 } ] },
+    { card: `<h1>Free. Private.<br>Yours to rebuild.</h1><p>It runs in your browser. Your files never leave your computer.</p>`,
+      vo: "It's free. It runs in your browser, and nothing is ever uploaded.", headline: "" },
+    { card: `<div class="k">Get it in three steps</div><div class="steps"><div><span>1</span>Open the link in the post.</div><div><span>2</span>Download the tool, or copy the prompt.</div><div><span>3</span>Try the sample client first.</div></div><div class="path">github.com/accountingnonerd/-<br>› order-to-cash › 03-will-the-cash-last</div>`,
+      vo: "Open the link in the post. Download the tool, or copy the prompt to build your own. Then try the sample first.", headline: "", tail: 1.6 },
+  ],
+};

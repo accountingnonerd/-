@@ -72,6 +72,12 @@ const server = http.createServer((req, res) => { const f = path.join(ROOT, decod
       // motions that lead up to an action start before it
       if (a.type === "click" && !done.has(key + "m") && t >= a.at - (a.move || 0.8)) { done.add(key + "m"); const r = await rectOf(a.sel);
         curFrom = { ...cur }; curT = t; curDur = a.move || 0.8; curTarget = { x: r.x + Math.min(r.w / 2, a.dx ?? 30), y: r.y + r.h / 2 }; }
+      if (a.type === "type" && !done.has(key + "m") && t >= a.at - (a.move || 0.7)) { done.add(key + "m"); const r = await rectOf(a.sel);
+        curFrom = { ...cur }; curT = t; curDur = a.move || 0.7; curTarget = { x: r.x + Math.min(r.w / 2, a.dx ?? 40), y: r.y + r.h / 2 }; }
+      if (a.type === "type" && t >= a.at && !done.has(key)) {       // the text appears letter by letter
+        const n = Math.min(a.text.length, Math.ceil(a.text.length * (t - a.at) / (a.dur || 1.0)));
+        if (n !== a._n) { a._n = n; await tool.$eval(a.sel, (e, v) => { e.value = v; }, a.text.slice(0, n)); if (n === 1) ripple = { ...cur, t }; }
+        if (n === a.text.length) done.add(key); }
       if (a.type === "drop" && !done.has(key + "m") && t >= a.at - 1.1) { done.add(key + "m"); const r = await rectOf(a.box);
         chips.push({ id: "chip" + key, html: `<b style="background:${a.color}">${a.ext}</b>${a.label}`, from: { x: 540, y: 1420 }, to: { x: r.x + r.w / 2, y: r.y + r.h / 2 }, t: t, land: a.at }); }
       if (a.type === "camera" && !done.has(key) && t >= a.at) { done.add(key); await retarget(t, a.target, a.maxScale, a.pad, a.dur, a.fit); }
