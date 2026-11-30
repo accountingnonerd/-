@@ -6128,7 +6128,7 @@
   "status": "COMPUTED",
   "start": "2026-12-01",
   "end": "2027-03-01",
-  "opening": 54503.38,
+  "opening": 50753.38,
   "weeks": [
    {
     "start": "2026-12-01",
@@ -6141,7 +6141,7 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": 11186.84,
-    "closing": 65690.22
+    "closing": 61940.22
    },
    {
     "start": "2026-12-08",
@@ -6154,7 +6154,7 @@
     "recurringOut": -9500.0,
     "otherOut": 0.0,
     "net": -333.47,
-    "closing": 65356.75
+    "closing": 61606.75
    },
    {
     "start": "2026-12-15",
@@ -6167,7 +6167,7 @@
     "recurringOut": -20406.5,
     "otherOut": 0.0,
     "net": -12182.82,
-    "closing": 53173.93
+    "closing": 49423.93
    },
    {
     "start": "2026-12-22",
@@ -6176,11 +6176,11 @@
     "recurringIn": 3250.96,
     "otherIn": 0.0,
     "bills": -722.93,
-    "newOut": -1033.94,
+    "newOut": -1738.41,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 15477.44,
-    "closing": 68651.37
+    "net": 14772.97,
+    "closing": 64196.9
    },
    {
     "start": "2026-12-29",
@@ -6189,11 +6189,11 @@
     "recurringIn": 3250.96,
     "otherIn": 0.0,
     "bills": 0.0,
-    "newOut": -1809.4,
+    "newOut": -2028.15,
     "recurringOut": -22000.0,
     "otherOut": 0.0,
-    "net": -17162.4,
-    "closing": 51488.97
+    "net": -17381.15,
+    "closing": 46815.75
    },
    {
     "start": "2027-01-05",
@@ -6202,11 +6202,11 @@
     "recurringIn": 3250.96,
     "otherIn": 0.0,
     "bills": 0.0,
-    "newOut": -1809.4,
+    "newOut": -2028.15,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 10815.06,
-    "closing": 62304.03
+    "net": 10596.31,
+    "closing": 57412.06
    },
    {
     "start": "2027-01-12",
@@ -6215,11 +6215,11 @@
     "recurringIn": 3250.96,
     "otherIn": 0.0,
     "bills": 0.0,
-    "newOut": -1809.4,
+    "newOut": -2028.15,
     "recurringOut": -29164.0,
     "otherOut": 0.0,
-    "net": -18532.54,
-    "closing": 43771.49
+    "net": -18751.29,
+    "closing": 38660.77
    },
    {
     "start": "2027-01-19",
@@ -6228,11 +6228,11 @@
     "recurringIn": 3250.96,
     "otherIn": 0.0,
     "bills": 0.0,
-    "newOut": -1809.4,
+    "newOut": -2028.15,
     "recurringOut": -742.5,
     "otherOut": 0.0,
-    "net": 9888.96,
-    "closing": 53660.45
+    "net": 9670.21,
+    "closing": 48330.98
    },
    {
     "start": "2027-01-26",
@@ -6241,11 +6241,11 @@
     "recurringIn": 3250.96,
     "otherIn": 0.0,
     "bills": 0.0,
-    "newOut": -1809.4,
+    "newOut": -2028.15,
     "recurringOut": -22000.0,
     "otherOut": 0.0,
-    "net": -11368.54,
-    "closing": 42291.91
+    "net": -11587.29,
+    "closing": 36743.69
    },
    {
     "start": "2027-02-02",
@@ -6254,11 +6254,11 @@
     "recurringIn": 3250.96,
     "otherIn": 0.0,
     "bills": 0.0,
-    "newOut": -1809.4,
+    "newOut": -2028.15,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 10631.46,
-    "closing": 52923.37
+    "net": 10412.71,
+    "closing": 47156.4
    },
    {
     "start": "2027-02-09",
@@ -6267,11 +6267,11 @@
     "recurringIn": 3250.96,
     "otherIn": 0.0,
     "bills": 0.0,
-    "newOut": -1809.4,
+    "newOut": -2028.15,
     "recurringOut": -29164.0,
     "otherOut": 0.0,
-    "net": -18532.54,
-    "closing": 34390.83
+    "net": -18751.29,
+    "closing": 28405.11
    },
    {
     "start": "2027-02-16",
@@ -6280,11 +6280,11 @@
     "recurringIn": 3250.96,
     "otherIn": 0.0,
     "bills": 0.0,
-    "newOut": -1809.4,
+    "newOut": -2028.15,
     "recurringOut": -742.5,
     "otherOut": 0.0,
-    "net": 9888.96,
-    "closing": 44279.79
+    "net": 9670.21,
+    "closing": 38075.32
    },
    {
     "start": "2027-02-23",
@@ -6293,14 +6293,14 @@
     "recurringIn": 3250.96,
     "otherIn": 0.0,
     "bills": 0.0,
-    "newOut": -1809.4,
+    "newOut": -2028.15,
     "recurringOut": -22000.0,
     "otherOut": 0.0,
-    "net": -11368.54,
-    "closing": 32911.25
+    "net": -11587.29,
+    "closing": 26488.03
    }
   ],
-  "low": 32911.25,
+  "low": 26488.03,
   "lowWeek": 13,
   "shortNow": false,
   "shortWeek": null,
@@ -6495,13 +6495,18 @@
   ],
   "repeating": [
    {
+    "key": "cintas uniforms",
+    "count": 3,
+    "total": 3750.0
+   },
+   {
     "key": "western equipment finance",
     "count": 2,
     "total": 4600.0
    }
   ],
   "daysToCollect": 40,
-  "daysToPay": 24,
+  "daysToPay": 22,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
@@ -8485,12 +8490,12 @@
     "newIn": 0.0,
     "recurringIn": 2900.95,
     "otherIn": 0.0,
-    "bills": -9369.53,
+    "bills": -9489.53,
     "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -14043.84,
-    "closing": 76269.97
+    "net": -14163.84,
+    "closing": 76149.97
    },
    {
     "start": "2026-12-15",
@@ -8503,7 +8508,7 @@
     "recurringOut": -742.5,
     "otherOut": 0.0,
     "net": -1479.99,
-    "closing": 74789.98
+    "closing": 74669.98
    },
    {
     "start": "2026-12-22",
@@ -8516,7 +8521,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": 1161.14,
-    "closing": 75951.12
+    "closing": 75831.12
    },
    {
     "start": "2026-12-29",
@@ -8529,7 +8534,7 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": 4677.86,
-    "closing": 80628.98
+    "closing": 80508.98
    },
    {
     "start": "2027-01-05",
@@ -8542,7 +8547,7 @@
     "recurringOut": -22760.0,
     "otherOut": 0.0,
     "net": -9772.07,
-    "closing": 70856.91
+    "closing": 70736.91
    },
    {
     "start": "2027-01-12",
@@ -8555,7 +8560,7 @@
     "recurringOut": -1864.0,
     "otherOut": 0.0,
     "net": 10559.02,
-    "closing": 81415.93
+    "closing": 81295.93
    },
    {
     "start": "2027-01-19",
@@ -8568,7 +8573,7 @@
     "recurringOut": -15502.5,
     "otherOut": 0.0,
     "net": -3079.48,
-    "closing": 78336.45
+    "closing": 78216.45
    },
    {
     "start": "2027-01-26",
@@ -8581,7 +8586,7 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": 8223.02,
-    "closing": 86559.47
+    "closing": 86439.47
    },
    {
     "start": "2027-02-02",
@@ -8594,7 +8599,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -2336.98,
-    "closing": 84222.49
+    "closing": 84102.49
    },
    {
     "start": "2027-02-09",
@@ -8607,7 +8612,7 @@
     "recurringOut": -9864.0,
     "otherOut": 0.0,
     "net": 2559.02,
-    "closing": 86781.51
+    "closing": 86661.51
    },
    {
     "start": "2027-02-16",
@@ -8616,11 +8621,11 @@
     "recurringIn": 2900.95,
     "otherIn": 0.0,
     "bills": 0.0,
-    "newOut": -193.49,
+    "newOut": 0.0,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -3272.97,
-    "closing": 83508.54
+    "net": -3079.48,
+    "closing": 83582.03
    },
    {
     "start": "2027-02-23",
@@ -8633,10 +8638,10 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": 6868.58,
-    "closing": 90377.12
+    "closing": 90450.61
    }
   ],
-  "low": 70856.91,
+  "low": 70736.91,
   "lowWeek": 6,
   "shortNow": false,
   "shortWeek": null,
@@ -8844,7 +8849,7 @@
   ],
   "repeating": [],
   "daysToCollect": 37,
-  "daysToPay": 83,
+  "daysToPay": 84,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,

@@ -393,6 +393,7 @@ case("19", "Planted: a $24,000 invoice due in the week cash runs short does not 
 b = biz_a(20, payroll=0); b.semimonthly(1_450_000, "ADP PAYROLL"); b.semimonthly(330_000, "ADP TAX")
 for d, a_ in ((D(2026, 8, 12), 640_000), (D(2026, 9, 11), 910_000), (D(2026, 10, 13), 720_000), (D(2026, 11, 12), 950_000)): b.debit(d, a_, "AMEX EPAYMENT ACH PMT")
 for d in (D(2026, 8, 18), D(2026, 10, 30)): b.debit(d, 230_000, "WESTERN EQUIPMENT FINANCE")      # two payments, no pattern
+for d in (D(2026, 10, 14), D(2026, 10, 30), D(2026, 11, 13)): b.debit(d, 125_000, "CINTAS UNIFORMS")   # three near the 15th and month end: too few to call twice a month
 files, bank, end = write_all("20", b)
 k, r = key_for(bank, end, b.ar, b.ap)
 assert any(x["cadence"] == "twice a month" and x["key"] == "adp payroll" for x in r["recurring"]) and r["repeating"], [(x["key"], x["cadence"]) for x in r["recurring"]]
@@ -443,8 +444,8 @@ case("24", "Planted: a hospital that pays by ACH every month: its deposits recur
 # ---- 25 bills from American Express and the SBA under other names: the recurring payments are not counted twice
 b = biz_a(25)
 for d in (D(2026, 8, 10), D(2026, 9, 10), D(2026, 10, 9), D(2026, 11, 10)): b.debit(d, 800_000, "AMEX EPAYMENT ACH PMT")
-b.ap += [dict(party="American Express", type="Bill", num="AMEX-1126", date=D(2026, 11, 26), due=D(2026, 12, 10), amount=812_000, open=812_000, terms=14),
-         dict(party="U.S. Small Business Administration", type="Bill", num="SBA-DEC", date=D(2026, 11, 25), due=D(2026, 12, 15), amount=186_400, open=186_400, terms=20)]
+b.ap += [dict(party="American Express", type="Bill", num="AMEX-1126", date=D(2026, 11, 26), due=D(2026, 12, 10), amount=824_000, open=824_000, terms=14),   # 3% off: only the name links them
+         dict(party="U.S. Small Business Administration", type="Bill", num="SBA-DEC", date=D(2026, 11, 25), due=D(2026, 12, 21), amount=186_400, open=186_400, terms=26)]   # 6 days off: only the name links them
 files, bank, end = write_all("25", b)
 k, r = key_for(bank, end, b.ar, b.ap)
 assert all(x["inBills"] == 1 for x in r["recurring"] if x["key"] in ("amex", "sba loan")), [(x["key"], x["inBills"]) for x in r["recurring"]]
