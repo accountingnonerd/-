@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""Builds the acceptance test for Order-to-Cash 03, "Will the cash last?".
+
+Each case is three files for one invented business: the bank's download for the last few months, the
+A/R aging detail and the A/P aging detail, as of the bank's last day, in the layouts of QuickBooks
+Online, QuickBooks Desktop or Xero. They are written from a model of the business: customers who pay
+on time or late, vendors, payroll every two weeks, rent, a loan, card deposits. What was paid by the
+last day is in the bank; what was not is open in the agings. The answer key is worked out from the
+model's records with rules.py, never by reading the files back. Money is integer cents.
+
+Run:  python3 make_cases.py      writes cases/* and answer-key.json
+"""
+import csv, json, os, random
+from datetime import date, datetime, timedelta
+from openpyxl import Workbook
+from rules import forecast
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "cases"); os.makedirs(OUT, exist_ok=True)
+for f in os.listdir(OUT): os.remove(os.path.join(OUT, f))
+P = lambda n: os.path.join(OUT, n)
+D = date
+def ds(d): return d.strftime("%m/%d/%Y")
+def money(c, dollar=False, paren=False):
+    s = f"{abs(c) // 100:,}.{abs(c) % 100:02d}"
+    if dollar: s = "$" + s
+    return (f"({s})" if paren else "-" + s) if c < 0 else s
+def long_date(d): return d.strftime("%B ") + str(d.day) + d.strftime(", %Y")
+
+# ------------------------------------------------------------------ the model of a business
+class Biz:
+    def __init__(self, seed, asof=D(2026, 11, 30), hist_from=D(2026, 8, 3), begin=6_500_000):
+        self.r = random.Random(seed); self.asof = asof; self.hist_from = hist_from; self.begin = begin
+        self.bank = []; self.ar = []; self.ap = []; self.n_inv = 4001; self.n_bill = 0; self.n_chk = 2101; self.n_dep = 500100
+    def deposit(self, d, a, desc=None):
+        if self.hist_from <= d <= self.asof:
+            self.bank.append(dict(date=d, desc=desc or f"DEPOSIT ID {self.n_dep}", amount=a, check="")); self.n_dep += 7
+    def debit(self, d, a, desc, check=""):
+        if self.hist_from <= d <= self.asof: self.bank.append(dict(date=d, desc=desc, amount=-a, check=check))
+    def customer(self, name, late, every=14, lo=180_000, hi=650_000, terms=30, first=None):
+        """Invoices every `every` days; each paid `late` days after its due date (plus 0-3 days)."""
+        d = first or self.hist_from - timedelta(days=75 + self.r.randint(0, 10))
+        while d <= self.asof:
+            a = self.r.randint(lo, hi); due = d + timedelta(days=terms); paid = due + timedelta(days=late + self.r.randint(0, 3))
+            num = str(self.n_inv); self.n_inv += 1
+            if paid <= self.asof: self.deposit(paid, a)
+            else: self.ar.append(dict(party=name, type="Invoice", num=num, date=d, due=due, amount=a, open=a, terms=terms))
+            d += timedelta(days=every + self.r.randint(-2, 2))
+    def vendor(self, name, late=0, every=30, lo=60_000, hi=240_000, terms=30, by_check=True):
+        d = self.hist_from - timedelta(days=40 + self.r.randint(0, 9))
+        while d <= self.asof:
+            a = self.r.randint(lo, hi); due = d + timedelta(days=terms); paid = due + timedelta(days=late)
+            self.n_bill += 1; num = f"B-{self.n_bill:04d}"
+            if paid <= self.asof:
+                if by_check: self.debit(paid, a, f"CHECK {self.n_chk}", str(self.n_chk)); self.n_chk += 1
+                else: self.debit(paid, a, f"ACH DEBIT {name.upper()}")
+            else: self.ap.append(dict(party=name, type="Bill", num=num, date=d, due=due, amount=a, open=a, terms=terms))
+            d += timedelta(days=every + self.r.randint(-3, 3))
+    def every(self, first, step_days, a, desc, inflow=False, vary=0):
+        d = first
+        while d <= self.asof:
+            amt = a + (self.r.randint(-vary, vary) if vary else 0)
+            (self.deposit(d, amt, desc) if inflow else self.debit(d, amt, desc)); d += timedelta(days=step_days)
+    def monthly(self, day, a, desc):
+        y, m = self.hist_from.year, self.hist_from.month
+        while True:
+            d = D(y, m, day)
+            if d > self.asof: break
+            self.debit(d, a, desc); m += 1
+            if m > 12: y, m = y + 1, 1
+    def standard(self, payroll=1_200_000, rent=420_000):
+        self.every(D(2026, 8, 7), 14, payroll, "GUSTO PAYROLL")
+        self.every(D(2026, 8, 7), 14, payroll * 23 // 100, "GUSTO TAX")
+        self.monthly(1, rent, "ACH DEBIT OAKRIDGE PROPERTIES")
+        self.monthly(15, 186_400, "SBA LOAN PMT")
+        self.monthly(20, 74_250, "HARTWELL INSURANCE")
+        self.every(D(2026, 8, 3), 7, 310_000, "MERCHANT BANKCARD DEPOSIT", inflow=True, vary=60_000)
+        for d in (D(2026, 8, 12), D(2026, 9, 3), D(2026, 9, 29), D(2026, 10, 22), D(2026, 11, 9)):
+            self.debit(d, self.r.randint(8_000, 90_000), "DEBIT CARD HOME DEPOT 4471")
+    def lines(self):
+        self.bank.sort(key=lambda b: (b["date"], -b["amount"]))
+        end = self.begin + sum(b["amount"] for b in self.bank)
+        return self.bank, end
+
+# ------------------------------------------------------------------ writers: the bank's download (as in Record-to-Report 02)
+def bank_generic(path, bank, begin):
+    bal = begin
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["Date", "Description", "Amount", "Balance"])
+        for b in bank: bal += b["amount"]; w.writerow([ds(b["date"]), b["desc"], money(b["amount"]), money(bal)])
+def bank_newest_first(path, bank, begin):
+    rows, bal = [], begin
+    for b in bank:
+        bal += b["amount"]
+        rows.append(["CHECK" if b["check"] else ("DEBIT" if b["amount"] < 0 else "CREDIT"), ds(b["date"]), b["desc"], f"{b['amount'] / 100:.2f}", "", f"{bal / 100:.2f}", b["check"] or ""])
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["Details", "Posting Date", "Description", "Amount", "Type", "Balance", "Check or Slip #"])
+        for r_ in reversed(rows): w.writerow(r_)
+def bank_headerless(path, bank):
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f, quoting=csv.QUOTE_ALL)
+        for b in bank: w.writerow([ds(b["date"]), f"{b['amount'] / 100:.2f}", "*", b["check"] or "", b["desc"]])
+def bank_debit_credit(path, bank, begin):
+    wb = Workbook(); ws = wb.active; ws.title = "Transactions"
+    ws.append(["Account activity"]); ws.append([]); ws.append(["Date", "Transaction", "Check No.", "Withdrawals", "Deposits", "Balance"])
+    bal = begin
+    for b in bank:
+        bal += b["amount"]
+        ws.append([datetime(b["date"].year, b["date"].month, b["date"].day), b["desc"], b["check"] or None,
+                   -b["amount"] / 100 if b["amount"] < 0 else None, b["amount"] / 100 if b["amount"] > 0 else None, bal / 100])
+    for row in ws.iter_rows(min_row=4):
+        if isinstance(row[0].value, datetime): row[0].number_format = "mm/dd/yyyy"
+    wb.save(path)
+
+# ------------------------------------------------------------------ writers: the agings (as in Order-to-Cash 02, both sides)
+def dpd(it, asof): return (asof - it["due"]).days
+def qsec(it, asof):
+    d = dpd(it, asof)
+    return "current" if d <= 0 else "d1_30" if d <= 30 else "d31_60" if d <= 60 else "d61_90" if d <= 90 else "91+"
+QBO_SECTIONS = [("current", "Current"), ("d1_30", "1 - 30 days past due"), ("d31_60", "31 - 60 days past due"), ("d61_90", "61 - 90 days past due"), ("91+", "91 or more days past due")]
+def write_qbo(path, company, items, asof, side, csv_out=False):
+    party = "Customer" if side == "ar" else "Vendor"
+    title = "A/R Aging Detail" if side == "ar" else "A/P Aging Detail"
+    rows = [[company], [title], [f"As of {long_date(asof)}"], [], ["", "Date", "Transaction Type", "Num", party, "Due Date", "Amount", "Open Balance"]]
+    grand = 0
+    for key, label in QBO_SECTIONS:
+        sec = sorted([i for i in items if qsec(i, asof) == key], key=lambda i: (i["date"], i["num"]))
+        if not sec: continue
+        rows.append([label]); st = 0
+        for i in sec:
+            rows.append(["", ds(i["date"]), i["type"], i["num"], i["party"], ds(i["due"]), i["amount"] / 100, i["open"] / 100]); st += i["open"]
+        rows.append([f"Total for {label}", "", "", "", "", "", "", st / 100]); grand += st
+    rows.append(["TOTAL", "", "", "", "", "", "", grand / 100])
+    rows += [[], [], ["Accrual Basis Tuesday, December 1, 2026 08:40 AM GMT-05:00"]]
+    if csv_out:
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f, quoting=csv.QUOTE_ALL)
+            for r in rows: w.writerow([money(round(v * 100), True) if isinstance(v, float) else ("" if v is None else v) for v in r])
+        return
+    wb = Workbook(); ws = wb.active; ws.title = title.replace("/", "")
+    for r in rows: ws.append(r)
+    wb.save(path)
+DESK_SECTIONS = [("current", "Current"), ("d1_30", "1 - 30"), ("d31_60", "31 - 60"), ("d61_90", "61 - 90"), ("91+", "> 90")]
+def write_desktop(path, items, asof, side):
+    wb = Workbook(); ws = wb.active; ws.title = "Sheet1"
+    ws.append(["", "Type", "Date", "Num", "P. O. #", "Name", "Terms", "Due Date", "Class", "Aging", "Open Balance"] if side == "ar" else
+              ["", "Type", "Date", "Num", "Name", "Terms", "Due Date", "Aging", "Open Balance"])
+    grand = 0
+    for key, label in DESK_SECTIONS:
+        sec = sorted([i for i in items if qsec(i, asof) == key], key=lambda i: (i["date"], i["num"]))
+        if not sec: continue
+        ws.append([label]); st = 0
+        for i in sec:
+            d = dpd(i, asof); dt = lambda x: datetime(x.year, x.month, x.day)
+            typ = {"Invoice": "Invoice", "Credit Memo": "Credit Memo", "Payment": "Payment", "Bill": "Bill", "Vendor Credit": "Credit", "Bill Payment (Check)": "Bill Pmt -Check"}[i["type"]]
+            terms = f"Net {i['terms']}" if i["type"] in ("Invoice", "Bill") else ""
+            if side == "ar": ws.append(["", typ, dt(i["date"]), i["num"], "", i["party"], terms, dt(i["due"]), "", d if d > 0 else None, i["open"] / 100])
+            else: ws.append(["", typ, dt(i["date"]), i["num"], i["party"], terms, dt(i["due"]), d if d > 0 else None, i["open"] / 100])
+            st += i["open"]
+        ws.append([f"Total {label}"] + [""] * (9 if side == "ar" else 7) + [st / 100]); grand += st
+    ws.append(["TOTAL"] + [""] * (9 if side == "ar" else 7) + [grand / 100])
+    for row in ws.iter_rows(min_row=2):
+        for cell in row:
+            if isinstance(cell.value, datetime): cell.number_format = "mm/dd/yyyy"
+    wb.save(path)
+XERO_COLS = ["Current", "1 Month", "2 Months", "3 Months", "Older"]
+def write_xero(path, company, items, asof, side):
+    title = "Aged Receivables Detail" if side == "ar" else "Aged Payables Detail"
+    wb = Workbook(); ws = wb.active; ws.title = title
+    for r in [[title], [company], [f"As at {asof.day} {asof.strftime('%B %Y')}"], ["Ageing by due date"], [], ["Invoice Date", "Invoice Number", "Reference", "Due Date"] + XERO_COLS + ["Total"]]:
+        ws.append(r)
+    grand = 0
+    for c in sorted(set(i["party"] for i in items)):
+        ws.append([c]); st = 0
+        for i in sorted([i for i in items if i["party"] == c], key=lambda i: (i["date"], i["num"])):
+            d = dpd(i, asof); col = "Current" if d <= 0 else "1 Month" if d <= 30 else "2 Months" if d <= 60 else "3 Months" if d <= 90 else "Older"
+            ref = {"Invoice": "", "Bill": "", "Payment": "Overpayment", "Bill Payment (Check)": "Overpayment", "Credit Memo": "Credit Note", "Vendor Credit": "Credit Note"}[i["type"]]
+            ws.append([i["date"].strftime("%d %b %Y"), i["num"], ref, i["due"].strftime("%d %b %Y")] + [i["open"] / 100 if x == col else None for x in XERO_COLS] + [i["open"] / 100])
+            st += i["open"]
+        ws.append([f"Total {c}"] + [""] * 8 + [st / 100]); grand += st
+    ws.append(["Total"] + [""] * 8 + [grand / 100])
+    wb.save(path)
+def write_ar_summary(path, company, items, asof):
+    wb = Workbook(); ws = wb.active
+    for r in [[company], ["A/R Aging Summary"], [f"As of {long_date(asof)}"], [], ["", "Current", "1 - 30", "31 - 60", "61 - 90", "91 and over", "Total"]]: ws.append(r)
+    for c in sorted(set(i["party"] for i in items)):
+        ws.append([c, "", "", "", "", "", sum(i["open"] for i in items if i["party"] == c) / 100])
+    wb.save(path)
+
+# ------------------------------------------------------------------ the key
+KEY = {}
+def iso(d): return d.isoformat() if d else None
+def key_for(bank, bank_end, ar, ap, **kw):
+    r = forecast(bank, bank_end, ar, ap, **kw)
+    d = lambda c: c / 100
+    k = {"status": "COMPUTED", "start": iso(r["start"]), "end": iso(r["end"]), "opening": d(r["opening"]),
+         "weeks": [{"start": iso(r["start"] + timedelta(days=7 * w)), **{f: d(r["weeks"][f][w]) for f in r["weeks"]}, "net": d(r["net"][w]), "closing": d(r["closing"][w])} for w in range(13)],
+         "low": d(r["low"]), "lowWeek": r["lowWeek"], "shortWeek": r["shortWeek"], "belowWeek": r["belowWeek"], "gap": d(r["gap"]),
+         "customers": [{"name": c["name"], "lateness": c["lateness"], "doubtful": d(c["doubtful"]), "unusedCredit": d(c["unusedCredit"])} for c in r["customers"].values()],
+         "vendors": [{"name": c["name"], "lateness": c["lateness"], "unusedCredit": d(c["unusedCredit"])} for c in r["vendors"].values()],
+         "recurring": [{"id": x["id"], "key": x["key"], "inflow": x["inflow"], "cadence": x["cadence"], "amount": d(x["amount"]), "count": x["count"],
+                        "dates": [iso(y) for y in x["dates"]], "inBills": x["inBills"], "included": x["included"]} for x in r["recurring"]],
+         "doubtful": d(sum(c["doubtful"] for c in r["customers"].values())), "afterIn": d(r["afterIn"]), "afterOut": d(r["afterOut"]),
+         "chase": [{"party": c["party"], "num": c["num"], "amount": d(c["amount"]), "week": c["week"]} for c in r["chase"]],
+         "wait": [{"party": c["party"], "num": c["num"], "amount": d(c["amount"]), "week": c["week"]} for c in r["wait"]]}
+    ex = []
+    if r["spendsMore"]: ex.append("SPENDS_MORE")
+    if r["shortWeek"]: ex.append("RUNS_SHORT")
+    elif r["belowWeek"]: ex.append("BELOW_CUSHION")
+    if k["doubtful"]: ex.append("DOUBTFUL_LEFT_OUT")
+    if any(c["unusedCredit"] for c in r["customers"].values()): ex.append("CUSTOMER_CREDITS")
+    if any(c["unusedCredit"] for c in r["vendors"].values()): ex.append("VENDOR_CREDITS")
+    if r["recurring"]: ex.append("RECURRING_FOUND")
+    if any(x["inBills"] for x in r["recurring"]): ex.append("ALREADY_IN_BILLS")
+    if r["afterIn"] or r["afterOut"]: ex.append("AFTER_HORIZON")
+    if (max(b["date"] for b in bank) - min(b["date"] for b in bank)).days < 60: ex.append("SHORT_HISTORY")
+    k["exceptions"] = sorted(ex)
+    return k, r
+def case(cid, title, kind, files, k, extra=None):
+    e = {"title": title, "kind": kind, "bankFile": files[0], "arFile": files[1], "apFile": files[2]}; e.update(k)
+    if extra: e.update(extra)
+    KEY[cid] = e
+
+def biz_a(seed, payroll=1_200_000, **kw):
+    b = Biz(seed, **kw); b.standard(payroll=payroll)
+    b.customer("Alder Builders", 0); b.customer("Birch Dental Group", 12, every=21); b.customer("Cedar Apartments", 34, lo=250_000, hi=900_000)
+    b.customer("Delta Fitness", 5, every=28); b.customer("Ember Hotel", 21, every=10, lo=90_000, hi=300_000)
+    b.vendor("Harbor Supply Co"); b.vendor("Riverside Electric", every=20); b.vendor("Valley Fuel", every=14, lo=30_000, hi=90_000); b.vendor("Summit Office Systems", every=45)
+    return b
+def write_all(prefix, b, layout="qbo", bank_layout="generic", company="Copperline Plumbing Supply"):
+    bank, end = b.lines()
+    bf = f"{prefix}-bank." + ("xlsx" if bank_layout == "debit-credit" else "csv")
+    {"generic": lambda: bank_generic(P(bf), bank, b.begin), "newest-first": lambda: bank_newest_first(P(bf), bank, b.begin),
+     "headerless": lambda: bank_headerless(P(bf), bank), "debit-credit": lambda: bank_debit_credit(P(bf), bank, b.begin)}[bank_layout]()
+    af, pf = f"{prefix}-ar-aging.xlsx", f"{prefix}-ap-aging.xlsx"
+    if layout == "qbo": write_qbo(P(af), company, b.ar, b.asof, "ar"); write_qbo(P(pf), company, b.ap, b.asof, "ap")
+    elif layout == "desktop": write_desktop(P(af), b.ar, b.asof, "ar"); write_desktop(P(pf), b.ap, b.asof, "ap")
+    else: write_xero(P(af), company, b.ar, b.asof, "ar"); write_xero(P(pf), company, b.ap, b.asof, "ap")
+    return (bf, af, pf), bank, end
+
+# ---- 01 a normal business: the cash lasts
+b = biz_a(1); files, bank, end = write_all("01", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert not r["shortWeek"] and len(r["recurring"]) >= 5, ([x["key"] for x in r["recurring"]], r["closing"])
+case("01", "A normal quarter ahead: QuickBooks Online agings, a generic bank download; payroll, rent, loan, insurance and card deposits found in the bank", "clean", files, k)
+
+# ---- 02 the same business with less cash and a slower big customer: it runs short
+b = biz_a(2, payroll=1_950_000, begin=1_500_000); b.customer("Falcon Contracting", 40, every=30, lo=900_000, hi=1_400_000, first=D(2026, 9, 1))
+files, bank, end = write_all("02", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert r["shortWeek"] and r["chase"], (r["closing"], r["shortWeek"])
+case("02", "Planted: less cash and a big customer running 40 days late: payroll week runs short, with what to chase and what could wait", "planted", files, k)
+
+# ---- 03 a customer more than 90 days late: left out; 04 the accountant counts it
+b = biz_a(3); b.customer("Granite Schools", 130, every=30, lo=400_000, hi=500_000)
+files, bank, end = write_all("03", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert r["customers"]["Granite Schools"]["doubtful"] > 0, r["customers"]["Granite Schools"]
+case("03", "Planted: a customer more than 90 days late: its old invoices are not counted, and the page says how much", "planted", files, k)
+k4, r4 = key_for(bank, end, b.ar, b.ap, include={"Granite Schools": True})
+assert r4["customers"]["Granite Schools"]["doubtful"] == 0 and r4["closing"][-1] > r["closing"][-1]
+case("04", "Same files as 03; the accountant counts the old invoices: they fall in week 1", "planted", files, k4, {"include": ["Granite Schools"]})
+
+# ---- 05 credits: an unapplied customer payment and a credit memo; a vendor credit
+b = biz_a(5)
+b.ar.append(dict(party="Birch Dental Group", type="Payment", num="", date=D(2026, 11, 20), due=D(2026, 11, 20), amount=-150_000, open=-150_000, terms=0))
+b.ar.append(dict(party="Juniper Bakery", type="Credit Memo", num="CM-12", date=D(2026, 11, 3), due=D(2026, 11, 3), amount=-42_500, open=-42_500, terms=0))
+b.ap.append(dict(party="Harbor Supply Co", type="Vendor Credit", num="VC-88", date=D(2026, 11, 18), due=D(2026, 11, 18), amount=-38_000, open=-38_000, terms=0))
+files, bank, end = write_all("05", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert r["customers"]["Juniper Bakery"]["unusedCredit"] == 42_500 and r["customers"]["Birch Dental Group"]["unusedCredit"] == 0
+case("05", "Planted: an unapplied payment and a credit memo from customers, and a vendor credit: each reduces what is collected or paid", "planted", files, k)
+
+# ---- 06 December rent is already in the A/P aging: not counted twice
+b = biz_a(6)
+b.ap.append(dict(party="Oakridge Properties", type="Bill", num="DEC-RENT", date=D(2026, 11, 25), due=D(2026, 12, 1), amount=420_000, open=420_000, terms=6))
+files, bank, end = write_all("06", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert any(x["inBills"] == 1 for x in r["recurring"] if "oakridge" in x["key"]), [(x["key"], x["inBills"]) for x in r["recurring"]]
+case("06", "Planted: December's rent is already a bill in the A/P aging: the rent the bank shows recurring is not counted twice", "planted", files, k)
+
+# ---- 07 the accountant types lateness: a customer that now pays on time, a vendor the client pays 15 days late
+b = biz_a(7); files, bank, end = write_all("07", b)
+k, r = key_for(bank, end, b.ar, b.ap, ar_late={"Cedar Apartments": 10}, ap_late={"Harbor Supply Co": 15})
+assert r["customers"]["Cedar Apartments"]["lateness"] == 10 and r["vendors"]["Harbor Supply Co"]["lateness"] == 15
+case("07", "The accountant types how late a customer and a vendor run: 10 days for Cedar Apartments, 15 for Harbor Supply Co", "ugly", files, k,
+     {"late": [["ar", "Cedar Apartments", 10], ["ap", "Harbor Supply Co", 15]]})
+
+# ---- 08 QuickBooks Desktop agings; the bank's download newest first
+b = biz_a(8); files, bank, end = write_all("08", b, layout="desktop", bank_layout="newest-first")
+k, r = key_for(bank, end, b.ar, b.ap)
+case("08", "QuickBooks Desktop agings (no title or date in the cells); the bank's download newest first", "ugly", files, k)
+
+# ---- 09 Xero agings; withdrawals and deposits columns
+b = biz_a(9); files, bank, end = write_all("09", b, layout="xero", bank_layout="debit-credit")
+k, r = key_for(bank, end, b.ar, b.ap)
+case("09", "Xero's Aged Receivables and Aged Payables Detail; the bank's download with withdrawals and deposits columns", "ugly", files, k)
+
+# ---- 10 typed: checks not yet cleared, a cushion, and two items she knows about
+b = biz_a(10); files, bank, end = write_all("10", b)
+others = [{"date": D(2027, 1, 15), "desc": "Q4 estimated tax", "amount": -1_800_000}, {"date": D(2026, 12, 18), "desc": "Owner loan", "amount": 500_000}]
+k, r = key_for(bank, end, b.ar, b.ap, uncleared=1_265_000, cushion=6_000_000, others=others)
+assert r["belowWeek"] and not r["shortWeek"] and r["gap"] > 0 and (r["chase"] or r["wait"]), (r["low"], r["closing"])
+case("10", "Typed: $12,650 of checks not yet cleared, a $60,000 cushion, a tax payment and an owner loan: it dips below the cushion", "ugly", files, k,
+     {"typed": {"uncleared": 12_650.00, "cushion": 60_000.00}, "others": [[o["date"].isoformat(), o["desc"], o["amount"] / 100] for o in others]})
+
+# ---- 11 the loan was paid off last month: the accountant leaves it out
+b = biz_a(11); files, bank, end = write_all("11", b)
+k0, r0 = key_for(bank, end, b.ar, b.ap)
+loan = next(x["id"] for x in r0["recurring"] if "sba" in x["key"])
+k, r = key_for(bank, end, b.ar, b.ap, leave_out={loan})
+case("11", "The loan was paid off: the accountant leaves the recurring loan payment out", "ugly", files, k, {"leaveOut": [loan]})
+
+# ---- 12 the A/R aging summary instead of the detail: stop
+b = biz_a(12); files, bank, end = write_all("12", b)
+write_ar_summary(P("12-ar-aging-summary.xlsx"), "Copperline Plumbing Supply", b.ar, b.asof)
+KEY["12"] = {"title": "The A/R aging summary instead of the detail: it has no invoices, so the page stops and says which report to export", "kind": "ugly",
+             "bankFile": files[0], "arFile": "12-ar-aging-summary.xlsx", "apFile": files[2], "status": "NOT_RECOGNIZED", "stopOnly": True, "exceptions": ["SUMMARY_ONLY"]}
+
+# ---- 13 the two agings in each other's boxes: read the right way round
+b = biz_a(13); files, bank, end = write_all("13", b)
+k, r = key_for(bank, end, b.ar, b.ap); k["exceptions"] = sorted(k["exceptions"] + ["AGINGS_SWAPPED"])
+case("13", "The A/P aging dropped in the A/R box and the other way round: the page reads them the right way round and says so", "ugly", (files[0], files[2], files[1]), k)
+
+# ---- 14 the same A/R aging in both boxes: stop
+KEY["14"] = {"title": "The A/R aging in both boxes: the page stops and asks for the A/P aging", "kind": "ugly", "bankFile": files[0], "arFile": files[1], "apFile": files[1],
+             "status": "NOT_RECOGNIZED", "stopOnly": True, "exceptions": ["NOT_RECOGNIZED"]}
+
+# ---- 15 no balances in the bank's download: the accountant types the ending balance
+b = biz_a(15); files, bank, end = write_all("15", b, bank_layout="headerless")
+k, r = key_for(bank, end, b.ar, b.ap)
+case("15", "No heading row and no balances in the bank's download: the accountant types the ending balance from the statement", "ugly", files, k, {"typed": {"bankEnd": end / 100}})
+KEY["16"] = {"title": "Same files as 15 with no balance typed: the page lays out the weeks but cannot give the cash, and asks for the balance", "kind": "ugly",
+             "bankFile": files[0], "arFile": files[1], "apFile": files[2], "status": "COMPUTED", "noCash": True, "exceptions": sorted(set(k["exceptions"]) - {"RUNS_SHORT", "BELOW_CUSHION"} | {"NEED_BALANCES"}),
+             "start": k["start"]}
+
+# ---- 17 a short bank history: 40 days
+b = biz_a(17, hist_from=D(2026, 10, 21)); files, bank, end = write_all("17", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert "SHORT_HISTORY" in k["exceptions"]
+case("17", "Only 40 days of bank history: monthly payments cannot be seen recurring, and the page says so", "ugly", files, k)
+
+# ---- 18 the agings are two weeks older than the bank's last day
+b = biz_a(18); files, bank, end = write_all("18", b)
+for f_, side in ((files[1], "ar"), (files[2], "ap")): write_qbo(P(f_), "Copperline Plumbing Supply", b.ar if side == "ar" else b.ap, D(2026, 11, 16), side)
+k, r = key_for(bank, end, b.ar, b.ap); k["exceptions"] = sorted(k["exceptions"] + ["AGING_DATE_DIFFERS"])
+case("18", "The agings say as of November 16 while the bank runs to November 30: the page warns that they should be the same day", "ugly", files, k)
+
+json.dump(KEY, open(os.path.join(HERE, "answer-key.json"), "w"), indent=1, default=str)
+print(len(KEY), "cases;", {c: (v["exceptions"], v.get("lowWeek"), v.get("low")) for c, v in KEY.items()})
