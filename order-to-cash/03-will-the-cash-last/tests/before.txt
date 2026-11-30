@@ -1,0 +1,171 @@
+✓ Give the three files
+you
+2 Check what was read
+you check
+3 Decide the timing
+you decide
+4 Print the forecast
+built from your choices
+
+You are looking at step 2 of 4. Still to do: press “This is right” (step 2); check the timing and press “Update forecast” (step 3).
+
+Will the cash last?
+
+Weeks from 12/1/2026 to 3/1/2027
+Files: mapleton-bank-download.csv, mapleton-ar-aging-detail.xlsx, mapleton-ap-aging-detail.xlsx
+
+Client
+Workpaper ref.
+Prepared by
+Prepared on (date)
+Reviewed by
+Reviewed on (date)
+Mapleton Landscaping LLC: the cash lasts all 13 weeks. Lowest: $26,573.57 in week 12 (week ending 2/22/2027).
+Cash now $35,585.56. Lowest $26,573.57 in week 12. Over 13 weeks: $127,522.41 in, $130,748.11 out, with new sales and purchases at the recent rate.
+Check these first
+Look. $4,279.37 of invoices more than 90 days past due is not counted. If you expect it, tick “count it” for that customer in step 3a.
+For your file. 6 payments and deposits recur in the bank’s history (payroll, rent, loans ...): forecast in step 3c.
+Step 2 Check what was read You check
+
+What this is for: the forecast starts from the cash in the bank today, and the two agings on the same day. What to do: compare the balance with the bank, add what has not reached it yet, press “Update forecast”, then “This is right”.
+
+The bank’s download	date, description, amount, 91 lines, 8/3/2026 to 11/30/2026
+Ending balance	$35,585.56 (from the file)
+What customers owe	QuickBooks Online A/R aging as of 11/30/2026: 5 customers, $65,471.38
+What the client owes	QuickBooks Online A/P aging as of 11/30/2026: 3 vendors, $3,567.47
+Week 1 starts	12/1/2026 (the day after the bank’s last line)
+Cash to start from	$35,585.56
+Bank ending balance (to replace the file’s)
+Checks written, not yet cleared (from the bank rec)
+Deposits made, not yet in the bank
+Cushion: the least cash the owner wants to keep
+Other money the owner can use (savings, unused line of credit)
+Week 1 starts (if not 12/1/2026)
+
+Update forecast or press Enter in a box.
+
+This is right: go to step 3
+
+Step 3 Decide the timing You decide
+
+What this is for: when each amount will move. The page proposes; every number here is yours to change. What to do: work through 3a to 3e, then press “Update forecast”.
+
+3a. Customers: when will they pay? You decide
+
+Each customer is expected to pay its invoices in order, as late as it is running now (the typical days past due of its overdue invoices, by amount; very small ones aside). Older invoices come later: 31 to 60 days past due no sooner than week 2, 61 to 90 no sooner than week 3. Type another number of days if you know better. Invoices more than 90 days past due are not counted unless you tick “count it”.
+
+CUSTOMER	OWES	DAYS LATE IT PAYS	OVER 90 DAYS, NOT COUNTED
+City of Maple Falls	$13,296.23	 running 13 days late	
+Lakeview Builders	$18,137.62	 running 28 days late	$4,279.37
+ count it
+
+Oak Hollow Golf Club	$9,620.45	 no overdue invoices now	
+Pinecrest HOA	$5,564.74	 no overdue invoices now	
+Riverbend Apartments	$18,852.34	 running 19 days late	
+3b. Bills: when will the client pay? You decide
+
+Each vendor is paid as late as the client is paying it now (the same measure), and bills already later than that in week 1. Type the days if you know better.
+
+VENDOR	OWED	DAYS LATE THE CLIENT PAYS
+Clearwater Irrigation	$1,188.45	 no bill overdue now
+Greenfield Tools	$1,038.36	 no bill overdue now
+Valley Fuel	$1,340.66	 no bill overdue now
+
+Update forecast
+
+3c. What recurs in the bank You decide
+
+Found in the bank’s history and carried forward. Untick anything that has stopped; tick anything left out that continues.
+
+COUNT IT	WHAT	HOW OFTEN	AMOUNT	NEXT
+	Ford Loan
+FORD CREDIT LOAN PMT, 4 times, last 11/12/2026	monthly	-$968.50	12/12/2026
+	Gusto Payroll
+GUSTO PAYROLL, 9 times, last 11/27/2026	every two weeks	-$13,500.00	12/11/2026
+	Gusto Tax
+GUSTO TAX, 9 times, last 11/27/2026	every two weeks	-$3,105.00	12/11/2026
+	Hartwell Insurance
+HARTWELL INSURANCE, 4 times, last 11/20/2026	monthly	-$614.00	12/20/2026
+	Hillside Yard Lease
+ACH DEBIT HILLSIDE YARD LEASE, 3 times, last 11/1/2026	monthly	-$2,850.00	12/1/2026
+	Merchant Bankcard Deposit
+MERCHANT BANKCARD DEPOSIT, 18 times, last 11/30/2026	weekly	$2,558.18	12/7/2026
+3d. Anything else you know about You decide
+
+Estimated taxes (January 15), sales tax, a credit card payment, a loan coming in, a big purchase. Money in positive, money out negative. A date without a year is taken in the 13 weeks.
+
+3e. New sales and purchases You decide
+
+Today’s invoices and bills run out, but the business goes on. In the last 120 days, $124,027.73 came in from customers and $19,831.52 went out in ordinary payments (checks, card purchases), apart from what recurs and any financing. At that rate, new sales add about $7,234.95 a week from about 59 days out, when today’s invoices are mostly collected, and new purchases take about $1,156.84 a week from about 22 days out. Type a weekly amount to use instead (0 leaves it out).
+
+New sales collected each week
+New purchases paid each week
+
+Update forecast
+
+Step 4 The forecast Built from your choices
+
+What this is for: the 13 weeks, the low point, and what would change it. What to do: print it or save it as a PDF for the owner.
+
+Print or save as PDF Start over with other files
+
+$0
+$20,000
+$40,000
+$60,000
+$80,000
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+
+Cash at the end of each week. The darker bar is the lowest week.
+
+The table scrolls sideways to week 13.
+
+WEEK ENDING	1
+12/7	2
+12/14	3
+12/21	4
+12/28	5
+1/4	6
+1/11	7
+1/18	8
+1/25	9
+2/1	10
+2/8	11
+2/15	12
+2/22	13
+3/1	13 WEEKS
+Cash at the start	$35,586	$59,046	$46,752	$56,115	$60,449	$59,000	$43,796	$48,589	$32,772	$35,457	$27,488	$35,156	$26,574	
+Customer invoices	$23,752	$3,592	$10,116	$19,372			$4,360							$61,192
+New sales									$4,134	$7,235	$7,235	$7,235	$7,235	$33,074
+Recurring receipts	$2,558	$2,558	$2,558	$2,558	$2,558	$2,558	$2,558	$2,558	$2,558	$2,558	$2,558	$2,558	$2,558	$33,256
+Bills		-$870	-$2,697											-$3,567
+New purchases				-$992	-$1,157	-$1,157	-$1,157	-$1,157	-$1,157	-$1,157	-$1,157	-$1,157	-$1,157	-$11,403
+Recurring payments	-$2,850	-$17,574	-$614	-$16,605	-$2,850	-$16,605	-$969	-$17,219	-$2,850	-$16,605	-$969	-$17,219	-$2,850	-$115,778
+Net	$23,460	-$12,294	$9,363	$4,334	-$1,449	-$15,204	$4,793	-$15,818	$2,686	-$7,969	$7,668	-$8,583	$5,786	-$3,226
+Cash at the end	$59,046	$46,752	$56,115	$60,449	$59,000	$43,796	$48,589	$32,772	$35,457	$27,488	$35,156	$26,574	$32,360	
+Questions for the owner
+Will Lakeview Builders ever pay the $4,279.37 more than 90 days past due?
+Are these still right: Ford Loan $968.50 monthly; Gusto Payroll $13,500.00 every two weeks; Gusto Tax $3,105.00 every two weeks; Hartwell Insurance $614.00 monthly; Hillside Yard Lease $2,850.00 monthly; Merchant Bankcard Deposit $2,558.18 weekly in?
+Will sales over the next three months be like the last three (about $7,234.95 a week collected)?
+Anything else coming in or going out: estimated or sales taxes, a credit card balance, a loan, a big purchase, a bonus?
+What was assumed
+Cash to start: $35,585.56 (bank balance from the download).
+Customers pay in order, this many days after the due date: City of Maple Falls 13; Lakeview Builders 28; Oak Hollow Golf Club 0; Pinecrest HOA 0; Riverbend Apartments 19.
+Bills are paid this many days after the due date: Clearwater Irrigation 0; Greenfield Tools 0; Valley Fuel 0.
+Recurring: Ford Loan -$968.50 monthly; Gusto Payroll -$13,500.00 every two weeks; Gusto Tax -$3,105.00 every two weeks; Hartwell Insurance -$614.00 monthly; Hillside Yard Lease -$2,850.00 monthly; Merchant Bankcard Deposit $2,558.18 weekly.
+New sales: at the recent rate, $7,234.95 a week from about 59 days out. New purchases: at the recent rate, $1,156.84 a week from about 22 days out.
+Not counted: $4,279.37 more than 90 days past due.
+
+Made by “Will the cash last?” version 1.0.0, on this computer. The files were read here and not sent anywhere. Arithmetic is done in whole cents. A forecast, not a promise: the page proposes the timing; you decide it.

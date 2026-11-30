@@ -229,8 +229,8 @@ def forecast(bank, bank_end, ar, ap, start=None, uncleared=0, in_transit=0, cush
     ordinary = [b for b in bank if not is_financing(b["desc"]) and id(b) not in in_chain]
     tot_in = sum(b["amount"] for b in ordinary if b["amount"] > 0); tot_out = -sum(b["amount"] for b in ordinary if b["amount"] < 0)
     ar_c, ap_c = sum(c["amount"] for c in rec), sum(c["amount"] for c in pay)
-    dso = min(90, round(ar_c * H / tot_in)) if tot_in else None
-    dpo = min(90, round(ap_c * H / tot_out)) if tot_out else None
+    dso = min(90, int(ar_c * H / tot_in + 0.5)) if tot_in else None
+    dpo = min(90, int(ap_c * H / tot_out + 0.5)) if tot_out else None
     W = lambda: [0] * 13
     wk = {k: W() for k in ("receipts", "newIn", "recurringIn", "otherIn", "bills", "newOut", "recurringOut", "otherOut")}
     for w in range(13):
@@ -238,11 +238,11 @@ def forecast(bank, bank_end, ar, ap, start=None, uncleared=0, in_transit=0, cush
         if new_in is not None: wk["newIn"][w] = new_in
         elif dso is not None:
             days = sum(1 for j in range(7) if (ws + timedelta(days=j) - start).days >= dso)
-            wk["newIn"][w] = round(tot_in * days / H)
+            wk["newIn"][w] = int(tot_in * days / H + 0.5)
         if new_out is not None: wk["newOut"][w] = -new_out
         elif dpo is not None:
             days = sum(1 for j in range(7) if (ws + timedelta(days=j) - start).days >= dpo)
-            wk["newOut"][w] = -round(tot_out * days / H)
+            wk["newOut"][w] = -int(tot_out * days / H + 0.5)
     after_in = after_out = 0
     for c in rec:
         w = week(c["expected"]); c["week"] = w

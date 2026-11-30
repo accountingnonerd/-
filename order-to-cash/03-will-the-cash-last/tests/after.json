@@ -1,0 +1,670 @@
+{
+ "version": "1.0.0",
+ "files": {
+  "bank": "mapleton-bank-download.csv",
+  "ar": "mapleton-ar-aging-detail.xlsx",
+  "ap": "mapleton-ap-aging-detail.xlsx"
+ },
+ "status": "COMPUTED",
+ "exceptions": [
+  {
+   "code": "BELOW_CUSHION",
+   "level": "care",
+   "message": "The cash falls below your cushion of $25,000.00 in week 8."
+  },
+  {
+   "code": "SPENDS_MORE",
+   "level": "care",
+   "message": "Even with new sales at the recent rate, the 13 weeks together lose $12,725.70. Collecting sooner or paying later only delays the gap."
+  },
+  {
+   "code": "DOUBTFUL_LEFT_OUT",
+   "level": "care",
+   "message": "$4,279.37 of invoices more than 90 days past due is not counted. If you expect it, tick “count it” for that customer in step 3a."
+  },
+  {
+   "code": "RECURRING_FOUND",
+   "level": "info",
+   "message": "6 payments and deposits recur in the bank’s history (payroll, rent, loans ...): forecast in step 3c."
+  }
+ ],
+ "company": "Mapleton Landscaping LLC",
+ "bankLayout": "date, description, amount",
+ "bankLines": 91,
+ "bankFrom": "2026-08-03",
+ "bankTo": "2026-11-30",
+ "arLayout": "qbo",
+ "apLayout": "qbo",
+ "arAsOf": "2026-11-30",
+ "apAsOf": "2026-11-30",
+ "start": "2026-12-01",
+ "end": "2027-03-01",
+ "startFrom": "bank",
+ "bankEnding": 35585.56,
+ "balanceFrom": "file",
+ "uncleared": 0,
+ "inTransit": 0,
+ "cushion": 25000,
+ "otherCash": 0,
+ "opening": 35585.56,
+ "weeks": [
+  {
+   "start": "2026-12-01",
+   "end": "2026-12-07",
+   "receipts": 23751.92,
+   "newIn": 0,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": 0,
+   "newOut": 0,
+   "recurringOut": -2850,
+   "otherOut": 0,
+   "net": 23460.1,
+   "closing": 59045.66
+  },
+  {
+   "start": "2026-12-08",
+   "end": "2026-12-14",
+   "receipts": 3591.79,
+   "newIn": 0,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": -870.45,
+   "newOut": 0,
+   "recurringOut": -17573.5,
+   "otherOut": 0,
+   "net": -12293.98,
+   "closing": 46751.68
+  },
+  {
+   "start": "2026-12-15",
+   "end": "2026-12-21",
+   "receipts": 10116.17,
+   "newIn": 0,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": -2697.02,
+   "newOut": 0,
+   "recurringOut": -614,
+   "otherOut": 0,
+   "net": 9363.33,
+   "closing": 56115.01
+  },
+  {
+   "start": "2026-12-22",
+   "end": "2026-12-28",
+   "receipts": 19372.09,
+   "newIn": 0,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": 0,
+   "newOut": -991.58,
+   "recurringOut": -16605,
+   "otherOut": 0,
+   "net": 4333.69,
+   "closing": 60448.7
+  },
+  {
+   "start": "2026-12-29",
+   "end": "2027-01-04",
+   "receipts": 0,
+   "newIn": 0,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": 0,
+   "newOut": -1156.84,
+   "recurringOut": -2850,
+   "otherOut": 0,
+   "net": -1448.66,
+   "closing": 59000.04
+  },
+  {
+   "start": "2027-01-05",
+   "end": "2027-01-11",
+   "receipts": 0,
+   "newIn": 0,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": 0,
+   "newOut": -1156.84,
+   "recurringOut": -16605,
+   "otherOut": 0,
+   "net": -15203.66,
+   "closing": 43796.38
+  },
+  {
+   "start": "2027-01-12",
+   "end": "2027-01-18",
+   "receipts": 4360.04,
+   "newIn": 0,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": 0,
+   "newOut": -1156.84,
+   "recurringOut": -968.5,
+   "otherOut": -9500,
+   "net": -4707.12,
+   "closing": 39089.26
+  },
+  {
+   "start": "2027-01-19",
+   "end": "2027-01-25",
+   "receipts": 0,
+   "newIn": 0,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": 0,
+   "newOut": -1156.84,
+   "recurringOut": -17219,
+   "otherOut": 0,
+   "net": -15817.66,
+   "closing": 23271.6
+  },
+  {
+   "start": "2027-01-26",
+   "end": "2027-02-01",
+   "receipts": 0,
+   "newIn": 4134.26,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": 0,
+   "newOut": -1156.84,
+   "recurringOut": -2850,
+   "otherOut": 0,
+   "net": 2685.6,
+   "closing": 25957.2
+  },
+  {
+   "start": "2027-02-02",
+   "end": "2027-02-08",
+   "receipts": 0,
+   "newIn": 7234.95,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": 0,
+   "newOut": -1156.84,
+   "recurringOut": -16605,
+   "otherOut": 0,
+   "net": -7968.71,
+   "closing": 17988.49
+  },
+  {
+   "start": "2027-02-09",
+   "end": "2027-02-15",
+   "receipts": 0,
+   "newIn": 7234.95,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": 0,
+   "newOut": -1156.84,
+   "recurringOut": -968.5,
+   "otherOut": 0,
+   "net": 7667.79,
+   "closing": 25656.28
+  },
+  {
+   "start": "2027-02-16",
+   "end": "2027-02-22",
+   "receipts": 0,
+   "newIn": 7234.95,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": 0,
+   "newOut": -1156.84,
+   "recurringOut": -17219,
+   "otherOut": 0,
+   "net": -8582.71,
+   "closing": 17073.57
+  },
+  {
+   "start": "2027-02-23",
+   "end": "2027-03-01",
+   "receipts": 0,
+   "newIn": 7234.95,
+   "recurringIn": 2558.18,
+   "otherIn": 0,
+   "bills": 0,
+   "newOut": -1156.84,
+   "recurringOut": -2850,
+   "otherOut": 0,
+   "net": 5786.29,
+   "closing": 22859.86
+  }
+ ],
+ "low": 17073.57,
+ "lowWeek": 12,
+ "shortNow": false,
+ "shortWeek": null,
+ "belowWeek": 8,
+ "gap": 1728.4,
+ "chase": [],
+ "wait": [
+  {
+   "party": "Clearwater Irrigation",
+   "num": "B-0024",
+   "amount": 1188.45,
+   "week": 3,
+   "due": "2026-12-15"
+  },
+  {
+   "party": "Greenfield Tools",
+   "num": "B-0006",
+   "amount": 1038.36,
+   "week": 3,
+   "due": "2026-12-16"
+  }
+ ],
+ "spendsMore": true,
+ "crunchPayroll": [
+  {
+   "date": "2027-01-22",
+   "amount": 13500,
+   "label": "Gusto Payroll"
+  },
+  {
+   "date": "2027-01-22",
+   "amount": 3105,
+   "label": "Gusto Tax"
+  }
+ ],
+ "customers": [
+  {
+   "name": "City of Maple Falls",
+   "owed": 13296.23,
+   "open": 13296.23,
+   "lateness": 13,
+   "estimated": 13,
+   "typed": false,
+   "doubtful": 0,
+   "unusedCredit": 0,
+   "oldest": 13,
+   "overdue": 1,
+   "included": false
+  },
+  {
+   "name": "Lakeview Builders",
+   "owed": 18137.62,
+   "open": 18137.62,
+   "lateness": 28,
+   "estimated": 28,
+   "typed": false,
+   "doubtful": 4279.37,
+   "unusedCredit": 0,
+   "oldest": 118,
+   "overdue": 2,
+   "included": false
+  },
+  {
+   "name": "Oak Hollow Golf Club",
+   "owed": 9620.45,
+   "open": 9620.45,
+   "lateness": 0,
+   "estimated": 0,
+   "typed": false,
+   "doubtful": 0,
+   "unusedCredit": 0,
+   "oldest": -1,
+   "overdue": 0,
+   "included": false
+  },
+  {
+   "name": "Pinecrest HOA",
+   "owed": 5564.74,
+   "open": 5564.74,
+   "lateness": 0,
+   "estimated": 0,
+   "typed": false,
+   "doubtful": 0,
+   "unusedCredit": 0,
+   "oldest": -19,
+   "overdue": 0,
+   "included": false
+  },
+  {
+   "name": "Riverbend Apartments",
+   "owed": 18852.34,
+   "open": 18852.34,
+   "lateness": 19,
+   "estimated": 19,
+   "typed": false,
+   "doubtful": 0,
+   "unusedCredit": 0,
+   "oldest": 19,
+   "overdue": 1,
+   "included": false
+  }
+ ],
+ "vendors": [
+  {
+   "name": "Clearwater Irrigation",
+   "owed": 1188.45,
+   "open": 1188.45,
+   "lateness": 0,
+   "estimated": 0,
+   "typed": false,
+   "doubtful": 0,
+   "unusedCredit": 0,
+   "oldest": -15,
+   "overdue": 0,
+   "included": false
+  },
+  {
+   "name": "Greenfield Tools",
+   "owed": 1038.36,
+   "open": 1038.36,
+   "lateness": 0,
+   "estimated": 0,
+   "typed": false,
+   "doubtful": 0,
+   "unusedCredit": 0,
+   "oldest": -16,
+   "overdue": 0,
+   "included": false
+  },
+  {
+   "name": "Valley Fuel",
+   "owed": 1340.66,
+   "open": 1340.66,
+   "lateness": 0,
+   "estimated": 0,
+   "typed": false,
+   "doubtful": 0,
+   "unusedCredit": 0,
+   "oldest": -9,
+   "overdue": 0,
+   "included": false
+  }
+ ],
+ "receipts": [
+  {
+   "party": "City of Maple Falls",
+   "num": "4036",
+   "due": "2026-11-17",
+   "amount": 6304.52,
+   "expected": "2026-12-01",
+   "week": 1
+  },
+  {
+   "party": "City of Maple Falls",
+   "num": "4037",
+   "due": "2026-12-15",
+   "amount": 6991.71,
+   "expected": "2026-12-28",
+   "week": 4
+  },
+  {
+   "party": "Lakeview Builders",
+   "num": "4040",
+   "due": "2026-09-17",
+   "amount": 4551.43,
+   "expected": "2026-12-15",
+   "week": 3
+  },
+  {
+   "party": "Lakeview Builders",
+   "num": "4041",
+   "due": "2026-11-02",
+   "amount": 4946.78,
+   "expected": "2026-12-01",
+   "week": 1
+  },
+  {
+   "party": "Lakeview Builders",
+   "num": "4042",
+   "due": "2026-12-17",
+   "amount": 4360.04,
+   "expected": "2027-01-14",
+   "week": 7
+  },
+  {
+   "party": "Oak Hollow Golf Club",
+   "num": "4028",
+   "due": "2026-12-01",
+   "amount": 2895.59,
+   "expected": "2026-12-01",
+   "week": 1
+  },
+  {
+   "party": "Oak Hollow Golf Club",
+   "num": "4029",
+   "due": "2026-12-13",
+   "amount": 3591.79,
+   "expected": "2026-12-13",
+   "week": 2
+  },
+  {
+   "party": "Oak Hollow Golf Club",
+   "num": "4030",
+   "due": "2026-12-26",
+   "amount": 3133.07,
+   "expected": "2026-12-26",
+   "week": 4
+  },
+  {
+   "party": "Pinecrest HOA",
+   "num": "4007",
+   "due": "2026-12-19",
+   "amount": 5564.74,
+   "expected": "2026-12-19",
+   "week": 3
+  },
+  {
+   "party": "Riverbend Apartments",
+   "num": "4013",
+   "due": "2026-11-11",
+   "amount": 9605.03,
+   "expected": "2026-12-01",
+   "week": 1
+  },
+  {
+   "party": "Riverbend Apartments",
+   "num": "4014",
+   "due": "2026-12-09",
+   "amount": 9247.31,
+   "expected": "2026-12-28",
+   "week": 4
+  }
+ ],
+ "payments": [
+  {
+   "party": "Clearwater Irrigation",
+   "num": "B-0024",
+   "due": "2026-12-15",
+   "amount": 1188.45,
+   "expected": "2026-12-15",
+   "week": 3
+  },
+  {
+   "party": "Greenfield Tools",
+   "num": "B-0006",
+   "due": "2026-12-16",
+   "amount": 1038.36,
+   "expected": "2026-12-16",
+   "week": 3
+  },
+  {
+   "party": "Valley Fuel",
+   "num": "B-0017",
+   "due": "2026-12-09",
+   "amount": 870.45,
+   "expected": "2026-12-09",
+   "week": 2
+  },
+  {
+   "party": "Valley Fuel",
+   "num": "B-0018",
+   "due": "2026-12-21",
+   "amount": 470.21,
+   "expected": "2026-12-21",
+   "week": 3
+  }
+ ],
+ "recurring": [
+  {
+   "id": "r0",
+   "key": "ford loan",
+   "desc": "FORD CREDIT LOAN PMT",
+   "label": "Ford Loan",
+   "inflow": false,
+   "cadence": "monthly",
+   "amount": -968.5,
+   "count": 4,
+   "last": "2026-11-12",
+   "dates": [
+    "2026-12-12",
+    "2027-01-12",
+    "2027-02-12"
+   ],
+   "inBills": 0,
+   "included": true,
+   "stopped": false,
+   "customer": false
+  },
+  {
+   "id": "r1",
+   "key": "gusto payroll",
+   "desc": "GUSTO PAYROLL",
+   "label": "Gusto Payroll",
+   "inflow": false,
+   "cadence": "every two weeks",
+   "amount": -13500,
+   "count": 9,
+   "last": "2026-11-27",
+   "dates": [
+    "2026-12-11",
+    "2026-12-25",
+    "2027-01-08",
+    "2027-01-22",
+    "2027-02-05",
+    "2027-02-19"
+   ],
+   "inBills": 0,
+   "included": true,
+   "stopped": false,
+   "customer": false
+  },
+  {
+   "id": "r2",
+   "key": "gusto tax",
+   "desc": "GUSTO TAX",
+   "label": "Gusto Tax",
+   "inflow": false,
+   "cadence": "every two weeks",
+   "amount": -3105,
+   "count": 9,
+   "last": "2026-11-27",
+   "dates": [
+    "2026-12-11",
+    "2026-12-25",
+    "2027-01-08",
+    "2027-01-22",
+    "2027-02-05",
+    "2027-02-19"
+   ],
+   "inBills": 0,
+   "included": true,
+   "stopped": false,
+   "customer": false
+  },
+  {
+   "id": "r3",
+   "key": "hartwell insurance",
+   "desc": "HARTWELL INSURANCE",
+   "label": "Hartwell Insurance",
+   "inflow": false,
+   "cadence": "monthly",
+   "amount": -614,
+   "count": 4,
+   "last": "2026-11-20",
+   "dates": [
+    "2026-12-20",
+    "2027-01-20",
+    "2027-02-20"
+   ],
+   "inBills": 0,
+   "included": true,
+   "stopped": false,
+   "customer": false
+  },
+  {
+   "id": "r4",
+   "key": "hillside yard lease",
+   "desc": "ACH DEBIT HILLSIDE YARD LEASE",
+   "label": "Hillside Yard Lease",
+   "inflow": false,
+   "cadence": "monthly",
+   "amount": -2850,
+   "count": 3,
+   "last": "2026-11-01",
+   "dates": [
+    "2026-12-01",
+    "2027-01-01",
+    "2027-02-01",
+    "2027-03-01"
+   ],
+   "inBills": 0,
+   "included": true,
+   "stopped": false,
+   "customer": false
+  },
+  {
+   "id": "r5",
+   "key": "merchant bankcard deposit",
+   "desc": "MERCHANT BANKCARD DEPOSIT",
+   "label": "Merchant Bankcard Deposit",
+   "inflow": true,
+   "cadence": "weekly",
+   "amount": 2558.18,
+   "count": 18,
+   "last": "2026-11-30",
+   "dates": [
+    "2026-12-07",
+    "2026-12-14",
+    "2026-12-21",
+    "2026-12-28",
+    "2027-01-04",
+    "2027-01-11",
+    "2027-01-18",
+    "2027-01-25",
+    "2027-02-01",
+    "2027-02-08",
+    "2027-02-15",
+    "2027-02-22",
+    "2027-03-01"
+   ],
+   "inBills": 0,
+   "included": true,
+   "stopped": false,
+   "customer": false
+  }
+ ],
+ "repeating": [],
+ "rates": {
+  "historyDays": 120,
+  "receivedIn": 124027.73,
+  "paidOut": 19831.52,
+  "daysToCollect": 59,
+  "daysToPay": 22,
+  "typedIn": false,
+  "typedOut": false,
+  "weeklyIn": 7234.95,
+  "weeklyOut": 1156.84
+ },
+ "doubtful": 4279.37,
+ "afterIn": 0,
+ "afterOut": 0,
+ "others": [
+  {
+   "date": "2027-01-15",
+   "desc": "Q4 estimated tax",
+   "amount": -9500,
+   "counted": true
+  }
+ ],
+ "concentration": null,
+ "financing": {
+  "count": 0,
+  "in": 0,
+  "out": 0
+ }
+}

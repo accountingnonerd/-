@@ -467,5 +467,28 @@ k, r = key_for(bank, end, b.ar, b.ap)
 assert r["shortNow"], r["opening"]
 case("27", "Planted: the account is already overdrawn: the page says short now, not in some later week", "planted", files, k)
 
+# ---- 29 the sample for readers: Mapleton Landscaping going into winter (also in ../sample/), with the reader's decisions
+b = Biz(29, begin=5_000_000)
+b.every(D(2026, 8, 7), 14, 1_350_000, "GUSTO PAYROLL"); b.every(D(2026, 8, 7), 14, 310_500, "GUSTO TAX")
+b.monthly(1, 285_000, "ACH DEBIT HILLSIDE YARD LEASE"); b.monthly(12, 96_850, "FORD CREDIT LOAN PMT"); b.monthly(20, 61_400, "HARTWELL INSURANCE")
+b.every(D(2026, 8, 3), 7, 260_000, "MERCHANT BANKCARD DEPOSIT", inflow=True, vary=50_000)
+b.customer("Pinecrest HOA", 0, every=30, lo=520_000, hi=640_000); b.customer("Riverbend Apartments", 38, every=30, lo=780_000, hi=980_000)
+b.customer("Oak Hollow Golf Club", 9, every=14, lo=260_000, hi=420_000); b.customer("City of Maple Falls", 22, every=30, lo=600_000, hi=760_000)
+b.customer("Lakeview Builders", 125, every=45, lo=410_000, hi=520_000)
+b.vendor("Greenfield Tools", every=30); b.vendor("Valley Fuel", every=14, lo=40_000, hi=95_000); b.vendor("Clearwater Irrigation", late=10, every=30, lo=90_000, hi=210_000)
+for d in (D(2026, 8, 19), D(2026, 9, 22), D(2026, 10, 15), D(2026, 11, 5)): b.debit(d, b.r.randint(12_000, 60_000), "DEBIT CARD SITEONE LANDSCAPE")
+bank, end = b.lines()
+SAMPLE = os.path.join(HERE, "..", "sample"); os.makedirs(SAMPLE, exist_ok=True)
+bank_generic(os.path.join(SAMPLE, "mapleton-bank-download.csv"), bank, b.begin)
+write_qbo(os.path.join(SAMPLE, "mapleton-ar-aging-detail.xlsx"), "Mapleton Landscaping LLC", b.ar, b.asof, "ar")
+write_qbo(os.path.join(SAMPLE, "mapleton-ap-aging-detail.xlsx"), "Mapleton Landscaping LLC", b.ap, b.asof, "ap")
+others29 = [{"date": D(2027, 1, 15), "desc": "Q4 estimated tax", "amount": -950_000}]
+k0, r0 = key_for(bank, end, b.ar, b.ap)
+k, r = key_for(bank, end, b.ar, b.ap, cushion=2_500_000, others=others29)
+json.dump({"before": {f: k0[f] for f in ("opening", "low", "lowWeek", "belowWeek", "shortWeek")}, "after": k}, open(os.path.join(HERE, "sample-expected.json"), "w"), indent=1, default=str)
+case("29", "The readers' sample: Mapleton Landscaping going into winter, with a $25,000 cushion and the January estimated tax typed", "planted",
+     ("../../sample/mapleton-bank-download.csv", "../../sample/mapleton-ar-aging-detail.xlsx", "../../sample/mapleton-ap-aging-detail.xlsx"), k,
+     {"typed": {"cushion": 25_000.00}, "others": [[o["date"].isoformat(), o["desc"], o["amount"] / 100] for o in others29]})
+
 json.dump(KEY, open(os.path.join(HERE, "answer-key.json"), "w"), indent=1, default=str)
 print(len(KEY), "cases;", {c: (v["exceptions"], v.get("lowWeek"), v.get("low")) for c, v in KEY.items()})

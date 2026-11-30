@@ -675,6 +675,7 @@ function forecast(bankRows, arRows, apRows, files, opts){
 var ACRONYMS = ["sba", "irs", "adp", "loc", "usa", "llc", "ach"];
 function labelOf(r){
   var k = r.key, t = k.split(" ").map(function(w){ return ACRONYMS.indexOf(w) >= 0 ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1); }).join(" ");
+  if (/payroll|tax|rent|lease|loan|insurance|deposit/.test(k)) return t;
   return PAYROLL_RE.test(k) && !/tax/.test(k) ? "Payroll (" + t + ")" : /tax|irs|eftps/.test(k) ? "Payroll taxes (" + t + ")" :
     /rent|lease|properties|realty/.test(k) ? "Rent (" + t + ")" : /loan|sba|mortgage|note/.test(k) ? "Loan (" + t + ")" : /insurance/.test(k) ? "Insurance (" + t + ")" :
     /merchant|bankcard|square|stripe|card/.test(k) ? "Card deposits (" + t + ")" : t;
@@ -713,14 +714,15 @@ function chart(rep){       // closing cash by week, with the cushion and zero
   return o.join("") + '</svg>';
 }
 function wkEnd(rep, n){ return dateOf(rep.weeks[n - 1].end); }
-function payrollNote(rep){ var p = rep.crunchPayroll || []; if (!p.length) return "";
-  return " That week’s payroll (" + p.map(function(x){ return dateOf(x.date) + ", " + c$(x.amount); }).join("; ") + ") cannot be covered as things stand."; }
+function payrollNote(rep){ var p = rep.crunchPayroll || [], by = {}, order = []; if (!p.length) return "";
+  p.forEach(function(x){ if (by[x.date] == null) { by[x.date] = 0; order.push(x.date); } by[x.date] += x.amount; });
+  return " That week’s payroll (" + order.map(function(d){ return c$(by[d]) + " with taxes on " + dateOf(d); }).join("; ") + ") cannot be paid in full as things stand."; }
 function headline(rep){
   if (rep.opening == null) return "Not known yet: type the bank’s ending balance in step 2.";
   var who = rep.company ? rep.company + ": " : "";
   if (rep.shortNow) return who + "the account is overdrawn now, " + c$(-rep.opening) + " below zero." + payrollNote(rep);
   if (rep.shortWeek) return who + (rep.belowWeek < rep.shortWeek ? "the cash falls below your cushion in week " + rep.belowWeek + " and " : "the cash ") + "runs out in week " + rep.shortWeek + " (week ending " + wkEnd(rep, rep.shortWeek) + "), " + c$(-rep.weeks[rep.shortWeek - 1].closing) + " short." + (rep.belowWeek === rep.shortWeek ? payrollNote(rep) : "");
-  if (rep.belowWeek) return who + "the cash falls below your " + c$(rep.cushion) + " cushion in week " + rep.belowWeek + " (week ending " + wkEnd(rep, rep.belowWeek) + "), " + c$(rep.gap) + " under it." + payrollNote(rep);
+  if (rep.belowWeek) return who + "the cash falls below your " + c$(rep.cushion) + " cushion in week " + rep.belowWeek + " (week ending " + wkEnd(rep, rep.belowWeek) + "), " + c$(rep.gap) + " under it.";
   return who + "the cash lasts all 13 weeks. Lowest: " + c$(rep.low) + " in week " + rep.lowWeek + " (week ending " + wkEnd(rep, rep.lowWeek) + ")." + (rep.exceptions.some(function(e){ return e.code === "NO_PAYROLL_FOUND"; }) ? " No payroll was found in the bank: check step 3c." : "");
 }
 function render(rep){
@@ -815,7 +817,8 @@ function render(rep){
   rep.chase.forEach(function(c){ qs.push("Can " + c.party + " pay invoice " + (c.num || "") + " (" + c$(c.amount) + ") by week " + rep.belowWeek + "?"); });
   rep.customers.filter(function(c){ return c.lateness >= 30 && !c.typed; }).forEach(function(c){ qs.push(c.name + " is running " + c.lateness + " days late. Is that still true?"); });
   rep.customers.filter(function(c){ return c.doubtful && !c.included; }).forEach(function(c){ qs.push("Will " + c.name + " ever pay the " + c$(c.doubtful) + " more than 90 days past due?"); });
-  rep.recurring.filter(function(r){ return r.included; }).forEach(function(r){ qs.push("Is " + r.label + ", " + c$(Math.abs(r.amount)) + " " + r.cadence + (r.inflow ? " coming in" : "") + ", still right?"); });
+  var rr = rep.recurring.filter(function(r){ return r.included; });
+  if (rr.length) qs.push("Are these still right: " + rr.map(function(r){ return r.label + " " + c$(Math.abs(r.amount)) + " " + r.cadence + (r.inflow ? " in" : ""); }).join("; ") + "?");
   qs.push("Will sales over the next three months be like the last three (about " + c$(R.weeklyIn) + " a week collected)?");
   qs.push("Anything else coming in or going out: estimated or sales taxes, a credit card balance, a loan, a big purchase, a bonus?");
   o.push('<h3>Questions for the owner</h3><ol id="questions">' + qs.map(function(q){ return "<li>" + esc(q) + "</li>"; }).join("") + '</ol>');
