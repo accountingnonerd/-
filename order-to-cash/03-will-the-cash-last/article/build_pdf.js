@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Makes the article as a PDF for a regular LinkedIn document post: node build_pdf.js (run build_article.py first).
-   The 31,000-character prompt is not printed; the PDF links to the master copy on GitHub instead. */
+   The 33,000-character prompt is not printed; the PDF links to the master copy on GitHub instead. */
 const path = require("path"), { chromium } = require("playwright");
 const GH = "https://github.com/accountingnonerd/-/blob/main/order-to-cash/03-will-the-cash-last/PROMPT.txt";
 (async () => {
@@ -12,7 +12,7 @@ const GH = "https://github.com/accountingnonerd/-/blob/main/order-to-cash/03-wil
     const pre = document.getElementById("prompt-block");
     const box = document.createElement("p");
     const nw = (t) => '<span style="white-space:nowrap">' + t + '</span>';
-    box.innerHTML = '<b>The prompt</b> is about 31,000 characters, so it lives on GitHub. Links in a PDF may not open on LinkedIn: use the link in the post, or type ' + nw('github.com/accountingnonerd/-') + ' and open ' + nw('order-to-cash') + ', then ' + nw('03-will-the-cash-last') + ', then ' + nw('PROMPT.txt') + '. Press "Copy raw file" there. The sample files are in the ' + nw('sample') + ' folder next to it.';
+    box.innerHTML = '<b>The prompt</b> is about 33,000 characters, so it lives on GitHub. Links in a PDF may not open on LinkedIn: use the link in the post, or type ' + nw('github.com/accountingnonerd/-') + ' and open ' + nw('order-to-cash') + ', then ' + nw('03-will-the-cash-last') + ', then ' + nw('PROMPT.txt') + '. Press "Copy raw file" there. The sample files are in the ' + nw('sample') + ' folder next to it.';
     box.style.cssText = "background:#e4f0eb;border-left:6px solid #15614a;padding:14px 18px";
     pre.replaceWith(box);
     for (const el of document.querySelectorAll("p, li")) {

@@ -64,7 +64,7 @@ minutes, most of it waiting. The prompt was checked by having a fresh Claude ses
 from it and run it against the tests (see `rebuild-check/`).
 
 1. Open [`PROMPT.txt`](PROMPT.txt) on GitHub and press the **Copy raw file** button (the two squares
-   next to "Raw", at the top right of the file). The prompt is about 31,000 characters; some
+   next to "Raw", at the top right of the file). The prompt is about 33,000 characters; some
    assistants show a paste that long as an attached file. That is normal.
 2. Start a new chat in your AI assistant, paste the prompt, and send it.
 3. Wait for the reply: one long block of code. If the assistant offers the file as a download, or
