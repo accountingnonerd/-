@@ -467,6 +467,12 @@ k, r = key_for(bank, end, b.ar, b.ap)
 assert r["shortNow"], r["opening"]
 case("27", "Planted: the account is already overdrawn: the page says short now, not in some later week", "planted", files, k)
 
+# ---- 30 no payroll in the bank (paid from another account, or a new client): the page says so
+b = biz_a(30, payroll=0); files, bank, end = write_all("30", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert "NO_PAYROLL_FOUND" in k["exceptions"]
+case("30", "No payroll in the bank's history (paid from another account): the page says no payroll was found, so the forecast is not trusted blindly", "ugly", files, k)
+
 # ---- 29 the sample for readers: Mapleton Landscaping going into winter (also in ../sample/), with the reader's decisions
 b = Biz(29, begin=5_000_000)
 b.every(D(2026, 8, 7), 14, 1_350_000, "GUSTO PAYROLL"); b.every(D(2026, 8, 7), 14, 310_500, "GUSTO TAX")

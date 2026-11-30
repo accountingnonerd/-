@@ -1,0 +1,163 @@
+Build me a complete, working tool as ONE self-contained HTML file named will-the-cash-last.html. Reply with the whole file in a single code block, with nothing left out or shortened, so I can save it and open it in my browser.
+
+WHO IT IS FOR AND WHAT IT DOES
+It is for a US accountant whose small-business client asks: will we make payroll over the next three months? She is expert in accounting, not technical, and works on a desktop. She gives it three files, all as of the same day: the bank's download for the operating account (the last three months or more), the A/R aging detail and the A/P aging detail (exported to Excel or CSV from QuickBooks Online, QuickBooks Desktop or Xero). The page builds a 13-week cash forecast: each customer's invoices in the week it is likely to pay, bills when they will be paid, payroll, rent, loan payments and card deposits found recurring in the bank's history, new sales and purchases at the recent rate, and the low point, with what would close a gap and the questions for the owner. Every assumption is on the screen and she can change it. Everything runs in the browser; nothing is uploaded. All money is whole cents (integers), money in positive, worked out in code.
+
+TECHNICAL BASICS
+- Load the spreadsheet reader with: <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+- Read each file with XLSX.read: .csv or .txt as text (decode the bytes as UTF-8) with {type:"string", raw:true}; anything else as {type:"array"}. Use the sheet with the most rows, via XLSX.utils.sheet_to_json(sheet, {header:1, raw:true, defval:null, blankrows:true}).
+- Refuse a .pdf at once ("... is a PDF. Download or export it as CSV or Excel instead."), and any extension other than xlsx, xlsm, xls, csv, txt ("... is not an Excel or CSV file.").
+- Set window.__report to the report object (listed at the end) every time the forecast is produced or redone, without fields whose names start with "_". Set it to undefined when a new file starts loading. If anything throws, show the error and set window.__report = {status:"ERROR", message}.
+- Large type (18px or more), plain words, high contrast, light background. Works on a phone: on narrow screens every table becomes stacked cards, each cell labelled with its column name. Print styles: see step 4.
+
+
+READING NUMBERS AND DATES
+- An amount is a number (cents = round(n*100)) or text. Text: change the true minus sign (U+2212) to "-"; blank, "-", en dash or em dash is no amount. Remove a leading "USD" or "US$". A trailing "CR" or "DR" (any case, after a space or not) is removed; DR makes it negative. Parentheses make it negative; a trailing minus makes it negative; then $, commas and spaces are removed; a leading minus makes it negative. What is left must be digits with an optional decimal point; anything else is unreadable (not the same as no amount).
+- A date becomes a day number. Accept: an Excel serial number between 20000 and 80000 (day = n - 25569); YYYY-MM-DD; M/D/YYYY or M/D/YY (US order, two-digit years are 20YY); "15 Mar 2026" or "15-Mar-2026"; "March 15, 2026" or "Mar. 15 2026". A date that does not exist (month 13, February 30, 31/12/2026) is not a date.
+- Show dates on screen as M/D/YYYY and money as $1,234.56 (negative "-$1,234.56"). In window.__report, every date is "YYYY-MM-DD" and money is dollars as a number.
+
+
+READING THE BANK'S DOWNLOAD (box 1)
+1. Heading row: the first of the first 15 rows whose cells (lower case, trimmed) include a date heading (date, posting date, post date, posted date, transaction date, effective date) and either "amount" or both a debit heading (debit, debits, withdrawal, withdrawals, withdrawal amount, payments, money out, debit amount) and a credit heading (credit, credits, deposit, deposits, deposit amount, money in, credit amount). For each column take the first heading in each list that is present: description (description, transaction, transaction description, memo, payee, name, details; if it is "details" and there is also "description", use "description"); check number (check or slip #, check number, check no., check no, check #, chk #, check, serial number); balance (balance, running bal., running balance, ledger balance, available balance); status (status, transaction status).
+2. Title lines are the rows above the heading row (or the first 12 rows if there is none), each row's non-empty cells joined by spaces. If the title lines say general ledger, account transactions, transaction detail, trial balance, profit and loss (or profit & loss) or balance sheet, or the heading row contains num, split, transaction type, memo/description, contact or source: it is a report from the books, not the bank's download (see the forecast's first step).
+3. A summary block above the heading row: a row containing "beginning balance" with an amount gives the beginning balance (the last amount in the row); a row containing "ending balance" gives the ending balance, and if the row (its cells joined by spaces) says "as of" followed by a date, the statement end date.
+4. No heading row: if the first row's first cell is a date and its second cell is an amount, read it as headerless: date in column 1, amount in column 2, check number in column 4, and the description is the last non-empty cell from column 3 on that is not "*" (skipping column 4 when it is all digits). Otherwise: status NOT_RECOGNIZED, "This is not a bank download I can read. I need the transactions downloaded from the bank's website: a date, a description and an amount (or withdrawals and deposits) on each line."
+5. Each row below: skip blank rows. If the date cell is not a date, skip it, but if it has a digit in it, the row is unread (keep its row number). If the status says "pending", leave it out and count it. The amount: the amount column; or with two columns, a non-zero debit is money out (negative), else a non-zero credit is money in. An unreadable amount makes the row unread. A row with no amount: if its description says "beginning balance" and it has a balance, that is the beginning balance (used only if the summary has none); otherwise skip it. Keep each line's row, date, description, check number (the cell, only if 1 to 8 digits), amount and balance. No lines: NOT_RECOGNIZED as in 4.
+6. If the first line's date is after the last line's, the file is newest first: reverse the lines (layout gets ", newest first"). Layout text: "date, description, amount", "withdrawals and deposits columns" or "no heading row".
+7. The running balance, when every line has one, is checked day by day (banks list a day's lines in any order): going day by day, the balance after each day's lines must be one of that day's balances. If no beginning balance is known, try each balance of the first day minus that day's total (the last line's first) and take the first that gets through every day (else the first tried). The first day where it fails is the gap (keep that day's first row; only the first gap is reported); carry on from that day's last balance. The ending balance, if not in the summary, is the running total at the end. Balances disagree when the file gives both a beginning and an ending, there is no gap, and beginning + all lines is not the ending.
+
+
+READING AN AGING DETAIL (boxes 2 and 3)
+1. Heading row: the first of the first 20 rows whose cells (lower case, trimmed) include: "transaction type", "num" and "open balance" (QuickBooks Online); or "type", "num", "open balance" and one of "name", "customer", "vendor" (QuickBooks Desktop); or "invoice number", "due date" and "total" (Xero). A row with bucket headings (current, 1 - 30, 1-30, 31 - 60, older, 91 and over, > 90) and "total" but no "num" or "invoice number" is a summary.
+2. Title lines are the rows above the heading row (or the first 12), each row's non-empty cells joined by spaces. A summary, or no heading row with "aging summary" or "aged receivables summary" or "aged payables summary" in the titles: problem SUMMARY_ONLY, "This is an aging summary: totals by name, with no invoices or bills in it. I need the aging detail, which lists each one with its due date. Export the A/R Aging Detail and the A/P Aging Detail instead." No heading row otherwise: problem NOT_RECOGNIZED, "This is not an aging detail I know. I read the A/R and A/P Aging Detail from QuickBooks Online and QuickBooks Desktop, and Xero's Aged Receivables and Aged Payables Detail."
+3. Side: A/P if the titles say a/p aging, accounts payable, aged payables or payables, or there is a "vendor" or "supplier" column; A/R if they say a/r aging, accounts receivable, aged receivables or receivables, or there is a "customer" column; otherwise A/P if any transaction type contains "bill", A/R if any contains invoice, payment or credit memo; otherwise problem NOT_RECOGNIZED ("I cannot tell whether this aging is of customers (A/R) or vendors (A/P).").
+4. As of: from the titles, "as of" or "as at" followed by "November 30, 2026", "30 November 2026" or "11/30/2026".
+5. Rows below: skip blank rows; stop reading at a row whose first cell is exactly "Total" (any case); skip rows starting with "Total ". The date is the "date" column (Xero: "invoice date"). A row without a readable date: in Xero, a row with only its first cell filled is a contact heading (the name for the rows below); otherwise skip it (section headings such as "Current"). Each item: party (QuickBooks: the "customer", else "vendor", else "name" column; Xero: the contact heading), num ("num"; Xero "invoice number"), due date ("due date"; the date if missing), open amount ("open balance"; Xero "total"). Negative items are credits or unapplied payments.
+6. Company: the first title line that does not contain aging, aged, as of, as at, ageing or basis.
+
+THE FORECAST (the rules)
+The rules of "Will the cash last?" (version 2, after the accounting review), written out. make_cases.py
+uses forecast() to work out the answer key from the model's own records (never by reading the test
+files back). Money is whole cents; dates are datetime.date.
+
+1. The start. The forecast starts the day after the bank's last line, or on the date the accountant
+   types. Week w (1 to 13) runs from start + 7(w-1) to start + 7w - 1; the horizon ends start + 90.
+   "Today" for the agings is the day before the start.
+2. Opening cash = the bank's ending balance (from the file, or typed) - checks written but not yet
+   cleared + deposits made but not yet in the bank (both typed, default 0). Other money the owner can
+   use (savings, an unused line of credit) can be typed: it is shown, never added to the weeks.
+3. Bank lines are of three kinds:
+   - financing and transfers: the description has transfer, xfer, sweep, savings, sav, loc, line of
+     credit, advance, draw, proceeds, or owner or capital contribution (whole words). Listed, never
+     forecast, left out of the recent rates;
+   - recurring (rule 5);
+   - everything else: ordinary receipts and payments, which set the recent rates (rule 6).
+4. What customers owe (the A/R aging), grouped by customer (the name before any ":").
+   - Days past due = today - due date.
+   - How late a customer runs = the amount-weighted median days past due (the lower one when it falls
+     between two) of its invoices 1 to 90 days past due, leaving out invoices under 10% of what the
+     customer owes in all; 0 when none is left. The accountant can type another number.
+   - An invoice more than 90 days past due is doubtful: not counted, unless "count it" is ticked.
+   - Credits and unapplied payments (negative items) are set first against the doubtful invoices
+     (oldest first), then against the counted ones (earliest expected first). What is left over is a
+     customer credit: listed, not forecast.
+   - Each counted invoice is expected on its due date + the customer's lateness, but no earlier than
+     the start for invoices up to 30 days past due, the start + 7 days for 31 to 60, and the start + 14
+     days for older ones.
+5. What the client owes (the A/P aging): the same, by vendor, except that no bill is doubtful and no
+   later-than-start floor applies (past-due bills beyond the vendor's lateness fall in week 1).
+6. Recurring lines. Each description is reduced to a key: lower case, letters only, without the words
+   in STOP, the first three words left. Lines with the same key and sign form a group (generic keys
+   such as deposit or check are skipped). A chain is built back from the latest line: each step goes
+   to the latest earlier line whose gap fits the cadence; lines in between are one-offs, ignored.
+   Cadences, tried in this order: weekly (gaps 5 to 9), every two weeks (13 to 15), twice a month
+   (gaps 11 to 20, and every line within 4 days before the 15th or the month's last day), monthly
+   (26 to 35). A group recurs when its chain has 3 lines or more (4 for twice a month) and its last
+   three amounts are within 25% (money out) or 50% (money in) of their median. The amount forecast:
+   the latest (money out) or the median of the chain's last five, lower middle (money in).
+   - Dates go on from the chain's last line: every 7 or 14 days; the 15th and last day of each month
+     (moved back to Friday when on a weekend); or the same day of each following month (the month's
+     last day if shorter). Dates already past at the start count once, in week 1.
+   - Counted unless: its last line is older than 1.5 cadences before the start (it seems to have
+     stopped); or it is money in from a name that shares a word with a customer in the A/R aging (its
+     invoices are already counted); or the accountant leaves it out. The accountant can tick it back.
+   - Already in the bills: a forecast payment is dropped when a counted bill falls within 10 days of it
+     and within 10% of its amount, and either a vendor word (3 letters or more, not in STOP) is in the
+     key or an alias pairs them (amex / american express, sba / small business administration,
+     irs or eftps / internal revenue); or, with no name match, within 5 days and 2%. Each bill covers
+     one payment.
+   - Repeating, not forecast: money-out groups with 2 lines or more, each $1,000 or more, that are not
+     recurring: listed for the accountant to add in 3d. They stay in the recent rate.
+7. New business at the recent rate. Over the bank's history (first to last line, inclusive), ordinary
+   money in from customers is the sum of money-in lines that are neither financing nor in a recurring
+   group's chain; ordinary money out the same for payments. Days to collect = what the counted A/R
+   comes to / the daily rate in (rounded, at most 90); new sales are collected from the start + that
+   many days, at the daily rate (each week gets round(total in x days counted / history days)). The
+   same for new purchases and the counted A/P. The accountant can type a weekly amount for either
+   (0 leaves it out).
+8. Other items she types (date, description, amount; money in positive) go in their week.
+9. Each week: receipts (invoices), new sales, recurring receipts, other receipts, bills, new
+   purchases, recurring payments, other payments, net, and closing cash = opening + the nets so far.
+   Beyond week 13: listed as after the horizon.
+10. The low point: the week with the lowest closing cash (the first if tied). It is short now when the
+   opening cash is below zero; it runs short in the first week whose closing cash is below zero (week 1
+   when short now); it is below the cushion (typed, default 0) from the first week below it (week 1
+   when the opening cash is already below it): the crunch week. Gap = cushion - the lower of the crunch
+   week's closing cash and, in week 1, the opening cash.
+11. What would close the gap (only when there is a crunch week): counted receipts expected after the
+   crunch week, largest first, until they add up to the gap or five are listed; and bills expected in
+   or before the crunch week, largest first, the same way. Say what each list adds up to against the
+   gap. If the 13 weeks' nets add up to less than zero, say that moving dates only delays the gap.
+12. Concentration: with 3 customers or more expected to pay in the 13 weeks, flag one whose receipts
+   are more than 40% of everything expected in (invoices, new sales, recurring and other receipts).
+
+Expected dates and every count above are in whole days. "Today" for days past due is the day before the start. Rounding is half up.
+STOP words (left out of keys and name matches): ach, debit, credit, pos, purchase, payment, pmt, online, transfer, xfer, id, ref, web, ppd, ccd, co, entry, descr, card, des, indn, the, recurring, autopay, inc, llc, epay, bill; words of one letter are left out too. Generic keys (never recurring): deposit, check, mobile deposit, withdrawal, atm withdrawal, counter deposit, remote deposit, and any key starting "check " or "deposit ". Party names for matching: the words of 3 letters or more not in STOP. Weeks in rule 7: a day counts when (that day - the start) is at least the days to collect (or to pay).
+
+MESSAGES (code, level), only when they apply. Level "stop" shows in a red box at the top, each starting "Stop."; "care" and "info" in a list "Check these first", care first, labelled "Look." and "For your file.". When the bank's download has unread rows, gaps or balances that disagree, show only the stop messages.
+- NOT_RECOGNIZED (stop): status NOT_RECOGNIZED and only this message, shown in the start screen's problem box. The bank file is not a bank download: "... Put the bank's download in box 1." (if it looks like a report from the books, say so). An aging problem: its message (rule 2 and 3 above). Both agings on the same side: "Both agings are A/R agings (what customers owe). I need one of each: the A/R aging detail in box 2 and the A/P aging detail in box 3." (or A/P agings).
+- SUMMARY_ONLY (stop): as above; status NOT_RECOGNIZED.
+- UNREAD_ROWS, BANK_FILE_GAPS, BALANCES_DISAGREE (stop): the bank's download cannot be trusted; download it again.
+- AGINGS_SWAPPED (info): the A/R and A/P agings were in each other's boxes; read the right way round.
+- PENDING_LEFT_OUT (info): N pending bank lines left out.
+- NEED_BALANCES (care): the download has no balances; type the ending balance in step 2.
+- SHORT_HISTORY (care): the bank's download covers fewer than 60 days (last date - first date).
+- AGING_DATE_DIFFERS (care): an aging's as-of date is more than 2 days from today (one message).
+- SHORT_NOW (care): the opening cash is below zero. Otherwise RUNS_SHORT (care): the first week whose closing cash is below zero.
+- BELOW_CUSHION (care): there is a crunch week, and it is not the week it runs short.
+- SPENDS_MORE (care): there is a crunch week and the 13 weeks' nets add up to less than zero.
+- NO_PAYROLL_FOUND (care): no counted recurring money-out item whose key contains payroll, adp, gusto, paychex, wages or salar.
+- REPEATING_NOT_FORECAST (care): payees repeating without a pattern (rule 6).
+- STOPPED (info), CUSTOMER_DEPOSITS (info): recurring items left out by rule 6.
+- FINANCING_SEEN (info): financing and transfer lines in the history.
+- DOUBTFUL_LEFT_OUT (care): the total of invoices over 90 days not counted.
+- CUSTOMER_CREDITS (info), VENDOR_CREDITS (info): credits left over.
+- CONCENTRATION (care): rule 12.
+- RECURRING_FOUND (info): N recurring items found.
+- ALREADY_IN_BILLS (info): some recurring payments are already bills.
+- AFTER_HORIZON (info): receipts or payments expected after week 13, or typed items after it.
+Status: NOT_RECOGNIZED as above, otherwise COMPUTED.
+
+THE SCREEN
+A step bar stays at the top while scrolling, with four steps: "1 Give the three files" (you), "2 Check what was read" (you check), "3 Decide the timing" (you decide), "4 Print the forecast" (built from your choices). The step in view is highlighted; once the files are read, steps 2 to 4 are links to their sections and step 1 starts over (after asking "Start over? What you typed and decided will be cleared."). A step gets a tick only when it is really done: step 2 after she presses "This is right" with the cash known; step 3 after she presses "Update forecast" in step 3. On a phone the step bar is one compact row: numbers only, except the current step.
+A line at the top says "You are looking at step N of 4." and then "Still to do: ..." (type the bank's ending balance (step 2); press "This is right" (step 2); check the timing and press "Update forecast" (step 3)) or "Print the forecast in step 4."
+Step 1, the start screen: "Step 1 of 4: give the page the bank's download and the two agings, all for the same day."; the title "Will the cash last?"; one sentence on what it does; three large drop boxes side by side (one above the other on a phone), each a label wrapping a hidden file input that also takes drag and drop: box 1 "The bank's download" <input type="file" id="bank-file">, box 2 "What customers owe" (the A/R aging detail) <input type="file" id="ar-file">, box 3 "What the client owes" (the A/P aging detail) <input type="file" id="ap-file">, all accept=".csv,.txt,.xlsx,.xls,.xlsm". As each file is read, its box says what it is (#bank-got, #ar-got, #ap-got): "✓ name: a bank download, N lines" or "✓ name: an A/R aging (what customers owe), N items"; a file that does not fit the box gets "✗" and says what the box needs. When all three are read, build the forecast. A hidden <div id="problem" role="alert">. Then "What files to get": from the bank, the last three months or more up to today, CSV or Excel (keep today's balance handy if there is no balance column); from the books, as of the bank's last day, the A/R and A/P Aging Detail, with how to export them from QuickBooks Online, QuickBooks Desktop and Xero; detail, not summary; do not edit or sort the files. Then "What happens next" numbered 2 to 4. Then "Where your data goes: nowhere" and "The page proposes; you decide." Footer "Version 1.0.0."
+Once the files are read, the start screen is replaced by the forecast:
+- The title; "Weeks from [start] to [end]"; the file names. Boxes for Client (filled with the company, full width), Workpaper ref., Prepared by, Prepared on (filled with today's date), Reviewed by, Reviewed on.
+- <div id="verdict">: "[Company]: " then one of: "the account is overdrawn now, $X below zero."; "the cash runs out in week N (week ending date), $X short." (starting "the cash falls below your cushion in week B and runs out in week N" when the crunch comes first); "the cash falls below your $C cushion in week N (week ending date), $X under it."; "the cash lasts all 13 weeks. Lowest: $X in week N (week ending date)." (adding "No payroll was found in the bank: check step 3c." with NO_PAYROLL_FOUND). When it runs short or is overdrawn and the crunch week has payroll, add "That week's payroll ($X with taxes on date) cannot be paid in full as things stand." (payroll and payroll tax of the same date added together). Without a balance: "Not known yet: type the bank's ending balance in step 2." Under it: "Cash now $X. Lowest $Y in week N. Over 13 weeks: $A in, $B out, with new sales and purchases at the recent rate."
+- <div id="stop-banner">: every stop message; hidden attribute when there are none.
+- "Check these first": the care and info messages, or "Nothing unusual." Not printed.
+- Step 2, "Check what was read" (you check), with "What this is for / What to do". A table: the bank's layout, lines and dates; ending balance (or "not in the file: required, type it below"); each aging's layout, as-of date, count and total; week 1's start; the cash to start from. Boxes: id="bank-end" (bank ending balance), id="uncleared" (checks written, not yet cleared), id="in-transit" (deposits made, not yet in the bank), id="cushion", id="other-cash" (other money the owner can use), id="start-date" (week 1 starts, if not the day after the bank's last line). A button id="apply" "Update forecast"; Enter in any box does the same. A wrong number shows "Not a number. Type digits, like 12,345.67." and a wrong date "Not a date. Type it like 12/1/2026."; the old value is kept. Then a button id="read-ok" "This is right: go to step 3" (disabled until the cash is known; after pressing: "✓ Checked: go to step 3").
+- Step 3, "Decide the timing" (you decide), with "What this is for / What to do":
+  3a "Customers: when will they pay?": the rule in plain words, and a table id="customers": customer, owes, <input class="late" data-side="ar" data-party="NAME"> with the days late (and a note: "running N days late", "typed (estimated N)", "no overdue invoices now" or "small overdue items only"), and, only when some customer has them, "Over 90 days, not counted" with <input type="checkbox" class="doubt" data-party="NAME"> "count it", and "Credit not used". A typed number is used for that customer when it differs from the estimate (or was typed before).
+  3b "Bills: when will the client pay?": a table id="vendors" with vendor, owed and <input class="late" data-side="ap" data-party="NAME">. A button class "apply" "Update forecast".
+  3c "What recurs in the bank": a table id="recurring": <input type="checkbox" class="rec" data-id="ID"> ticked when counted; what (the label, then the description, how many times, the last date, and notes: seems to have stopped; from a customer whose invoices are counted; N dates already a bill in the A/P aging); how often; amount; the next date. Ticking or unticking reworks the forecast at once. Label: the key with each word capitalized (SBA, IRS, ADP, LOC, USA, LLC, ACH in capitals); if the key has none of payroll, tax, rent, lease, loan, insurance, deposit, put a kind in front: Payroll (...), Payroll taxes (...), Rent (...) for properties or realty, Loan (...) for sba, mortgage or note, Insurance (...), Card deposits (...) for merchant, bankcard, square, stripe or card. Then the payees repeating without a pattern, and a line on the financing seen.
+  3d "Anything else you know about": four rows of three boxes (class oth-date, oth-desc, oth-amt, each with data-i 0 to 3), money in positive. A date like 1/15 without a year is taken as the next such date on or after the start. Each row that cannot be read says which line and why; a date after week 13 is kept and said so.
+  3e "New sales and purchases": the recent rates in words (days of history, money in and out, the weekly amounts and from how many days out), and boxes id="new-in" and id="new-out" (weekly amounts; empty = the recent rate; 0 = leave out). A button class "apply" "Update forecast".
+  Pressing "Update forecast" anywhere reads every box at once (moving between boxes must not redraw the page).
+- Step 4, "The forecast" (built from your choices): a main button id="print" "Print or save as PDF" and a link "Start over with other files". A bar chart (SVG) of the cash at the end of each week, with round axis values, a zero line, the cushion as a dashed line, bars below the cushion amber, below zero red, the lowest week darker. The table id="weeks": a column per week (number and week-ending date), and "13 weeks"; rows: cash at the start, customer invoices, new sales, recurring receipts, other receipts, bills, new purchases, recurring payments, other payments (rows with no amounts are left out), net, cash at the end; the row labels stay in view when the table scrolls sideways, and a note says it scrolls. On a phone, instead, a list id="weeks-list" with one card per week: week and ending date, in, out, cash at the end. When there is a crunch week, "What would close the gap in week N ($X)": "Collect sooner" (id="chase") and "Pay later, if the vendor agrees" (id="wait"), each saying what it adds up to and "(enough)" or "(not enough on its own)"; other money the owner can use against the gap; "Later weeks go lower" when the lowest week is later and lower; and, when SPENDS_MORE, that moving dates only delays the gap and the owner needs more coming in, less going out, or financing. "Questions for the owner": each invoice to collect sooner; each customer running 30 days late or more (not typed); each customer with invoices over 90 days not counted; one question listing the counted recurring items ("Are these still right: ..."); whether sales over the next three months will be like the last three; anything else coming in or going out. "What was assumed": the cash to start and where it came from; each customer's and vendor's days late; the recurring items; new sales and purchases; the items typed; what was not counted; what falls after week 13. Footer: "Made by "Will the cash last?" version 1.0.0, on this computer. The files were read here and not sent anywhere. Arithmetic is done in whole cents. A forecast, not a promise: the page proposes the timing; you decide it."
+- Printing (landscape) shows the heading, the verdict, the chart, the weeks table, the levers, the questions and the assumptions; it hides the step bar, "Check these first", steps 2 and 3, the buttons and the "you decide" labels, and replaces the title with "13-week cash forecast, [company]".
+Whenever she presses "Update forecast", ticks a box or changes a tick, forecast again with everything she has entered so far, redraw, and keep her place on the page and what she typed in the header boxes.
+
+THE REPORT OBJECT (window.__report; money in dollars as numbers)
+version "1.0.0", files {bank, ar, ap}, status, exceptions [{code, level, message}], company, bankLayout, bankLines, bankFrom, bankTo, arLayout ("qbo", "desktop", "xero"), apLayout, arAsOf, apAsOf, start, end, startFrom ("bank" or "typed"), bankEnding, balanceFrom ("file", "typed" or null), uncleared, inTransit, cushion, otherCash, opening (null when unknown), weeks [13 x {start, end, receipts, newIn, recurringIn, otherIn, bills, newOut, recurringOut, otherOut, net, closing}] (money out negative), low, lowWeek, shortNow, shortWeek, belowWeek, gap, chase [{party, num, amount, week, expected}], wait [{party, num, amount, week, due}], spendsMore, crunchPayroll [{date, amount, label}], customers and vendors [{name, owed, open, lateness, estimated, typed, doubtful, unusedCredit, oldest, overdue, included}] (sorted by name), receipts and payments [{party, num, due, amount, expected, week}], recurring [{id, key, desc, label, inflow, cadence ("weekly", "every two weeks", "twice a month", "monthly"), amount (signed), count (lines in the chain), last, dates (forecast dates after the bills check), inBills, included, stopped, customer}] (money out first, then by key; ids r0, r1 ... in that order), repeating [{key, desc, count, total (positive), last}], rates {historyDays, receivedIn, paidOut, daysToCollect, daysToPay, typedIn, typedOut, weeklyIn, weeklyOut}, doubtful, afterIn, afterOut (negative), others [{date, desc, amount, counted}], concentration (a name or null), financing {count, in, out}. When nothing is known about the cash, closing, low and the week fields are null.
