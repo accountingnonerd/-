@@ -10,7 +10,7 @@ model's records with rules.py, never by reading the files back. Money is integer
 
 Run:  python3 make_cases.py      writes cases/* and answer-key.json
 """
-import csv, json, os, random
+import calendar, csv, json, os, random
 from datetime import date, datetime, timedelta
 from openpyxl import Workbook
 from rules import forecast
@@ -61,6 +61,15 @@ class Biz:
         while d <= self.asof:
             amt = a + (self.r.randint(-vary, vary) if vary else 0)
             (self.deposit(d, amt, desc) if inflow else self.debit(d, amt, desc)); d += timedelta(days=step_days)
+    def semimonthly(self, a, desc):
+        y, m = self.hist_from.year, self.hist_from.month
+        while True:
+            for day in (15, calendar.monthrange(y, m)[1]):
+                d = date(y, m, day); d = d - timedelta(days=d.weekday() - 4) if d.weekday() >= 5 else d
+                if d > self.asof: return
+                self.debit(d, a, desc)
+            m += 1
+            if m > 12: y, m = y + 1, 1
     def monthly(self, day, a, desc):
         y, m = self.hist_from.year, self.hist_from.month
         while True:
@@ -69,8 +78,9 @@ class Biz:
             self.debit(d, a, desc); m += 1
             if m > 12: y, m = y + 1, 1
     def standard(self, payroll=1_200_000, rent=420_000):
-        self.every(D(2026, 8, 7), 14, payroll, "GUSTO PAYROLL")
-        self.every(D(2026, 8, 7), 14, payroll * 23 // 100, "GUSTO TAX")
+        if payroll:
+            self.every(D(2026, 8, 7), 14, payroll, "GUSTO PAYROLL")
+            self.every(D(2026, 8, 7), 14, payroll * 23 // 100, "GUSTO TAX")
         self.monthly(1, rent, "ACH DEBIT OAKRIDGE PROPERTIES")
         self.monthly(15, 186_400, "SBA LOAN PMT")
         self.monthly(20, 74_250, "HARTWELL INSURANCE")
@@ -195,24 +205,32 @@ def key_for(bank, bank_end, ar, ap, **kw):
     d = lambda c: c / 100
     k = {"status": "COMPUTED", "start": iso(r["start"]), "end": iso(r["end"]), "opening": d(r["opening"]),
          "weeks": [{"start": iso(r["start"] + timedelta(days=7 * w)), **{f: d(r["weeks"][f][w]) for f in r["weeks"]}, "net": d(r["net"][w]), "closing": d(r["closing"][w])} for w in range(13)],
-         "low": d(r["low"]), "lowWeek": r["lowWeek"], "shortWeek": r["shortWeek"], "belowWeek": r["belowWeek"], "gap": d(r["gap"]),
+         "low": d(r["low"]), "lowWeek": r["lowWeek"], "shortNow": r["shortNow"], "shortWeek": r["shortWeek"], "belowWeek": r["belowWeek"], "gap": d(r["gap"]),
          "customers": [{"name": c["name"], "lateness": c["lateness"], "doubtful": d(c["doubtful"]), "unusedCredit": d(c["unusedCredit"])} for c in r["customers"].values()],
          "vendors": [{"name": c["name"], "lateness": c["lateness"], "unusedCredit": d(c["unusedCredit"])} for c in r["vendors"].values()],
          "recurring": [{"id": x["id"], "key": x["key"], "inflow": x["inflow"], "cadence": x["cadence"], "amount": d(x["amount"]), "count": x["count"],
-                        "dates": [iso(y) for y in x["dates"]], "inBills": x["inBills"], "included": x["included"]} for x in r["recurring"]],
+                        "dates": [iso(y) for y in x["dates"]], "inBills": x["inBills"], "included": x["included"], "stopped": x["stopped"], "customer": x["customer"]} for x in r["recurring"]],
+         "repeating": [{"key": x["key"], "count": x["count"], "total": d(-x["total"])} for x in r["repeating"]], "daysToCollect": r["dso"], "daysToPay": r["dpo"],
          "doubtful": d(sum(c["doubtful"] for c in r["customers"].values())), "afterIn": d(r["afterIn"]), "afterOut": d(r["afterOut"]),
          "chase": [{"party": c["party"], "num": c["num"], "amount": d(c["amount"]), "week": c["week"]} for c in r["chase"]],
          "wait": [{"party": c["party"], "num": c["num"], "amount": d(c["amount"]), "week": c["week"]} for c in r["wait"]]}
     ex = []
     if r["spendsMore"]: ex.append("SPENDS_MORE")
-    if r["shortWeek"]: ex.append("RUNS_SHORT")
-    elif r["belowWeek"]: ex.append("BELOW_CUSHION")
+    if r["shortNow"]: ex.append("SHORT_NOW")
+    elif r["shortWeek"]: ex.append("RUNS_SHORT")
+    if r["belowWeek"] and not (r["shortWeek"] and r["shortWeek"] == r["belowWeek"]): ex.append("BELOW_CUSHION")
+    if not r["payrollFound"]: ex.append("NO_PAYROLL_FOUND")
+    if r["repeating"]: ex.append("REPEATING_NOT_FORECAST")
+    if any(x["stopped"] for x in r["recurring"]): ex.append("STOPPED")
+    if any(x["customer"] for x in r["recurring"]): ex.append("CUSTOMER_DEPOSITS")
+    if r["financing"]: ex.append("FINANCING_SEEN")
+    if r["concentration"]: ex.append("CONCENTRATION")
     if k["doubtful"]: ex.append("DOUBTFUL_LEFT_OUT")
     if any(c["unusedCredit"] for c in r["customers"].values()): ex.append("CUSTOMER_CREDITS")
     if any(c["unusedCredit"] for c in r["vendors"].values()): ex.append("VENDOR_CREDITS")
     if r["recurring"]: ex.append("RECURRING_FOUND")
     if any(x["inBills"] for x in r["recurring"]): ex.append("ALREADY_IN_BILLS")
-    if r["afterIn"] or r["afterOut"]: ex.append("AFTER_HORIZON")
+    if r["afterIn"] or r["afterOut"] or any((o["date"] - r["start"]).days // 7 + 1 > 13 for o in kw.get("others", ())): ex.append("AFTER_HORIZON")
     if (max(b["date"] for b in bank) - min(b["date"] for b in bank)).days < 60: ex.append("SHORT_HISTORY")
     k["exceptions"] = sorted(ex)
     return k, r
@@ -245,10 +263,10 @@ assert not r["shortWeek"] and len(r["recurring"]) >= 5, ([x["key"] for x in r["r
 case("01", "A normal quarter ahead: QuickBooks Online agings, a generic bank download; payroll, rent, loan, insurance and card deposits found in the bank", "clean", files, k)
 
 # ---- 02 the same business with less cash and a slower big customer: it runs short
-b = biz_a(2, payroll=1_950_000, begin=1_500_000); b.customer("Falcon Contracting", 40, every=30, lo=900_000, hi=1_400_000, first=D(2026, 9, 1))
+b = biz_a(2, payroll=1_950_000, begin=4_500_000); b.customer("Falcon Contracting", 40, every=30, lo=900_000, hi=1_400_000, first=D(2026, 9, 1))
 files, bank, end = write_all("02", b)
 k, r = key_for(bank, end, b.ar, b.ap)
-assert r["shortWeek"] and r["chase"], (r["closing"], r["shortWeek"])
+assert r["shortWeek"] and not r["shortNow"] and (r["chase"] or r["wait"]), (r["closing"], r["shortWeek"])
 case("02", "Planted: less cash and a big customer running 40 days late: payroll week runs short, with what to chase and what could wait", "planted", files, k)
 
 # ---- 03 a customer more than 90 days late: left out; 04 the accountant counts it
@@ -258,7 +276,7 @@ k, r = key_for(bank, end, b.ar, b.ap)
 assert r["customers"]["Granite Schools"]["doubtful"] > 0, r["customers"]["Granite Schools"]
 case("03", "Planted: a customer more than 90 days late: its old invoices are not counted, and the page says how much", "planted", files, k)
 k4, r4 = key_for(bank, end, b.ar, b.ap, include={"Granite Schools": True})
-assert r4["customers"]["Granite Schools"]["doubtful"] == 0 and r4["closing"][-1] > r["closing"][-1]
+assert r4["customers"]["Granite Schools"]["doubtful"] == 0 and sum(r4["weeks"]["receipts"]) > sum(r["weeks"]["receipts"])
 case("04", "Same files as 03; the accountant counts the old invoices: they fall in week 1", "planted", files, k4, {"include": ["Granite Schools"]})
 
 # ---- 05 credits: an unapplied customer payment and a credit memo; a vendor credit
@@ -266,11 +284,12 @@ b = biz_a(5)
 b.ar.append(dict(party="Birch Dental Group", type="Payment", num="", date=D(2026, 11, 20), due=D(2026, 11, 20), amount=-150_000, open=-150_000, terms=0))
 b.ar.append(dict(party="Juniper Bakery", type="Credit Memo", num="CM-12", date=D(2026, 11, 3), due=D(2026, 11, 3), amount=-42_500, open=-42_500, terms=0))
 b.ar.append(dict(party="Cedar Apartments:Building B", type="Invoice", num="4990", date=D(2026, 11, 20), due=D(2026, 12, 20), amount=330_000, open=330_000, terms=30))   # a job: pays like Cedar
+b.ar.append(dict(party="Ironwood Development", type="Invoice", num="4991", date=D(2026, 11, 20), due=D(2026, 12, 20), amount=9_500_000, open=9_500_000, terms=30))   # one big job
 b.ap.append(dict(party="Harbor Supply Co", type="Vendor Credit", num="VC-88", date=D(2026, 11, 18), due=D(2026, 11, 18), amount=-38_000, open=-38_000, terms=0))
 files, bank, end = write_all("05", b)
 k, r = key_for(bank, end, b.ar, b.ap)
 assert r["customers"]["Juniper Bakery"]["unusedCredit"] == 42_500 and r["customers"]["Birch Dental Group"]["unusedCredit"] == 0
-case("05", "Planted: an unapplied payment and a credit memo from customers, and a vendor credit; a job under Cedar Apartments that pays like Cedar", "planted", files, k)
+case("05", "Planted: an unapplied payment, a credit memo and a vendor credit; a job under Cedar Apartments that pays like Cedar; one $95,000 invoice that is most of the money coming in", "planted", files, k)
 
 # ---- 06 December rent is already in the A/P aging: not counted twice
 b = biz_a(6)
@@ -308,10 +327,10 @@ case("09", "Xero's Aged Receivables and Aged Payables Detail; withdrawals and de
 # ---- 10 typed: checks not yet cleared, a cushion, and two items she knows about
 b = biz_a(10); files, bank, end = write_all("10", b)
 others = [{"date": D(2027, 1, 15), "desc": "Q4 estimated tax", "amount": -1_800_000}, {"date": D(2026, 12, 18), "desc": "Owner loan", "amount": 500_000}]
-k, r = key_for(bank, end, b.ar, b.ap, uncleared=1_265_000, cushion=6_000_000, others=others)
+k, r = key_for(bank, end, b.ar, b.ap, uncleared=1_265_000, cushion=9_000_000, others=others)
 assert r["belowWeek"] and not r["shortWeek"] and r["gap"] > 0 and (r["chase"] or r["wait"]), (r["low"], r["closing"])
-case("10", "Typed: $12,650 of checks not yet cleared, a $60,000 cushion, a tax payment and an owner loan: it dips below the cushion", "ugly", files, k,
-     {"typed": {"uncleared": 12_650.00, "cushion": 60_000.00}, "others": [[o["date"].isoformat(), o["desc"], o["amount"] / 100] for o in others]})
+case("10", "Typed: $12,650 of checks not yet cleared, a $90,000 cushion, a tax payment and an owner loan: it dips below the cushion", "ugly", files, k,
+     {"typed": {"uncleared": 12_650.00, "cushion": 90_000.00}, "others": [[o["date"].isoformat(), o["desc"], o["amount"] / 100] for o in others]})
 
 # ---- 11 the loan was paid off last month: the accountant leaves it out
 b = biz_a(11)
@@ -359,15 +378,93 @@ k, r = key_for(bank, end, b.ar, b.ap); k["exceptions"] = sorted(k["exceptions"] 
 case("18", "The agings say as of November 16 while the bank runs to November 30: the page warns that they should be the same day", "ugly", files, k)
 
 # ---- 19 a big receipt expected in the crunch week itself is not a lever; later ones are
-b = biz_a(19, payroll=1_950_000, begin=3_200_000); b.customer("Falcon Contracting", 40, every=30, lo=900_000, hi=1_400_000, first=D(2026, 9, 1))
+b = biz_a(19, payroll=1_950_000, begin=5_500_000); b.customer("Falcon Contracting", 40, every=30, lo=900_000, hi=1_400_000, first=D(2026, 9, 1))
 b.ar.append(dict(party="Alder Builders", type="Invoice", num="4995", date=D(2026, 11, 9), due=D(2026, 12, 9), amount=2_400_000, open=2_400_000, terms=30))
 files, bank, end = write_all("19", b)
-others19 = [{"date": D(2026, 12, 10), "desc": "Truck down payment", "amount": -4_000_000}]
+others19 = [{"date": D(2026, 12, 10), "desc": "Truck down payment", "amount": -7_000_000}]
 k, r = key_for(bank, end, b.ar, b.ap, others=others19)
 cw = r["belowWeek"]; big = [c for c in r["receipts"] if c["week"] == cw and c["amount"] == 2_400_000]
 assert cw and big and all(c["week"] > cw for c in r["chase"]), (cw, [(c["party"], c["week"]) for c in r["chase"]])
 case("19", "Planted: a $24,000 invoice due in the week cash runs short does not close that week's gap; later receipts do", "planted", files, k,
      {"others": [[o["date"].isoformat(), o["desc"], o["amount"] / 100] for o in others19]})
+
+# ------------------------------------------------------------------ cases from the accounting review
+# ---- 20 payroll on the 15th and the last day (the Friday before when on a weekend); a card autopay that varies
+b = biz_a(20, payroll=0); b.semimonthly(1_450_000, "ADP PAYROLL"); b.semimonthly(330_000, "ADP TAX")
+for d, a_ in ((D(2026, 8, 12), 640_000), (D(2026, 9, 11), 910_000), (D(2026, 10, 13), 720_000), (D(2026, 11, 12), 950_000)): b.debit(d, a_, "AMEX EPAYMENT ACH PMT")
+for d in (D(2026, 8, 18), D(2026, 10, 30)): b.debit(d, 230_000, "WESTERN EQUIPMENT FINANCE")      # two payments, no pattern
+files, bank, end = write_all("20", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert any(x["cadence"] == "twice a month" and x["key"] == "adp payroll" for x in r["recurring"]) and r["repeating"], [(x["key"], x["cadence"]) for x in r["recurring"]]
+case("20", "Payroll on the 15th and the last day (moved to Friday before a weekend): found twice a month; an Amex autopay that varies (forecast monthly); two equipment finance payments with no pattern, listed", "planted", files, k)
+
+# ---- 21 payroll went up 15% in October, and one bonus run off the cycle
+b = biz_a(21)
+for x in b.bank:
+    if x["desc"] in ("GUSTO PAYROLL", "GUSTO TAX") and x["date"] >= D(2026, 10, 1): x["amount"] = x["amount"] * 115 // 100
+b.debit(D(2026, 11, 20), 500_000, "GUSTO PAYROLL")
+files, bank, end = write_all("21", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+pr = next(x for x in r["recurring"] if x["key"] == "gusto payroll")
+assert pr["cadence"] == "every two weeks" and pr["amount"] == -1_380_000, (pr["cadence"], pr["amount"])
+case("21", "Payroll went up 15% in October and there was one bonus run: still found every two weeks, at the new amount; the bonus is left aside", "planted", files, k)
+
+# ---- 22 a weekly equipment rental that ended in October: not forecast unless ticked; 28 the accountant ticks it back
+b = biz_a(22)
+for d in [D(2026, 8, 4) + timedelta(days=7 * j) for j in range(10)]: b.debit(d, 95_000, "SUNBELT RENTALS")
+files, bank, end = write_all("22", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+st = next(x for x in r["recurring"] if "sunbelt" in x["key"])
+assert st["stopped"] and not st["included"] and len(st["dates"]) == 14, (st["stopped"], len(st["dates"]))
+case("22", "Planted: a weekly equipment rental that ended in October: it seems to have stopped, so it is not forecast (and never piles up in week 1)", "planted", files, k)
+k28, r28 = key_for(bank, end, b.ar, b.ap, put_back={st["id"]}, uncleared=250_000, in_transit=180_000, new_in=900_000, new_out=650_000, cushion=2_000_000)
+case("28", "Same files as 22: the accountant ticks the rental back, types deposits in transit, checks not cleared, a cushion, and weekly new sales and purchases", "ugly", files, k28,
+     {"putBack": [st["id"]], "typed": {"uncleared": 2_500.00, "inTransit": 1_800.00, "newIn": 9_000.00, "newOut": 6_500.00, "cushion": 20_000.00}})
+
+# ---- 23 line of credit advances, transfers from savings and a weekly sweep: financing, not operating cash
+b = biz_a(23)
+for d in [D(2026, 8, 10) + timedelta(days=14 * j) for j in range(8)]: b.deposit(d, 1_000_000, "LOAN ADVANCE LOC 88812")
+for d in (D(2026, 8, 25), D(2026, 9, 25), D(2026, 10, 26), D(2026, 11, 25)): b.deposit(d, 500_000, "ONLINE TRANSFER FROM SAVINGS 4471")
+for d in [D(2026, 8, 7) + timedelta(days=7 * j) for j in range(17)]: b.debit(d, 150_000, "SWEEP TO SAVINGS 4471")
+files, bank, end = write_all("23", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert r["financing"] == 29 and not any("loc" in x["key"] or "savings" in x["key"] for x in r["recurring"]), (r["financing"], [x["key"] for x in r["recurring"]])
+case("23", "Planted: line of credit advances, transfers from savings and a weekly sweep to savings: financing, listed but not forecast", "planted", files, k)
+
+# ---- 24 a customer that pays by ACH every month: its deposits recur, but its invoices are already counted
+b = biz_a(24)
+for d, a_ in ((D(2026, 8, 14), 1_480_000), (D(2026, 9, 15), 1_520_000), (D(2026, 10, 15), 1_390_000), (D(2026, 11, 16), 1_477_100)): b.deposit(d, a_, "ACH CREDIT MERCY HOSPITAL")
+b.ar += [dict(party="Mercy Hospital", type="Invoice", num=n, date=dd, due=dd + timedelta(days=30), amount=a_, open=a_, terms=30) for n, dd, a_ in (("4980", D(2026, 11, 2), 1_569_000), ("4981", D(2026, 11, 23), 640_000))]
+files, bank, end = write_all("24", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert any(x["customer"] and not x["included"] for x in r["recurring"])
+case("24", "Planted: a hospital that pays by ACH every month: its deposits recur in the bank, but its open invoices are already counted, so the deposits are left out", "planted", files, k)
+
+# ---- 25 bills from American Express and the SBA under other names: the recurring payments are not counted twice
+b = biz_a(25)
+for d in (D(2026, 8, 10), D(2026, 9, 10), D(2026, 10, 9), D(2026, 11, 10)): b.debit(d, 800_000, "AMEX EPAYMENT ACH PMT")
+b.ap += [dict(party="American Express", type="Bill", num="AMEX-1126", date=D(2026, 11, 26), due=D(2026, 12, 10), amount=812_000, open=812_000, terms=14),
+         dict(party="U.S. Small Business Administration", type="Bill", num="SBA-DEC", date=D(2026, 11, 25), due=D(2026, 12, 15), amount=186_400, open=186_400, terms=20)]
+files, bank, end = write_all("25", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert all(x["inBills"] == 1 for x in r["recurring"] if x["key"] in ("amex", "sba loan")), [(x["key"], x["inBills"]) for x in r["recurring"]]
+case("25", "Planted: an American Express bill and an SBA loan bill in the A/P aging, while the bank shows \"AMEX EPAYMENT\" and \"SBA LOAN PMT\": counted once", "planted", files, k)
+
+# ---- 26 a small disputed invoice does not make a good customer late; an old invoice and an unapplied payment cancel out
+b = biz_a(26)
+b.ar += [dict(party="Alder Builders", type="Invoice", num="3907", date=D(2026, 8, 7), due=D(2026, 9, 6), amount=48_000, open=48_000, terms=30),
+         dict(party="Harbor Restaurants", type="Invoice", num="3811", date=D(2026, 6, 20), due=D(2026, 7, 20), amount=900_000, open=900_000, terms=30),
+         dict(party="Harbor Restaurants", type="Payment", num="", date=D(2026, 11, 18), due=D(2026, 11, 18), amount=-900_000, open=-900_000, terms=0)]
+files, bank, end = write_all("26", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert r["customers"]["Alder Builders"]["lateness"] == 0 and r["customers"]["Harbor Restaurants"]["doubtful"] == 0 and r["customers"]["Harbor Restaurants"]["unusedCredit"] == 0
+case("26", "Planted: a $480 disputed invoice 85 days old does not make a customer who pays on time late; an invoice over 90 days and an unapplied payment of the same amount cancel out", "planted", files, k)
+
+# ---- 27 the account is already overdrawn
+b = biz_a(27, payroll=1_950_000, begin=1_100_000); files, bank, end = write_all("27", b)
+k, r = key_for(bank, end, b.ar, b.ap)
+assert r["shortNow"], r["opening"]
+case("27", "Planted: the account is already overdrawn: the page says short now, not in some later week", "planted", files, k)
 
 json.dump(KEY, open(os.path.join(HERE, "answer-key.json"), "w"), indent=1, default=str)
 print(len(KEY), "cases;", {c: (v["exceptions"], v.get("lowWeek"), v.get("low")) for c, v in KEY.items()})

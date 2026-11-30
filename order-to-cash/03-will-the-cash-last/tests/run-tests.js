@@ -6,9 +6,10 @@
  *
  * Opens the agent in a real browser with the network blocked, gives it each case's three files through
  * input#bank-file, input#ar-file and input#ap-file, and where the case says so types into input#bank-end,
- * input#uncleared and input#cushion, into input.late[data-side][data-party] and the rows of 3d
+ * input#uncleared, input#in-transit, input#cushion,
+ * input#new-in and input#new-out, into input.late[data-side][data-party] and the rows of 3d
  * (.oth-date, .oth-desc, .oth-amt with data-i), presses button#apply, ticks input.doubt[data-party]
- * and unticks input.rec[data-id]. It then reads window.__report and compares it with answer-key.json
+ * unticks or ticks input.rec[data-id]. It then reads window.__report and compares it with answer-key.json
  * (worked out in make_cases.py with rules.py). Any build that passes is "the same agent".
  */
 const fs = require("fs"), path = require("path"), { chromium } = require("playwright");
@@ -22,7 +23,7 @@ const XLSX_LOCAL = path.join(HERE, "../../../tools/node_modules/xlsx/dist/xlsx.f
 const near = (a, b) => typeof a === "number" && typeof b === "number" && Math.abs(a - b) < 0.005;
 const m2 = (v) => (typeof v === "number" ? v.toFixed(2) : String(v));
 const list = (l, f) => (l || []).map(f).join(" | ");
-const WF = ["receipts", "recurringIn", "otherIn", "bills", "recurringOut", "otherOut", "net", "closing"];
+const WF = ["receipts", "newIn", "recurringIn", "otherIn", "bills", "newOut", "recurringOut", "otherOut", "net", "closing"];
 
 function compare(key, rep) {
   const out = [], check = (what, expected, got, ok) => out.push({ what, expected, got, ok: ok === undefined ? expected === got : ok });
@@ -38,12 +39,15 @@ function compare(key, rep) {
   check("end", key.end, rep.end);
   for (const f of ["opening", "low", "gap", "doubtful", "afterIn", "afterOut"]) check(f, key[f], rep[f], near(key[f], rep[f]));
   for (const f of ["lowWeek", "shortWeek", "belowWeek"]) check(f, key[f], rep[f]);
+  check("short now", !!key.shortNow, !!rep.shortNow);
+  check("days to collect", key.daysToCollect, rep.rates && rep.rates.daysToCollect); check("days to pay", key.daysToPay, rep.rates && rep.rates.daysToPay);
   (key.weeks || []).forEach((w, i) => { const g = (rep.weeks || [])[i] || {};
     check(`week ${i + 1} starts`, w.start, g.start);
     for (const f of WF) check(`week ${i + 1} ${f}`, w[f], g[f], near(w[f], g[f])); });
   check("customers", list(key.customers, (c) => `${c.name} late ${c.lateness} doubtful ${m2(c.doubtful)} credit ${m2(c.unusedCredit)}`), list(rep.customers, (c) => `${c.name} late ${c.lateness} doubtful ${m2(c.doubtful)} credit ${m2(c.unusedCredit)}`));
   check("vendors", list(key.vendors, (c) => `${c.name} late ${c.lateness} credit ${m2(c.unusedCredit)}`), list(rep.vendors, (c) => `${c.name} late ${c.lateness} credit ${m2(c.unusedCredit)}`));
-  const rk = (x) => `${x.id} ${x.key} ${x.inflow ? "in" : "out"} ${x.cadence} ${m2(x.amount)} seen ${x.count} dates ${x.dates.join(",")} in bills ${x.inBills} ${x.included ? "counted" : "left out"}`;
+  const rk = (x) => `${x.id} ${x.key} ${x.inflow ? "in" : "out"} ${x.cadence} ${m2(x.amount)} seen ${x.count} dates ${x.dates.join(",")} in bills ${x.inBills} ${x.included ? "counted" : "left out"}${x.stopped ? " stopped" : ""}${x.customer ? " customer" : ""}`;
+  check("repeating, not forecast", list(key.repeating, (x) => `${x.key} x${x.count} ${m2(x.total)}`), list(rep.repeating, (x) => `${x.key} x${x.count} ${m2(x.total)}`));
   check("recurring", list(key.recurring, rk), list(rep.recurring, rk));
   const pk = (x) => `${x.party} ${x.num} ${m2(x.amount)} wk ${x.week}`;
   check("collect sooner", list(key.chase, pk), list(rep.chase, pk));
@@ -68,7 +72,7 @@ function compare(key, rep) {
       await page.waitForFunction(() => window.__report !== undefined && window.__report !== null, null, { timeout: 20000 });
       if (key.typed || key.late || key.others) {
         const b = await snap();
-        for (const [f, sel] of [["bankEnd", "#bank-end"], ["uncleared", "#uncleared"], ["cushion", "#cushion"]]) if (key.typed && key.typed[f] != null) await page.fill(sel, key.typed[f].toFixed(2));
+        for (const [f, sel] of [["bankEnd", "#bank-end"], ["uncleared", "#uncleared"], ["inTransit", "#in-transit"], ["cushion", "#cushion"], ["newIn", "#new-in"], ["newOut", "#new-out"]]) if (key.typed && key.typed[f] != null) await page.fill(sel, key.typed[f].toFixed(2));
         for (const [side, party, days] of key.late || []) await page.fill(`input.late[data-side="${side}"][data-party="${party}"]`, String(days));
         (key.others || []).forEach(() => {});
         for (let i = 0; i < (key.others || []).length; i++) { const [d, desc, a] = key.others[i]; const [y, m, dd] = d.split("-");
@@ -77,6 +81,7 @@ function compare(key, rep) {
       }
       for (const party of key.include || []) { const b = await snap(); await page.check(`input.doubt[data-party="${party}"]`); await wait(b); }
       for (const rid of key.leaveOut || []) { const b = await snap(); await page.uncheck(`input.rec[data-id="${rid}"]`); await wait(b); }
+      for (const rid of key.putBack || []) { const b = await snap(); await page.check(`input.rec[data-id="${rid}"]`); await wait(b); }
       rep = await page.evaluate(() => JSON.parse(JSON.stringify(window.__report)));
       shown = await page.evaluate(() => { const vis = (el) => !!el && !el.hidden && el.offsetParent !== null && el.innerText.trim().length > 0;
         return { stop: vis(document.getElementById("stop-banner")) || vis(document.getElementById("problem")) }; });

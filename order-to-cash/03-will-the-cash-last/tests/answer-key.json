@@ -12,150 +12,177 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 18149.54,
-    "recurringIn": 3118.98,
+    "receipts": 19450.34,
+    "newIn": 0.0,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": -409.15,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 16659.37,
-    "closing": 111749.64
+    "net": 17838.75,
+    "closing": 112929.02
    },
    {
     "start": "2026-12-08",
-    "receipts": 9068.58,
-    "recurringIn": 3118.98,
+    "receipts": 7767.78,
+    "newIn": 0.0,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -2572.44,
-    "closing": 109177.2
+    "net": -3994.66,
+    "closing": 108934.36
    },
    {
     "start": "2026-12-15",
-    "receipts": 11628.06,
-    "recurringIn": 3118.98,
+    "receipts": 20417.99,
+    "newIn": 0.0,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": -2164.79,
+    "newOut": 0.0,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 9975.75,
-    "closing": 119152.95
+    "net": 18644.26,
+    "closing": 127578.62
    },
    {
     "start": "2026-12-22",
-    "receipts": 8789.93,
-    "recurringIn": 3118.98,
+    "receipts": 4358.19,
+    "newIn": 0.0,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": -1921.48,
+    "newOut": -994.19,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -4772.57,
-    "closing": 114380.38
+    "net": -10319.92,
+    "closing": 117258.7
    },
    {
     "start": "2026-12-29",
     "receipts": 2944.76,
-    "recurringIn": 3118.98,
+    "newIn": 0.0,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1391.87,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 1863.74,
-    "closing": 116244.12
+    "net": 350.45,
+    "closing": 117609.15
    },
    {
     "start": "2027-01-05",
-    "receipts": 5783.54,
-    "recurringIn": 3118.98,
+    "receipts": 9703.3,
+    "newIn": 0.0,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1391.87,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -5857.48,
-    "closing": 110386.64
+    "net": -3451.01,
+    "closing": 114158.14
    },
    {
     "start": "2027-01-12",
     "receipts": 0.0,
-    "recurringIn": 3118.98,
+    "newIn": 0.0,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1391.87,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1254.98,
-    "closing": 111641.62
+    "net": -258.31,
+    "closing": 113899.83
    },
    {
     "start": "2027-01-19",
-    "receipts": 8277.95,
-    "recurringIn": 3118.98,
+    "receipts": 0.0,
+    "newIn": 7694.09,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1391.87,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -4105.57,
-    "closing": 107536.05
+    "net": -6202.72,
+    "closing": 107697.11
    },
    {
     "start": "2027-01-26",
     "receipts": 0.0,
-    "recurringIn": 3118.98,
+    "newIn": 8976.44,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1391.87,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1081.02,
-    "closing": 106455.03
+    "net": 6382.13,
+    "closing": 114079.24
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 3118.98,
+    "newIn": 8976.44,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1391.87,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11641.02,
-    "closing": 94814.01
+    "net": -4177.87,
+    "closing": 109901.37
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 3118.98,
+    "newIn": 8976.44,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1391.87,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1254.98,
-    "closing": 96068.99
+    "net": 8718.13,
+    "closing": 118619.5
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
-    "recurringIn": 3118.98,
+    "newIn": 8976.44,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1391.87,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12383.52,
-    "closing": 83685.47
+    "net": -4920.37,
+    "closing": 113699.13
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 3118.98,
+    "newIn": 8976.44,
+    "recurringIn": 2997.56,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1391.87,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1081.02,
-    "closing": 82604.45
+    "net": 6382.13,
+    "closing": 120081.26
    }
   ],
-  "low": 82604.45,
-  "lowWeek": 13,
+  "low": 107697.11,
+  "lowWeek": 8,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -174,7 +201,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 32,
+    "lateness": 20,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -225,7 +252,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -243,7 +272,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -258,7 +289,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -274,7 +307,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -289,14 +324,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 3118.98,
+    "amount": 2997.56,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -314,9 +351,14 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 50,
+  "daysToPay": 23,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
@@ -335,157 +377,184 @@
   "status": "COMPUTED",
   "start": "2026-12-01",
   "end": "2027-03-01",
-  "opening": -20814.54,
+  "opening": 9185.46,
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 31973.15,
-    "recurringIn": 2973.24,
+    "receipts": 40654.06,
+    "newIn": 0.0,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": -1560.71,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 29185.68,
-    "closing": 8371.14
+    "net": 37723.1,
+    "closing": 46908.56
    },
    {
     "start": "2026-12-08",
-    "receipts": 1167.15,
-    "recurringIn": 2973.24,
+    "receipts": 5254.9,
+    "newIn": 0.0,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": -882.97,
+    "newOut": 0.0,
     "recurringOut": -23985.0,
     "otherOut": 0.0,
-    "net": -20727.58,
-    "closing": -12356.44
+    "net": -16783.32,
+    "closing": 30125.24
    },
    {
     "start": "2026-12-15",
-    "receipts": 15290.99,
-    "recurringIn": 2973.24,
+    "receipts": 6610.08,
+    "newIn": 0.0,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": -1575.76,
+    "newOut": 0.0,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 14081.97,
-    "closing": 1725.53
+    "net": 5257.57,
+    "closing": 35382.81
    },
    {
     "start": "2026-12-22",
-    "receipts": 5557.52,
-    "recurringIn": 2973.24,
+    "receipts": 7578.97,
+    "newIn": 0.0,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": -2642.97,
+    "newOut": 0.0,
     "recurringOut": -23985.0,
     "otherOut": 0.0,
-    "net": -18097.21,
-    "closing": -16371.68
+    "net": -16219.25,
+    "closing": 19163.56
    },
    {
     "start": "2026-12-29",
     "receipts": 19375.51,
-    "recurringIn": 2973.24,
+    "newIn": 0.0,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -872.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 18148.75,
-    "closing": 1777.07
+    "net": 17133.26,
+    "closing": 36296.82
    },
    {
     "start": "2027-01-05",
-    "receipts": 8764.22,
-    "recurringIn": 2973.24,
+    "receipts": 8690.96,
+    "newIn": 0.0,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1526.0,
     "recurringOut": -23985.0,
     "otherOut": 0.0,
-    "net": -12247.54,
-    "closing": -10470.47
+    "net": -13990.29,
+    "closing": 22306.53
    },
    {
     "start": "2027-01-12",
     "receipts": 0.0,
-    "recurringIn": 2973.24,
+    "newIn": 0.0,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1526.0,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1109.24,
-    "closing": -9361.23
+    "net": -560.25,
+    "closing": 21746.28
    },
    {
     "start": "2027-01-19",
-    "receipts": 6035.94,
-    "recurringIn": 2973.24,
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1526.0,
     "recurringOut": -24727.5,
     "otherOut": 0.0,
-    "net": -15718.32,
-    "closing": -25079.55
+    "net": -23423.75,
+    "closing": -1677.47
    },
    {
     "start": "2027-01-26",
     "receipts": 0.0,
-    "recurringIn": 2973.24,
+    "newIn": 2887.11,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1526.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1226.76,
-    "closing": -26306.31
+    "net": -9.14,
+    "closing": -1686.61
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 2973.24,
+    "newIn": 10104.9,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1526.0,
     "recurringOut": -23985.0,
     "otherOut": 0.0,
-    "net": -21011.76,
-    "closing": -47318.07
+    "net": -12576.35,
+    "closing": -14262.96
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 2973.24,
+    "newIn": 10104.9,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1526.0,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1109.24,
-    "closing": -46208.83
+    "net": 9544.65,
+    "closing": -4718.31
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
-    "recurringIn": 2973.24,
+    "newIn": 10104.9,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1526.0,
     "recurringOut": -24727.5,
     "otherOut": 0.0,
-    "net": -21754.26,
-    "closing": -67963.09
+    "net": -13318.85,
+    "closing": -18037.16
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 2973.24,
+    "newIn": 10104.9,
+    "recurringIn": 2829.75,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1526.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1226.76,
-    "closing": -69189.85
+    "net": 7208.65,
+    "closing": -10828.51
    }
   ],
-  "low": -69189.85,
-  "lowWeek": 13,
-  "shortWeek": 2,
-  "belowWeek": 2,
-  "gap": 12356.44,
+  "low": -18037.16,
+  "lowWeek": 12,
+  "shortNow": false,
+  "shortWeek": 8,
+  "belowWeek": 8,
+  "gap": 1677.47,
   "customers": [
    {
     "name": "Alder Builders",
@@ -501,7 +570,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 24,
+    "lateness": 9,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -558,7 +627,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -576,7 +647,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -591,7 +664,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -607,7 +682,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -622,14 +699,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 2973.24,
+    "amount": 2829.75,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -647,32 +726,24 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 61,
+  "daysToPay": 31,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
-  "chase": [
-   {
-    "party": "Falcon Contracting",
-    "num": "4070",
-    "amount": 12950.93,
-    "week": 5
-   }
-  ],
+  "chase": [],
   "wait": [
    {
-    "party": "Riverside Electric",
-    "num": "B-0014",
-    "amount": 1560.71,
-    "week": 1
-   },
-   {
-    "party": "Valley Fuel",
-    "num": "B-0026",
-    "amount": 882.97,
-    "week": 2
+    "party": "Harbor Supply Co",
+    "num": "B-0006",
+    "amount": 1940.87,
+    "week": 4
    }
   ],
   "exceptions": [
@@ -694,150 +765,177 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 20186.13,
-    "recurringIn": 3121.35,
+    "receipts": 21041.85,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": -3720.15,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 15387.33,
-    "closing": 115650.88
+    "net": 16236.73,
+    "closing": 116500.28
    },
    {
     "start": "2026-12-08",
-    "receipts": 1665.31,
-    "recurringIn": 3121.35,
+    "receipts": 6285.14,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -9973.34,
-    "closing": 105677.54
+    "net": -5359.83,
+    "closing": 111140.45
    },
    {
     "start": "2026-12-15",
-    "receipts": 8226.13,
-    "recurringIn": 3121.35,
+    "receipts": 13424.11,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": -612.73,
+    "newOut": 0.0,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 8128.25,
-    "closing": 113805.79
+    "net": 13319.91,
+    "closing": 124460.36
    },
    {
     "start": "2026-12-22",
-    "receipts": 21992.63,
-    "recurringIn": 3121.35,
+    "receipts": 21444.67,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": -4064.9,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": 6289.08,
-    "closing": 120094.87
+    "net": 5734.8,
+    "closing": 130195.16
    },
    {
     "start": "2026-12-29",
-    "receipts": 8054.1,
-    "recurringIn": 3121.35,
+    "receipts": 10581.77,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 6975.45,
-    "closing": 127070.32
+    "net": 9496.8,
+    "closing": 139691.96
    },
    {
     "start": "2027-01-05",
     "receipts": 1983.35,
-    "recurringIn": 3121.35,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -648.9,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -9655.3,
-    "closing": 117415.02
+    "net": -10310.52,
+    "closing": 129381.44
    },
    {
     "start": "2027-01-12",
-    "receipts": 8581.37,
-    "recurringIn": 3121.35,
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 9838.72,
-    "closing": 127253.74
+    "net": -263.08,
+    "closing": 129118.36
    },
    {
     "start": "2027-01-19",
-    "receipts": 4071.87,
-    "recurringIn": 3121.35,
+    "receipts": 4163.35,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -8309.28,
-    "closing": 118944.46
+    "net": -9738.23,
+    "closing": 119380.13
    },
    {
     "start": "2027-01-26",
     "receipts": 0.0,
-    "recurringIn": 3121.35,
+    "newIn": 1345.53,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1078.65,
-    "closing": 117865.81
+    "net": -1253.55,
+    "closing": 118126.58
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 3121.35,
+    "newIn": 9418.71,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11638.65,
-    "closing": 106227.16
+    "net": -3740.37,
+    "closing": 114386.21
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 3121.35,
+    "newIn": 9418.71,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1257.35,
-    "closing": 107484.51
+    "net": 9155.63,
+    "closing": 123541.84
    },
    {
     "start": "2027-02-16",
-    "receipts": 4163.35,
-    "recurringIn": 3121.35,
+    "receipts": 4632.83,
+    "newIn": 9418.71,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -8217.8,
-    "closing": 99266.71
+    "net": 149.96,
+    "closing": 123691.8
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 3121.35,
+    "newIn": 9418.71,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1078.65,
-    "closing": 98188.06
+    "net": 6819.63,
+    "closing": 130511.43
    }
   ],
-  "low": 98188.06,
-  "lowWeek": 13,
+  "low": 111140.45,
+  "lowWeek": 2,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -856,7 +954,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 27,
+    "lateness": 12,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -874,7 +972,7 @@
    },
    {
     "name": "Granite Schools",
-    "lateness": 82,
+    "lateness": 54,
     "doubtful": 4991.54,
     "unusedCredit": 0.0
    }
@@ -918,7 +1016,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -936,7 +1036,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -951,7 +1053,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -967,7 +1071,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -982,14 +1088,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 3121.35,
+    "amount": 3115.03,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -1007,16 +1115,20 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 62,
+  "daysToPay": 39,
   "doubtful": 4991.54,
-  "afterIn": 4632.83,
+  "afterIn": 0.0,
   "afterOut": 0.0,
   "chase": [],
   "wait": [],
   "exceptions": [
-   "AFTER_HORIZON",
    "DOUBTFUL_LEFT_OUT",
    "RECURRING_FOUND"
   ]
@@ -1034,150 +1146,177 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 25177.67,
-    "recurringIn": 3121.35,
+    "receipts": 21041.85,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": -3720.15,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 20378.87,
-    "closing": 120642.42
+    "net": 16236.73,
+    "closing": 116500.28
    },
    {
     "start": "2026-12-08",
-    "receipts": 1665.31,
-    "recurringIn": 3121.35,
+    "receipts": 6285.14,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -9973.34,
-    "closing": 110669.08
+    "net": -5359.83,
+    "closing": 111140.45
    },
    {
     "start": "2026-12-15",
-    "receipts": 8226.13,
-    "recurringIn": 3121.35,
+    "receipts": 18415.65,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": -612.73,
+    "newOut": 0.0,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 8128.25,
-    "closing": 118797.33
+    "net": 18311.45,
+    "closing": 129451.9
    },
    {
     "start": "2026-12-22",
-    "receipts": 21992.63,
-    "recurringIn": 3121.35,
+    "receipts": 21444.67,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": -4064.9,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": 6289.08,
-    "closing": 125086.41
+    "net": 5734.8,
+    "closing": 135186.7
    },
    {
     "start": "2026-12-29",
-    "receipts": 8054.1,
-    "recurringIn": 3121.35,
+    "receipts": 10581.77,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 6975.45,
-    "closing": 132061.86
+    "net": 9496.8,
+    "closing": 144683.5
    },
    {
     "start": "2027-01-05",
     "receipts": 1983.35,
-    "recurringIn": 3121.35,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -648.9,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -9655.3,
-    "closing": 122406.56
+    "net": -10310.52,
+    "closing": 134372.98
    },
    {
     "start": "2027-01-12",
-    "receipts": 8581.37,
-    "recurringIn": 3121.35,
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 9838.72,
-    "closing": 132245.28
+    "net": -263.08,
+    "closing": 134109.9
    },
    {
     "start": "2027-01-19",
-    "receipts": 4071.87,
-    "recurringIn": 3121.35,
+    "receipts": 4163.35,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -8309.28,
-    "closing": 123936.0
+    "net": -9738.23,
+    "closing": 124371.67
    },
    {
     "start": "2027-01-26",
     "receipts": 0.0,
-    "recurringIn": 3121.35,
+    "newIn": 0.0,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1078.65,
-    "closing": 122857.35
+    "net": -2599.08,
+    "closing": 121772.59
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 3121.35,
+    "newIn": 5382.12,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11638.65,
-    "closing": 111218.7
+    "net": -7776.96,
+    "closing": 113995.63
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 3121.35,
+    "newIn": 9418.71,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1257.35,
-    "closing": 112476.05
+    "net": 9155.63,
+    "closing": 123151.26
    },
    {
     "start": "2027-02-16",
-    "receipts": 4163.35,
-    "recurringIn": 3121.35,
+    "receipts": 4632.83,
+    "newIn": 9418.71,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -8217.8,
-    "closing": 104258.25
+    "net": 149.96,
+    "closing": 123301.22
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 3121.35,
+    "newIn": 9418.71,
+    "recurringIn": 3115.03,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1514.11,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1078.65,
-    "closing": 103179.6
+    "net": 6819.63,
+    "closing": 130120.85
    }
   ],
-  "low": 103179.6,
-  "lowWeek": 13,
+  "low": 111140.45,
+  "lowWeek": 2,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -1196,7 +1335,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 27,
+    "lateness": 12,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -1214,7 +1353,7 @@
    },
    {
     "name": "Granite Schools",
-    "lateness": 82,
+    "lateness": 54,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    }
@@ -1258,7 +1397,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -1276,7 +1417,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -1291,7 +1434,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -1307,7 +1452,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -1322,14 +1469,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 3121.35,
+    "amount": 3115.03,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -1347,16 +1496,20 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 66,
+  "daysToPay": 39,
   "doubtful": 0.0,
-  "afterIn": 4632.83,
+  "afterIn": 0.0,
   "afterOut": 0.0,
   "chase": [],
   "wait": [],
   "exceptions": [
-   "AFTER_HORIZON",
    "RECURRING_FOUND"
   ],
   "include": [
@@ -1364,7 +1517,7 @@
   ]
  },
  "05": {
-  "title": "Planted: an unapplied payment and a credit memo from customers, and a vendor credit; a job under Cedar Apartments that pays like Cedar",
+  "title": "Planted: an unapplied payment, a credit memo and a vendor credit; a job under Cedar Apartments that pays like Cedar; one $95,000 invoice that is most of the money coming in",
   "kind": "planted",
   "bankFile": "05-bank.csv",
   "arFile": "05-ar-aging.xlsx",
@@ -1376,150 +1529,177 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 11802.77,
+    "receipts": 15996.52,
+    "newIn": 0.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 10953.39,
-    "closing": 107646.97
+    "net": 15147.14,
+    "closing": 111840.72
    },
    {
     "start": "2026-12-08",
-    "receipts": 6635.97,
+    "receipts": 15434.23,
+    "newIn": 0.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": -1624.44,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -6397.85,
-    "closing": 101249.12
+    "net": 2400.41,
+    "closing": 114241.13
    },
    {
     "start": "2026-12-15",
-    "receipts": 9034.02,
+    "receipts": 99840.27,
+    "newIn": 0.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": -975.89,
+    "newOut": -223.25,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 8802.25,
-    "closing": 110051.37
+    "net": 99385.25,
+    "closing": 213626.38
    },
    {
     "start": "2026-12-22",
-    "receipts": 10843.24,
+    "receipts": 7033.63,
+    "newIn": 0.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1562.78,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -566.14,
-    "closing": 109485.23
+    "net": -5938.53,
+    "closing": 207687.85
    },
    {
     "start": "2026-12-29",
-    "receipts": 1617.94,
+    "receipts": 4917.94,
+    "newIn": 0.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": -1756.23,
+    "newOut": -1562.78,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -987.67,
-    "closing": 108497.56
+    "net": 749.55,
+    "closing": 208437.4
    },
    {
     "start": "2027-01-05",
-    "receipts": 6806.27,
+    "receipts": 9095.61,
+    "newIn": 0.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1562.78,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -4603.11,
-    "closing": 103894.45
+    "net": -3876.55,
+    "closing": 204560.85
    },
    {
     "start": "2027-01-12",
-    "receipts": 3300.0,
+    "receipts": 0.0,
+    "newIn": 0.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1562.78,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 4786.62,
-    "closing": 108681.07
+    "net": -76.16,
+    "closing": 204484.69
    },
    {
     "start": "2027-01-19",
-    "receipts": 7277.99,
+    "receipts": 0.0,
+    "newIn": 0.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1562.78,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -4873.89,
-    "closing": 103807.18
+    "net": -13714.66,
+    "closing": 190770.03
    },
    {
     "start": "2027-01-26",
     "receipts": 0.0,
+    "newIn": 0.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1562.78,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -849.38,
-    "closing": 102957.8
+    "net": -2412.16,
+    "closing": 188357.87
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
+    "newIn": 0.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1562.78,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11409.38,
-    "closing": 91548.42
+    "net": -12972.16,
+    "closing": 175385.71
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
+    "newIn": 0.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1562.78,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1486.62,
-    "closing": 93035.04
+    "net": -76.16,
+    "closing": 175309.55
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
+    "newIn": 0.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1562.78,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12151.88,
-    "closing": 80883.16
+    "net": -13714.66,
+    "closing": 161594.89
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
+    "newIn": 1299.96,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1562.78,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -849.38,
-    "closing": 80033.78
+    "net": -1112.2,
+    "closing": 160482.69
    }
   ],
-  "low": 80033.78,
-  "lowWeek": 13,
+  "low": 111840.72,
+  "lowWeek": 1,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -1538,7 +1718,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 27,
+    "lateness": 12,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -1551,6 +1731,12 @@
    {
     "name": "Ember Hotel",
     "lateness": 19,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Ironwood Development",
+    "lateness": 0,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -1595,7 +1781,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -1613,7 +1801,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -1628,7 +1818,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -1644,7 +1836,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -1659,7 +1853,9 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
@@ -1684,15 +1880,21 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 90,
+  "daysToPay": 20,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
   "chase": [],
   "wait": [],
   "exceptions": [
+   "CONCENTRATION",
    "CUSTOMER_CREDITS",
    "RECURRING_FOUND"
   ]
@@ -1710,150 +1912,177 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 24009.89,
-    "recurringIn": 3135.74,
+    "receipts": 25619.32,
+    "newIn": 0.0,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": -6214.38,
+    "newOut": 0.0,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 20931.25,
-    "closing": 115272.18
+    "net": 22868.1,
+    "closing": 117209.03
    },
    {
     "start": "2026-12-08",
-    "receipts": 2767.72,
-    "recurringIn": 3135.74,
+    "receipts": 10670.25,
+    "newIn": 0.0,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": -1441.59,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -10298.13,
-    "closing": 104974.05
+    "net": -2068.18,
+    "closing": 115140.85
    },
    {
     "start": "2026-12-15",
-    "receipts": 19195.03,
-    "recurringIn": 3135.74,
+    "receipts": 18379.6,
+    "newIn": 0.0,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 19724.27,
-    "closing": 124698.32
+    "net": 19236.26,
+    "closing": 134377.11
    },
    {
     "start": "2026-12-22",
     "receipts": 0.0,
-    "recurringIn": 3135.74,
+    "newIn": 0.0,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": -2665.1,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -14289.36,
-    "closing": 110408.96
+    "net": -13961.94,
+    "closing": 120415.17
    },
    {
     "start": "2026-12-29",
-    "receipts": 8696.53,
-    "recurringIn": 3135.74,
+    "receipts": 7513.94,
+    "newIn": 0.0,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 7632.27,
-    "closing": 118041.23
+    "net": 6777.1,
+    "closing": 127192.27
    },
    {
     "start": "2027-01-05",
     "receipts": 0.0,
-    "recurringIn": 3135.74,
+    "newIn": 0.0,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11624.26,
-    "closing": 106416.97
+    "net": -11296.84,
+    "closing": 115895.43
    },
    {
     "start": "2027-01-12",
-    "receipts": 7513.94,
-    "recurringIn": 3135.74,
+    "receipts": 8995.32,
+    "newIn": 0.0,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 8785.68,
-    "closing": 115202.65
+    "net": 10594.48,
+    "closing": 126489.91
    },
    {
     "start": "2027-01-19",
     "receipts": 0.0,
-    "recurringIn": 3135.74,
+    "newIn": 0.0,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -797.7,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12366.76,
-    "closing": 102835.89
+    "net": -12837.04,
+    "closing": 113652.87
    },
    {
     "start": "2027-01-26",
-    "receipts": 8995.32,
-    "recurringIn": 3135.74,
+    "receipts": 0.0,
+    "newIn": 8914.25,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1395.97,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 7931.06,
-    "closing": 110766.95
+    "net": 6781.44,
+    "closing": 120434.31
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 3135.74,
+    "newIn": 8914.25,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1395.97,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11624.26,
-    "closing": 99142.69
+    "net": -3778.56,
+    "closing": 116655.75
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 3135.74,
+    "newIn": 8914.25,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1395.97,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1271.74,
-    "closing": 100414.43
+    "net": 9117.44,
+    "closing": 125773.19
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
-    "recurringIn": 3135.74,
+    "newIn": 8914.25,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1395.97,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12366.76,
-    "closing": 88047.67
+    "net": -4521.06,
+    "closing": 121252.13
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 3135.74,
+    "newIn": 8914.25,
+    "recurringIn": 3463.16,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1395.97,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1064.26,
-    "closing": 86983.41
+    "net": 6781.44,
+    "closing": 128033.57
    }
   ],
-  "low": 86983.41,
-  "lowWeek": 13,
+  "low": 113652.87,
+  "lowWeek": 8,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -1872,7 +2101,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 34,
+    "lateness": 19,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -1884,7 +2113,7 @@
    },
    {
     "name": "Ember Hotel",
-    "lateness": 19,
+    "lateness": 8,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    }
@@ -1933,7 +2162,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -1951,7 +2182,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -1966,7 +2199,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -1981,7 +2216,9 @@
      "2027-03-01"
     ],
     "inBills": 1,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -1996,14 +2233,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 3135.74,
+    "amount": 3463.16,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -2021,9 +2260,14 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 56,
+  "daysToPay": 52,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
@@ -2048,149 +2292,176 @@
    {
     "start": "2026-12-01",
     "receipts": 31584.01,
-    "recurringIn": 2924.45,
+    "newIn": 0.0,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": -827.4,
+    "newOut": 0.0,
     "recurringOut": -4410.0,
     "otherOut": 0.0,
-    "net": 29271.06,
-    "closing": 111481.6
+    "net": 29128.01,
+    "closing": 111338.55
    },
    {
     "start": "2026-12-08",
     "receipts": 970.89,
-    "recurringIn": 2924.45,
+    "newIn": 0.0,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": -378.58,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11243.24,
-    "closing": 100238.36
+    "net": -11386.29,
+    "closing": 99952.26
    },
    {
     "start": "2026-12-15",
     "receipts": 12358.65,
-    "recurringIn": 2924.45,
+    "newIn": 0.0,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -500.35,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 12676.6,
-    "closing": 112914.96
+    "net": 12033.2,
+    "closing": 111985.46
    },
    {
     "start": "2026-12-22",
     "receipts": 4404.0,
-    "recurringIn": 2924.45,
+    "newIn": 0.0,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": -2328.93,
+    "newOut": -1751.21,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -9760.48,
-    "closing": 103154.48
+    "net": -11654.74,
+    "closing": 100330.72
    },
    {
     "start": "2026-12-29",
     "receipts": 9835.59,
-    "recurringIn": 2924.45,
+    "newIn": 0.0,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1751.21,
     "recurringOut": -4410.0,
     "otherOut": 0.0,
-    "net": 8350.04,
-    "closing": 111504.52
+    "net": 6455.78,
+    "closing": 106786.5
    },
    {
     "start": "2027-01-05",
     "receipts": 0.0,
-    "recurringIn": 2924.45,
+    "newIn": 0.0,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": -1227.54,
+    "newOut": -1751.21,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -13063.09,
-    "closing": 98441.43
+    "net": -14957.35,
+    "closing": 91829.15
    },
    {
     "start": "2027-01-12",
     "receipts": 0.0,
-    "recurringIn": 2924.45,
+    "newIn": 2501.1,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1751.21,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1060.45,
-    "closing": 99501.88
+    "net": 1667.29,
+    "closing": 93496.44
    },
    {
     "start": "2027-01-19",
     "receipts": 0.0,
-    "recurringIn": 2924.45,
+    "newIn": 8753.84,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1751.21,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12578.05,
-    "closing": 86923.83
+    "net": -5718.47,
+    "closing": 87777.97
    },
    {
     "start": "2027-01-26",
     "receipts": 0.0,
-    "recurringIn": 2924.45,
+    "newIn": 8753.84,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1751.21,
     "recurringOut": -4410.0,
     "otherOut": 0.0,
-    "net": -1485.55,
-    "closing": 85438.28
+    "net": 5374.03,
+    "closing": 93152.0
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 2924.45,
+    "newIn": 8753.84,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1751.21,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11835.55,
-    "closing": 73602.73
+    "net": -4975.97,
+    "closing": 88176.03
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 2924.45,
+    "newIn": 8753.84,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1751.21,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1060.45,
-    "closing": 74663.18
+    "net": 7920.03,
+    "closing": 96096.06
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
-    "recurringIn": 2924.45,
+    "newIn": 8753.84,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1751.21,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12578.05,
-    "closing": 62085.13
+    "net": -5718.47,
+    "closing": 90377.59
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 2924.45,
+    "newIn": 8753.84,
+    "recurringIn": 2781.4,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1751.21,
     "recurringOut": -4410.0,
     "otherOut": 0.0,
-    "net": -1485.55,
-    "closing": 60599.58
+    "net": 5374.03,
+    "closing": 95751.62
    }
   ],
-  "low": 60599.58,
-  "lowWeek": 13,
+  "low": 87777.97,
+  "lowWeek": 8,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -2265,7 +2536,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -2283,7 +2556,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -2298,7 +2573,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -2314,7 +2591,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -2329,14 +2608,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 2924.45,
+    "amount": 2781.4,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -2354,9 +2635,14 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 47,
+  "daysToPay": 19,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
@@ -2391,150 +2677,177 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 16782.54,
-    "recurringIn": 2824.32,
+    "receipts": 31042.5,
+    "newIn": 0.0,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": -1565.28,
+    "newOut": 0.0,
     "recurringOut": -4942.5,
     "otherOut": 0.0,
-    "net": 13099.08,
-    "closing": 91259.46
+    "net": 27636.51,
+    "closing": 105796.89
    },
    {
     "start": "2026-12-08",
-    "receipts": 6465.46,
-    "recurringIn": 2824.32,
+    "receipts": 10324.37,
+    "newIn": 0.0,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": -462.53,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -5932.75,
-    "closing": 85326.71
+    "net": -1796.37,
+    "closing": 104000.52
    },
    {
     "start": "2026-12-15",
-    "receipts": 7905.09,
-    "recurringIn": 2824.32,
+    "receipts": 8753.57,
+    "newIn": 0.0,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": -2207.03,
+    "newOut": 0.0,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 5915.88,
-    "closing": 91242.59
+    "net": 7041.83,
+    "closing": 111042.35
    },
    {
     "start": "2026-12-22",
-    "receipts": 13728.83,
-    "recurringIn": 2824.32,
+    "receipts": 6277.17,
+    "newIn": 0.0,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": -1906.11,
+    "newOut": -746.61,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -112.96,
-    "closing": 91129.63
+    "net": -8033.76,
+    "closing": 103008.59
    },
    {
     "start": "2026-12-29",
-    "receipts": 2974.31,
-    "recurringIn": 2824.32,
+    "receipts": 5816.18,
+    "newIn": 0.0,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1742.08,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 1598.63,
-    "closing": 92728.26
+    "net": 2975.89,
+    "closing": 105984.48
    },
    {
     "start": "2027-01-05",
-    "receipts": 11679.91,
-    "recurringIn": 2824.32,
+    "receipts": 1692.12,
+    "newIn": 0.0,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1742.08,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -255.77,
-    "closing": 92472.49
+    "net": -11708.17,
+    "closing": 94276.31
    },
    {
     "start": "2027-01-12",
-    "receipts": 1692.12,
-    "recurringIn": 2824.32,
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1742.08,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 2652.44,
-    "closing": 95124.93
+    "net": -504.29,
+    "closing": 93772.02
    },
    {
     "start": "2027-01-19",
-    "receipts": 2677.65,
-    "recurringIn": 2824.32,
+    "receipts": 0.0,
+    "newIn": 3630.25,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1742.08,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -10000.53,
-    "closing": 85124.4
+    "net": -10512.54,
+    "closing": 83259.48
    },
    {
     "start": "2027-01-26",
     "receipts": 0.0,
-    "recurringIn": 2824.32,
+    "newIn": 8470.58,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1742.08,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1375.68,
-    "closing": 83748.72
+    "net": 5630.29,
+    "closing": 88889.77
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 2824.32,
+    "newIn": 8470.58,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1742.08,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11935.68,
-    "closing": 71813.04
+    "net": -4929.71,
+    "closing": 83960.06
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 2824.32,
+    "newIn": 8470.58,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1742.08,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 960.32,
-    "closing": 72773.36
+    "net": 7966.29,
+    "closing": 91926.35
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
-    "recurringIn": 2824.32,
+    "newIn": 8470.58,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1742.08,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12678.18,
-    "closing": 60095.18
+    "net": -5672.21,
+    "closing": 86254.14
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 2824.32,
+    "newIn": 8470.58,
+    "recurringIn": 3101.79,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1742.08,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1375.68,
-    "closing": 58719.5
+    "net": 5630.29,
+    "closing": 91884.43
    }
   ],
-  "low": 58719.5,
-  "lowWeek": 13,
+  "low": 83259.48,
+  "lowWeek": 8,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -2553,7 +2866,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 27,
+    "lateness": 2,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -2565,7 +2878,7 @@
    },
    {
     "name": "Ember Hotel",
-    "lateness": 22,
+    "lateness": 14,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    }
@@ -2604,7 +2917,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -2622,7 +2937,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -2638,7 +2955,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -2654,7 +2973,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -2669,14 +2990,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 2824.32,
+    "amount": 3101.79,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -2694,9 +3017,14 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 53,
+  "daysToPay": 25,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
@@ -2719,150 +3047,177 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 14727.7,
-    "recurringIn": 3106.87,
+    "receipts": 25527.38,
+    "newIn": 0.0,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": -1719.98,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 11914.59,
-    "closing": 93137.05
+    "net": 22833.89,
+    "closing": 104056.35
    },
    {
     "start": "2026-12-08",
-    "receipts": 2423.1,
-    "recurringIn": 3106.87,
+    "receipts": 1709.39,
+    "newIn": 0.0,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": -2489.12,
-    "recurringOut": -14760.0,
+    "newOut": 0.0,
+    "recurringOut": -15061.0,
     "otherOut": 0.0,
-    "net": -11719.15,
-    "closing": 81417.9
+    "net": -12614.24,
+    "closing": 91442.11
    },
    {
     "start": "2026-12-15",
-    "receipts": 16440.25,
-    "recurringIn": 3106.87,
+    "receipts": 12483.17,
+    "newIn": 0.0,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": -1095.68,
+    "newOut": 0.0,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 15844.94,
-    "closing": 97262.84
+    "net": 12007.48,
+    "closing": 103449.59
    },
    {
     "start": "2026-12-22",
-    "receipts": 2836.36,
-    "recurringIn": 3106.87,
+    "receipts": 5157.57,
+    "newIn": 0.0,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": -553.02,
+    "newOut": -970.6,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -9369.79,
-    "closing": 87893.05
+    "net": -7899.56,
+    "closing": 95550.03
    },
    {
     "start": "2026-12-29",
-    "receipts": 10569.44,
-    "recurringIn": 3106.87,
+    "receipts": 8114.68,
+    "newIn": 0.0,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1698.55,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 9476.31,
-    "closing": 97369.36
+    "net": 5442.62,
+    "closing": 100992.65
    },
    {
     "start": "2027-01-05",
-    "receipts": 2800.35,
-    "recurringIn": 3106.87,
+    "receipts": 1170.55,
+    "newIn": 0.0,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": 0.0,
-    "recurringOut": -14760.0,
+    "newOut": -1698.55,
+    "recurringOut": -15061.0,
     "otherOut": 0.0,
-    "net": -8852.78,
-    "closing": 88516.58
+    "net": -12362.51,
+    "closing": 88630.14
    },
    {
     "start": "2027-01-12",
-    "receipts": 4365.54,
-    "recurringIn": 3106.87,
+    "receipts": 0.0,
+    "newIn": 6111.13,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1698.55,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 5608.41,
-    "closing": 94124.99
+    "net": 5775.07,
+    "closing": 94405.21
    },
    {
     "start": "2027-01-19",
     "receipts": 0.0,
-    "recurringIn": 3106.87,
+    "newIn": 8555.58,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1698.55,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12395.63,
-    "closing": 81729.36
+    "net": -5418.98,
+    "closing": 88986.23
    },
    {
     "start": "2027-01-26",
     "receipts": 0.0,
-    "recurringIn": 3106.87,
+    "newIn": 8555.58,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1698.55,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1093.13,
-    "closing": 80636.23
+    "net": 5883.52,
+    "closing": 94869.75
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 3106.87,
+    "newIn": 8555.58,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1698.55,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11653.13,
-    "closing": 68983.1
+    "net": -4676.48,
+    "closing": 90193.27
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 3106.87,
+    "newIn": 8555.58,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": 0.0,
-    "recurringOut": -1864.0,
+    "newOut": -1698.55,
+    "recurringOut": -2165.0,
     "otherOut": 0.0,
-    "net": 1242.87,
-    "closing": 70225.97
+    "net": 7918.52,
+    "closing": 98111.79
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
-    "recurringIn": 3106.87,
+    "newIn": 8555.58,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1698.55,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12395.63,
-    "closing": 57830.34
+    "net": -5418.98,
+    "closing": 92692.81
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 3106.87,
+    "newIn": 8555.58,
+    "recurringIn": 3226.49,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1698.55,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1093.13,
-    "closing": 56737.21
+    "net": 5883.52,
+    "closing": 98576.33
    }
   ],
-  "low": 56737.21,
-  "lowWeek": 13,
+  "low": 88630.14,
+  "lowWeek": 6,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -2881,7 +3236,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 26,
+    "lateness": 11,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -2893,7 +3248,7 @@
    },
    {
     "name": "Ember Hotel",
-    "lateness": 20,
+    "lateness": 12,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    }
@@ -2923,6 +3278,23 @@
   "recurring": [
    {
     "id": "r0",
+    "key": "city of harborview",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -301.0,
+    "count": 3,
+    "dates": [
+     "2026-12-09",
+     "2027-01-09",
+     "2027-02-09"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r1",
     "key": "gusto payroll",
     "inflow": false,
     "cadence": "every two weeks",
@@ -2937,10 +3309,12 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
-    "id": "r1",
+    "id": "r2",
     "key": "gusto tax",
     "inflow": false,
     "cadence": "every two weeks",
@@ -2955,10 +3329,12 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
-    "id": "r2",
+    "id": "r3",
     "key": "hartwell insurance",
     "inflow": false,
     "cadence": "monthly",
@@ -2970,10 +3346,12 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
-    "id": "r3",
+    "id": "r4",
     "key": "oakridge properties",
     "inflow": false,
     "cadence": "monthly",
@@ -2986,10 +3364,12 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
-    "id": "r4",
+    "id": "r5",
     "key": "sba loan",
     "inflow": false,
     "cadence": "monthly",
@@ -3001,14 +3381,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
-    "id": "r5",
+    "id": "r6",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 3106.87,
+    "amount": 3226.49,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -3026,9 +3408,14 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 44,
+  "daysToPay": 24,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
@@ -3039,7 +3426,7 @@
   ]
  },
  "10": {
-  "title": "Typed: $12,650 of checks not yet cleared, a $60,000 cushion, a tax payment and an owner loan: it dips below the cushion",
+  "title": "Typed: $12,650 of checks not yet cleared, a $90,000 cushion, a tax payment and an owner loan: it dips below the cushion",
   "kind": "ugly",
   "bankFile": "10-bank.csv",
   "arFile": "10-ar-aging.xlsx",
@@ -3051,153 +3438,180 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 14569.4,
-    "recurringIn": 3132.5,
+    "receipts": 25818.72,
+    "newIn": 0.0,
+    "recurringIn": 3142.36,
     "otherIn": 0.0,
     "bills": -4588.05,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 8913.85,
-    "closing": 88142.39
+    "net": 20173.03,
+    "closing": 99401.57
    },
    {
     "start": "2026-12-08",
-    "receipts": 13215.76,
-    "recurringIn": 3132.5,
+    "receipts": 10943.22,
+    "newIn": 0.0,
+    "recurringIn": 3142.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": 1588.26,
-    "closing": 89730.65
+    "net": -674.42,
+    "closing": 98727.15
    },
    {
     "start": "2026-12-15",
-    "receipts": 2123.37,
-    "recurringIn": 3132.5,
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 3142.36,
     "otherIn": 5000.0,
     "bills": -1662.35,
+    "newOut": 0.0,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 5987.02,
-    "closing": 95717.67
+    "net": 3873.51,
+    "closing": 102600.66
    },
    {
     "start": "2026-12-22",
-    "receipts": 17259.27,
-    "recurringIn": 3132.5,
+    "receipts": 19713.8,
+    "newIn": 0.0,
+    "recurringIn": 3142.36,
     "otherIn": 0.0,
     "bills": -1890.88,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": 3740.89,
-    "closing": 99458.56
+    "net": 6205.28,
+    "closing": 108805.94
    },
    {
     "start": "2026-12-29",
-    "receipts": 2209.12,
-    "recurringIn": 3132.5,
+    "receipts": 2057.74,
+    "newIn": 0.0,
+    "recurringIn": 3142.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -238.2,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 1141.62,
-    "closing": 100600.18
+    "net": 761.9,
+    "closing": 109567.84
    },
    {
     "start": "2027-01-05",
-    "receipts": 7098.82,
-    "recurringIn": 3132.5,
+    "receipts": 6166.21,
+    "newIn": 0.0,
+    "recurringIn": 3142.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1667.37,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -4528.68,
-    "closing": 96071.5
+    "net": -7118.8,
+    "closing": 102449.04
    },
    {
     "start": "2027-01-12",
-    "receipts": 8223.95,
-    "recurringIn": 3132.5,
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 3142.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1667.37,
     "recurringOut": -1864.0,
     "otherOut": -18000.0,
-    "net": -8507.55,
-    "closing": 87563.95
+    "net": -18389.01,
+    "closing": 84060.03
    },
    {
     "start": "2027-01-19",
     "receipts": 0.0,
-    "recurringIn": 3132.5,
+    "newIn": 7801.8,
+    "recurringIn": 3142.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1667.37,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12370.0,
-    "closing": 75193.95
+    "net": -6225.71,
+    "closing": 77834.32
    },
    {
     "start": "2027-01-26",
     "receipts": 0.0,
-    "recurringIn": 3132.5,
+    "newIn": 9102.1,
+    "recurringIn": 3142.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1667.37,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1067.5,
-    "closing": 74126.45
+    "net": 6377.09,
+    "closing": 84211.41
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 3132.5,
+    "newIn": 9102.1,
+    "recurringIn": 3142.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1667.37,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11627.5,
-    "closing": 62498.95
+    "net": -4182.91,
+    "closing": 80028.5
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 3132.5,
+    "newIn": 9102.1,
+    "recurringIn": 3142.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1667.37,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1268.5,
-    "closing": 63767.45
+    "net": 8713.09,
+    "closing": 88741.59
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
-    "recurringIn": 3132.5,
+    "newIn": 9102.1,
+    "recurringIn": 3142.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1667.37,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12370.0,
-    "closing": 51397.45
+    "net": -4925.41,
+    "closing": 83816.18
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 3132.5,
+    "newIn": 9102.1,
+    "recurringIn": 3142.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1667.37,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1067.5,
-    "closing": 50329.95
+    "net": 6377.09,
+    "closing": 90193.27
    }
   ],
-  "low": 50329.95,
-  "lowWeek": 13,
+  "low": 77834.32,
+  "lowWeek": 8,
+  "shortNow": false,
   "shortWeek": null,
-  "belowWeek": 12,
-  "gap": 8602.55,
+  "belowWeek": 1,
+  "gap": 10771.46,
   "customers": [
    {
     "name": "Alder Builders",
@@ -3213,7 +3627,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 21,
+    "lateness": 8,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -3225,7 +3639,7 @@
    },
    {
     "name": "Ember Hotel",
-    "lateness": 15,
+    "lateness": 4,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    }
@@ -3269,7 +3683,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -3287,7 +3703,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -3302,7 +3720,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -3318,7 +3738,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -3333,14 +3755,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 3132.5,
+    "amount": 3142.36,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -3358,13 +3782,31 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 50,
+  "daysToPay": 34,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
-  "chase": [],
+  "chase": [
+   {
+    "party": "Cedar Apartments",
+    "num": "4039",
+    "amount": 7098.82,
+    "week": 4
+   },
+   {
+    "party": "Cedar Apartments",
+    "num": "4038",
+    "amount": 6853.41,
+    "week": 2
+   }
+  ],
   "wait": [
    {
     "party": "Summit Office Systems",
@@ -3373,22 +3815,10 @@
     "week": 1
    },
    {
-    "party": "Harbor Supply Co",
-    "num": "B-0006",
-    "amount": 1662.35,
-    "week": 3
-   },
-   {
     "party": "Riverside Electric",
     "num": "B-0014",
     "amount": 1639.49,
     "week": 1
-   },
-   {
-    "party": "Riverside Electric",
-    "num": "B-0015",
-    "amount": 1580.37,
-    "week": 4
    },
    {
     "party": "Valley Fuel",
@@ -3399,12 +3829,11 @@
   ],
   "exceptions": [
    "BELOW_CUSHION",
-   "RECURRING_FOUND",
-   "SPENDS_MORE"
+   "RECURRING_FOUND"
   ],
   "typed": {
    "uncleared": 12650.0,
-   "cushion": 60000.0
+   "cushion": 90000.0
   },
   "others": [
    [
@@ -3432,150 +3861,177 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 14995.55,
-    "recurringIn": 3233.7,
+    "receipts": 18006.19,
+    "newIn": 0.0,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": -2084.15,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 11945.1,
-    "closing": 115325.04
+    "net": 15026.76,
+    "closing": 118406.7
    },
    {
     "start": "2026-12-08",
-    "receipts": 5290.05,
-    "recurringIn": 3233.7,
+    "receipts": 8443.36,
+    "newIn": 0.0,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": -1497.9,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -7734.15,
-    "closing": 107590.89
+    "net": -4509.82,
+    "closing": 113896.88
    },
    {
     "start": "2026-12-15",
-    "receipts": 6163.95,
-    "recurringIn": 3233.7,
+    "receipts": 7025.68,
+    "newIn": 0.0,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": -3010.4,
+    "newOut": 0.0,
     "recurringOut": -742.5,
     "otherOut": 0.0,
-    "net": 5644.75,
-    "closing": 113235.64
+    "net": 6577.5,
+    "closing": 120474.38
    },
    {
     "start": "2026-12-22",
     "receipts": 5774.31,
-    "recurringIn": 3233.7,
+    "newIn": 0.0,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": -1910.52,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -7662.51,
-    "closing": 105573.13
+    "net": -7591.49,
+    "closing": 112882.89
    },
    {
     "start": "2026-12-29",
-    "receipts": 12552.63,
-    "recurringIn": 3233.7,
+    "receipts": 10054.68,
+    "newIn": 0.0,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": -541.14,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 11045.19,
-    "closing": 116618.32
+    "net": 8618.26,
+    "closing": 121501.15
    },
    {
     "start": "2027-01-05",
-    "receipts": 1258.1,
-    "recurringIn": 3233.7,
+    "receipts": 2087.75,
+    "newIn": 0.0,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": -742.5,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11010.7,
-    "closing": 105607.62
+    "net": -10110.03,
+    "closing": 111391.12
    },
    {
     "start": "2027-01-12",
-    "receipts": 5357.38,
-    "recurringIn": 3233.7,
+    "receipts": 4688.72,
+    "newIn": 9333.21,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -205.23,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 8591.08,
-    "closing": 114198.7
+    "net": 17121.42,
+    "closing": 128512.54
    },
    {
     "start": "2027-01-19",
     "receipts": 0.0,
-    "recurringIn": 3233.7,
+    "newIn": 9333.21,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1436.63,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12268.8,
-    "closing": 101929.9
+    "net": -4301.2,
+    "closing": 124211.34
    },
    {
     "start": "2027-01-26",
-    "receipts": 4688.72,
-    "recurringIn": 3233.7,
+    "receipts": 0.0,
+    "newIn": 9333.21,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1436.63,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 3722.42,
-    "closing": 105652.32
+    "net": 7001.3,
+    "closing": 131212.64
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 3233.7,
+    "newIn": 9333.21,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1436.63,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11526.3,
-    "closing": 94126.02
+    "net": -3558.7,
+    "closing": 127653.94
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 3233.7,
+    "newIn": 9333.21,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1436.63,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 3233.7,
-    "closing": 97359.72
+    "net": 11201.3,
+    "closing": 138855.24
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
-    "recurringIn": 3233.7,
+    "newIn": 9333.21,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1436.63,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12268.8,
-    "closing": 85090.92
+    "net": -4301.2,
+    "closing": 134554.04
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 3233.7,
+    "newIn": 9333.21,
+    "recurringIn": 3304.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1436.63,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -966.3,
-    "closing": 84124.62
+    "net": 7001.3,
+    "closing": 141555.34
    }
   ],
-  "low": 84124.62,
-  "lowWeek": 13,
+  "low": 111391.12,
+  "lowWeek": 6,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -3594,7 +4050,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 32,
+    "lateness": 17,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -3606,7 +4062,7 @@
    },
    {
     "name": "Ember Hotel",
-    "lateness": 19,
+    "lateness": 8,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    }
@@ -3655,7 +4111,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -3673,7 +4131,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -3688,7 +4148,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -3704,7 +4166,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -3719,14 +4183,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": false
+    "included": false,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 3233.7,
+    "amount": 3304.72,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -3744,9 +4210,14 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 42,
+  "daysToPay": 48,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
@@ -3784,150 +4255,177 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 13642.31,
-    "recurringIn": 3354.6,
+    "receipts": 16076.47,
+    "newIn": 0.0,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": -3382.45,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 9414.46,
-    "closing": 128404.96
+    "net": 11834.13,
+    "closing": 130824.63
    },
    {
     "start": "2026-12-08",
-    "receipts": 5160.22,
-    "recurringIn": 3354.6,
+    "receipts": 4546.29,
+    "newIn": 0.0,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": -1754.83,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -8000.01,
-    "closing": 120404.95
+    "net": -8628.43,
+    "closing": 122196.2
    },
    {
     "start": "2026-12-15",
-    "receipts": 4351.42,
-    "recurringIn": 3354.6,
+    "receipts": 3560.09,
+    "newIn": 0.0,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": -490.33,
+    "newOut": 0.0,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 4609.19,
-    "closing": 125014.14
+    "net": 3803.37,
+    "closing": 125999.57
    },
    {
     "start": "2026-12-22",
-    "receipts": 8920.02,
-    "recurringIn": 3354.6,
+    "receipts": 10220.86,
+    "newIn": 0.0,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": -1380.8,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -3866.18,
-    "closing": 121147.96
+    "net": -2579.83,
+    "closing": 123419.74
    },
    {
     "start": "2026-12-29",
-    "receipts": 3774.18,
-    "recurringIn": 3354.6,
+    "receipts": 5324.61,
+    "newIn": 0.0,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 2928.78,
-    "closing": 124076.74
+    "net": 4464.72,
+    "closing": 127884.46
    },
    {
     "start": "2027-01-05",
-    "receipts": 2329.74,
-    "recurringIn": 3354.6,
+    "receipts": 0.0,
+    "newIn": 8773.46,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1179.98,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -9075.66,
-    "closing": 115001.08
+    "net": -3826.41,
+    "closing": 124058.05
    },
    {
     "start": "2027-01-12",
-    "receipts": 6870.51,
-    "recurringIn": 3354.6,
+    "receipts": 5320.08,
+    "newIn": 10235.7,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1376.65,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 8361.11,
-    "closing": 123362.19
+    "net": 15655.24,
+    "closing": 139713.29
    },
    {
     "start": "2027-01-19",
     "receipts": 0.0,
-    "recurringIn": 3354.6,
+    "newIn": 10235.7,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1376.65,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12147.9,
-    "closing": 111214.29
+    "net": -3303.34,
+    "closing": 136409.95
    },
    {
     "start": "2027-01-26",
     "receipts": 7973.76,
-    "recurringIn": 3354.6,
+    "newIn": 10235.7,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1376.65,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 7128.36,
-    "closing": 118342.65
+    "net": 15972.92,
+    "closing": 152382.87
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 3354.6,
+    "newIn": 10235.7,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1376.65,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11405.4,
-    "closing": 106937.25
+    "net": -2560.84,
+    "closing": 149822.03
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 3354.6,
+    "newIn": 10235.7,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1376.65,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1490.6,
-    "closing": 108427.85
+    "net": 10335.16,
+    "closing": 160157.19
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
-    "recurringIn": 3354.6,
+    "newIn": 10235.7,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1376.65,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12147.9,
-    "closing": 96279.95
+    "net": -3303.34,
+    "closing": 156853.85
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 3354.6,
+    "newIn": 10235.7,
+    "recurringIn": 3340.11,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1376.65,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -845.4,
-    "closing": 95434.55
+    "net": 7999.16,
+    "closing": 164853.01
    }
   ],
-  "low": 95434.55,
-  "lowWeek": 13,
+  "low": 122196.2,
+  "lowWeek": 2,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -3958,7 +4456,7 @@
    },
    {
     "name": "Ember Hotel",
-    "lateness": 21,
+    "lateness": 10,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    }
@@ -4002,7 +4500,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -4020,7 +4520,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -4035,7 +4537,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -4051,7 +4555,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -4066,14 +4572,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 3354.6,
+    "amount": 3340.11,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -4091,9 +4599,14 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 36,
+  "daysToPay": 36,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
@@ -4129,150 +4642,177 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 18486.95,
-    "recurringIn": 2814.19,
+    "receipts": 28127.49,
+    "newIn": 0.0,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": -1252.11,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 15849.03,
-    "closing": 105294.6
+    "net": 25656.79,
+    "closing": 115102.36
    },
    {
     "start": "2026-12-08",
-    "receipts": 21712.63,
-    "recurringIn": 2814.19,
+    "receipts": 14799.74,
+    "newIn": 0.0,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": 9766.82,
-    "closing": 115061.42
+    "net": 3021.15,
+    "closing": 118123.51
    },
    {
     "start": "2026-12-15",
-    "receipts": 2727.65,
-    "recurringIn": 2814.19,
+    "receipts": 7614.35,
+    "newIn": 0.0,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": -2849.0,
-    "recurringOut": -2606.5,
+    "newOut": 0.0,
+    "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 86.34,
-    "closing": 115147.76
+    "net": 5882.76,
+    "closing": 124006.27
    },
    {
     "start": "2026-12-22",
-    "receipts": 7644.99,
-    "recurringIn": 2814.19,
+    "receipts": 10497.9,
+    "newIn": 0.0,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": -1471.6,
+    "newOut": -432.53,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -5772.42,
-    "closing": 109375.34
+    "net": -3184.82,
+    "closing": 120821.45
    },
    {
     "start": "2026-12-29",
-    "receipts": 7614.35,
-    "recurringIn": 2814.19,
+    "receipts": 8963.99,
+    "newIn": 0.0,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1513.84,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 6228.54,
-    "closing": 115603.88
+    "net": 6231.56,
+    "closing": 127053.01
    },
    {
     "start": "2027-01-05",
-    "receipts": 2852.91,
-    "recurringIn": 2814.19,
+    "receipts": 2303.28,
+    "newIn": 0.0,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1513.84,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -9092.9,
-    "closing": 106510.98
+    "net": -10989.15,
+    "closing": 116063.86
    },
    {
     "start": "2027-01-12",
-    "receipts": 11267.27,
-    "recurringIn": 2814.19,
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1513.84,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 12217.46,
-    "closing": 118728.44
+    "net": -396.43,
+    "closing": 115667.43
    },
    {
     "start": "2027-01-19",
     "receipts": 0.0,
-    "recurringIn": 2814.19,
+    "newIn": 0.0,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1513.84,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12688.31,
-    "closing": 106040.13
+    "net": -14034.93,
+    "closing": 101632.5
    },
    {
     "start": "2027-01-26",
     "receipts": 0.0,
-    "recurringIn": 2814.19,
+    "newIn": 7567.18,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1513.84,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1385.81,
-    "closing": 104654.32
+    "net": 4834.75,
+    "closing": 106467.25
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 2814.19,
+    "newIn": 8828.38,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1513.84,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11945.81,
-    "closing": 92708.51
+    "net": -4464.05,
+    "closing": 102003.2
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 2814.19,
+    "newIn": 8828.38,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1513.84,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 950.19,
-    "closing": 93658.7
+    "net": 8431.95,
+    "closing": 110435.15
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
-    "recurringIn": 2814.19,
+    "newIn": 8828.38,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1513.84,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12688.31,
-    "closing": 80970.39
+    "net": -5206.55,
+    "closing": 105228.6
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 2814.19,
+    "newIn": 8828.38,
+    "recurringIn": 2981.41,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1513.84,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1385.81,
-    "closing": 79584.58
+    "net": 6095.95,
+    "closing": 111324.55
    }
   ],
-  "low": 79584.58,
-  "lowWeek": 13,
+  "low": 101632.5,
+  "lowWeek": 8,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -4291,7 +4831,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 26,
+    "lateness": 12,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -4303,7 +4843,7 @@
    },
    {
     "name": "Ember Hotel",
-    "lateness": 22,
+    "lateness": 12,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    }
@@ -4342,7 +4882,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -4360,7 +4902,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -4370,12 +4914,13 @@
     "amount": -742.5,
     "count": 4,
     "dates": [
-     "2026-12-20",
      "2027-01-20",
      "2027-02-20"
     ],
-    "inBills": 0,
-    "included": true
+    "inBills": 1,
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -4391,7 +4936,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -4406,14 +4953,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 2814.19,
+    "amount": 2981.41,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -4431,15 +4980,21 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 57,
+  "daysToPay": 26,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
   "chase": [],
   "wait": [],
   "exceptions": [
+   "ALREADY_IN_BILLS",
    "RECURRING_FOUND"
   ],
   "typed": {
@@ -4455,6 +5010,7 @@
   "status": "COMPUTED",
   "noCash": true,
   "exceptions": [
+   "ALREADY_IN_BILLS",
    "NEED_BALANCES",
    "RECURRING_FOUND"
   ],
@@ -4473,150 +5029,177 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 8317.0,
+    "receipts": 18137.49,
+    "newIn": 0.0,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": -1961.69,
+    "newOut": 0.0,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 9181.55,
-    "closing": 79115.86
+    "net": 19002.04,
+    "closing": 88936.35
    },
    {
     "start": "2026-12-08",
-    "receipts": 13384.1,
+    "receipts": 11855.11,
+    "newIn": 0.0,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": -2064.69,
+    "newOut": -1203.51,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -614.35,
-    "closing": 78501.51
+    "net": -3346.85,
+    "closing": 85589.5
    },
    {
     "start": "2026-12-15",
-    "receipts": 8593.98,
+    "receipts": 8155.01,
+    "newIn": 0.0,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": -425.88,
+    "newOut": -2808.2,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 10994.34,
-    "closing": 89495.85
+    "net": 7747.17,
+    "closing": 93336.67
    },
    {
     "start": "2026-12-22",
-    "receipts": 11636.51,
+    "receipts": 13472.75,
+    "newIn": 0.0,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -2808.2,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -297.25,
-    "closing": 89198.6
+    "net": -1269.21,
+    "closing": 92067.46
    },
    {
     "start": "2026-12-29",
-    "receipts": 2104.17,
+    "receipts": 2166.0,
+    "newIn": 0.0,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -2808.2,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 4930.41,
-    "closing": 94129.01
+    "net": 2184.04,
+    "closing": 94251.5
    },
    {
     "start": "2027-01-05",
-    "receipts": 9750.6,
+    "receipts": 8415.9,
+    "newIn": 0.0,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -2808.2,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -2183.16,
-    "closing": 91945.85
+    "net": -6326.06,
+    "closing": 87925.44
    },
    {
     "start": "2027-01-12",
     "receipts": 0.0,
+    "newIn": 0.0,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -2808.2,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 2826.24,
-    "closing": 94772.09
+    "net": 18.04,
+    "closing": 87943.48
    },
    {
     "start": "2027-01-19",
-    "receipts": 8415.9,
+    "receipts": 0.0,
+    "newIn": 3528.26,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -2808.2,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -3517.86,
-    "closing": 91254.23
+    "net": -11213.7,
+    "closing": 76729.78
    },
    {
     "start": "2027-01-26",
     "receipts": 0.0,
+    "newIn": 8232.62,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -2808.2,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 2826.24,
-    "closing": 94080.47
+    "net": 8250.66,
+    "closing": 84980.44
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
+    "newIn": 8232.62,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -2808.2,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11933.76,
-    "closing": 82146.71
+    "net": -6509.34,
+    "closing": 78471.1
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
+    "newIn": 8232.62,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -2808.2,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 2826.24,
-    "closing": 84972.95
+    "net": 8250.66,
+    "closing": 86721.76
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
+    "newIn": 8232.62,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -2808.2,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11933.76,
-    "closing": 73039.19
+    "net": -6509.34,
+    "closing": 80212.42
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
+    "newIn": 8232.62,
     "recurringIn": 2826.24,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -2808.2,
     "recurringOut": 0.0,
     "otherOut": 0.0,
-    "net": 2826.24,
-    "closing": 75865.43
+    "net": 8250.66,
+    "closing": 88463.08
    }
   ],
-  "low": 73039.19,
-  "lowWeek": 12,
+  "low": 76729.78,
+  "lowWeek": 8,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -4635,7 +5218,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 26,
+    "lateness": 12,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -4647,7 +5230,7 @@
    },
    {
     "name": "Ember Hotel",
-    "lateness": 13,
+    "lateness": 4,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    }
@@ -4686,7 +5269,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -4704,7 +5289,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -4729,9 +5316,14 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 53,
+  "daysToPay": 11,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
@@ -4755,150 +5347,177 @@
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 14444.32,
-    "recurringIn": 2887.28,
+    "receipts": 14706.51,
+    "newIn": 0.0,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": -2907.95,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 10223.65,
-    "closing": 106349.24
+    "net": 10445.28,
+    "closing": 106570.87
    },
    {
     "start": "2026-12-08",
-    "receipts": 7620.86,
-    "recurringIn": 2887.28,
+    "receipts": 15056.71,
+    "newIn": 0.0,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -4251.86,
-    "closing": 102097.38
+    "net": 3143.43,
+    "closing": 109714.3
    },
    {
     "start": "2026-12-15",
     "receipts": 5853.72,
-    "recurringIn": 2887.28,
+    "newIn": 0.0,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": -2555.3,
+    "newOut": 0.0,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 3579.2,
-    "closing": 105676.58
+    "net": 3538.64,
+    "closing": 113252.94
    },
    {
     "start": "2026-12-22",
-    "receipts": 13271.54,
-    "recurringIn": 2887.28,
+    "receipts": 11765.12,
+    "newIn": 0.0,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": -746.4,
+    "newOut": 0.0,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": 652.42,
-    "closing": 106329.0
+    "net": -894.56,
+    "closing": 112358.38
    },
    {
     "start": "2026-12-29",
     "receipts": 0.0,
-    "recurringIn": 2887.28,
+    "newIn": 0.0,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -807.19,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1312.72,
-    "closing": 105016.28
+    "net": -2160.47,
+    "closing": 110197.91
    },
    {
     "start": "2027-01-05",
-    "receipts": 7651.22,
-    "recurringIn": 2887.28,
+    "receipts": 5543.34,
+    "newIn": 2621.23,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1412.59,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -4221.5,
-    "closing": 100794.78
+    "net": -5161.3,
+    "closing": 105036.61
    },
    {
     "start": "2027-01-12",
     "receipts": 0.0,
-    "recurringIn": 2887.28,
+    "newIn": 9174.3,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1412.59,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1023.28,
-    "closing": 101818.06
+    "net": 8744.43,
+    "closing": 113781.04
    },
    {
     "start": "2027-01-19",
-    "receipts": 4083.74,
-    "recurringIn": 2887.28,
+    "receipts": 0.0,
+    "newIn": 9174.3,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1412.59,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -8531.48,
-    "closing": 93286.58
+    "net": -4894.07,
+    "closing": 108886.97
    },
    {
     "start": "2027-01-26",
     "receipts": 0.0,
-    "recurringIn": 2887.28,
+    "newIn": 9174.3,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1412.59,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1312.72,
-    "closing": 91973.86
+    "net": 6408.43,
+    "closing": 115295.4
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 2887.28,
+    "newIn": 9174.3,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1412.59,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -11872.72,
-    "closing": 80101.14
+    "net": -4151.57,
+    "closing": 111143.83
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 2887.28,
+    "newIn": 9174.3,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1412.59,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1023.28,
-    "closing": 81124.42
+    "net": 8744.43,
+    "closing": 119888.26
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
-    "recurringIn": 2887.28,
+    "newIn": 9174.3,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1412.59,
     "recurringOut": -15502.5,
     "otherOut": 0.0,
-    "net": -12615.22,
-    "closing": 68509.2
+    "net": -4894.07,
+    "closing": 114994.19
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 2887.28,
+    "newIn": 9174.3,
+    "recurringIn": 2846.72,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1412.59,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1312.72,
-    "closing": 67196.48
+    "net": 6408.43,
+    "closing": 121402.62
    }
   ],
-  "low": 67196.48,
-  "lowWeek": 13,
+  "low": 105036.61,
+  "lowWeek": 6,
+  "shortNow": false,
   "shortWeek": null,
   "belowWeek": null,
   "gap": 0.0,
@@ -4917,7 +5536,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 32,
+    "lateness": 19,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -4973,7 +5592,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -4991,7 +5612,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -5006,7 +5629,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -5022,7 +5647,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -5037,14 +5664,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 2887.28,
+    "amount": 2846.72,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -5062,9 +5691,14 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 40,
+  "daysToPay": 31,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
@@ -5084,157 +5718,184 @@
   "status": "COMPUTED",
   "start": "2026-12-01",
   "end": "2027-03-01",
-  "opening": -21328.19,
+  "opening": 1671.81,
   "weeks": [
    {
     "start": "2026-12-01",
-    "receipts": 28500.59,
-    "recurringIn": 2955.04,
+    "receipts": 48873.27,
+    "newIn": 0.0,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": -1881.58,
+    "newOut": 0.0,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 25374.05,
-    "closing": 4045.86
+    "net": 45633.05,
+    "closing": 47304.86
    },
    {
     "start": "2026-12-08",
-    "receipts": 25657.94,
-    "recurringIn": 2955.04,
+    "receipts": 31509.85,
+    "newIn": 0.0,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": -612.91,
+    "newOut": 0.0,
     "recurringOut": -23985.0,
-    "otherOut": -40000.0,
-    "net": -35984.93,
-    "closing": -31939.07
+    "otherOut": -70000.0,
+    "net": -60246.7,
+    "closing": -12941.84
    },
    {
     "start": "2026-12-15",
-    "receipts": 13217.76,
-    "recurringIn": 2955.04,
+    "receipts": 8046.31,
+    "newIn": 0.0,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": -3450.07,
+    "newOut": 0.0,
     "recurringOut": -2606.5,
     "otherOut": 0.0,
-    "net": 10116.23,
-    "closing": -21822.84
+    "net": 4831.1,
+    "closing": -8110.74
    },
    {
     "start": "2026-12-22",
-    "receipts": 11006.93,
-    "recurringIn": 2955.04,
+    "receipts": 10127.91,
+    "newIn": 0.0,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": 0.0,
     "recurringOut": -23985.0,
     "otherOut": 0.0,
-    "net": -10023.03,
-    "closing": -31845.87
+    "net": -11015.73,
+    "closing": -19126.47
    },
    {
     "start": "2026-12-29",
-    "receipts": 15607.56,
-    "recurringIn": 2955.04,
+    "receipts": 13771.39,
+    "newIn": 0.0,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1503.84,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 14362.6,
-    "closing": -17483.27
+    "net": 10908.91,
+    "closing": -8217.56
    },
    {
     "start": "2027-01-05",
-    "receipts": 6901.11,
-    "recurringIn": 2955.04,
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1503.84,
     "recurringOut": -23985.0,
     "otherOut": 0.0,
-    "net": -14128.85,
-    "closing": -31612.12
+    "net": -22647.48,
+    "closing": -30865.04
    },
    {
     "start": "2027-01-12",
     "receipts": 0.0,
-    "recurringIn": 2955.04,
+    "newIn": 0.0,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1503.84,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1091.04,
-    "closing": -30521.08
+    "net": -526.48,
+    "closing": -31391.52
    },
    {
     "start": "2027-01-19",
     "receipts": 0.0,
-    "recurringIn": 2955.04,
+    "newIn": 0.0,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1503.84,
     "recurringOut": -24727.5,
     "otherOut": 0.0,
-    "net": -21772.46,
-    "closing": -52293.54
+    "net": -23389.98,
+    "closing": -54781.5
    },
    {
     "start": "2027-01-26",
-    "receipts": 11436.84,
-    "recurringIn": 2955.04,
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1503.84,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": 10191.88,
-    "closing": -42101.66
+    "net": -2862.48,
+    "closing": -57643.98
    },
    {
     "start": "2027-02-02",
     "receipts": 0.0,
-    "recurringIn": 2955.04,
+    "newIn": 0.0,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1503.84,
     "recurringOut": -23985.0,
     "otherOut": 0.0,
-    "net": -21029.96,
-    "closing": -63131.62
+    "net": -22647.48,
+    "closing": -80291.46
    },
    {
     "start": "2027-02-09",
     "receipts": 0.0,
-    "recurringIn": 2955.04,
+    "newIn": 0.0,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1503.84,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1091.04,
-    "closing": -62040.58
+    "net": -526.48,
+    "closing": -80817.94
    },
    {
     "start": "2027-02-16",
     "receipts": 0.0,
-    "recurringIn": 2955.04,
+    "newIn": 0.0,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1503.84,
     "recurringOut": -24727.5,
     "otherOut": 0.0,
-    "net": -21772.46,
-    "closing": -83813.04
+    "net": -23389.98,
+    "closing": -104207.92
    },
    {
     "start": "2027-02-23",
     "receipts": 0.0,
-    "recurringIn": 2955.04,
+    "newIn": 6533.96,
+    "recurringIn": 2841.36,
     "otherIn": 0.0,
     "bills": 0.0,
+    "newOut": -1503.84,
     "recurringOut": -4200.0,
     "otherOut": 0.0,
-    "net": -1244.96,
-    "closing": -85058.0
+    "net": 3671.48,
+    "closing": -100536.44
    }
   ],
-  "low": -85058.0,
-  "lowWeek": 13,
+  "low": -104207.92,
+  "lowWeek": 12,
+  "shortNow": false,
   "shortWeek": 2,
   "belowWeek": 2,
-  "gap": 31939.07,
+  "gap": 12941.84,
   "customers": [
    {
     "name": "Alder Builders",
@@ -5250,7 +5911,7 @@
    },
    {
     "name": "Cedar Apartments",
-    "lateness": 24,
+    "lateness": 8,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
@@ -5262,13 +5923,13 @@
    },
    {
     "name": "Ember Hotel",
-    "lateness": 12,
+    "lateness": 3,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    },
    {
     "name": "Falcon Contracting",
-    "lateness": 30,
+    "lateness": 1,
     "doubtful": 0.0,
     "unusedCredit": 0.0
    }
@@ -5307,7 +5968,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r1",
@@ -5325,7 +5988,9 @@
      "2027-02-19"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r2",
@@ -5340,7 +6005,9 @@
      "2027-02-20"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r3",
@@ -5356,7 +6023,9 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r4",
@@ -5371,14 +6040,16 @@
      "2027-02-15"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    },
    {
     "id": "r5",
     "key": "merchant bankcard deposit",
     "inflow": true,
     "cadence": "weekly",
-    "amount": 2955.04,
+    "amount": 2841.36,
     "count": 18,
     "dates": [
      "2026-12-07",
@@ -5396,30 +6067,23 @@
      "2027-03-01"
     ],
     "inBills": 0,
-    "included": true
+    "included": true,
+    "stopped": false,
+    "customer": false
    }
   ],
+  "repeating": [],
+  "daysToCollect": 86,
+  "daysToPay": 28,
   "doubtful": 0.0,
   "afterIn": 0.0,
   "afterOut": 0.0,
   "chase": [
    {
     "party": "Falcon Contracting",
-    "num": "4070",
-    "amount": 12886.18,
-    "week": 5
-   },
-   {
-    "party": "Falcon Contracting",
     "num": "4071",
     "amount": 11436.84,
-    "week": 9
-   },
-   {
-    "party": "Cedar Apartments",
-    "num": "4036",
-    "amount": 5828.56,
-    "week": 3
+    "week": 5
    },
    {
     "party": "Delta Fitness",
@@ -5451,8 +6115,3526 @@
    [
     "2026-12-10",
     "Truck down payment",
-    -40000.0
+    -70000.0
    ]
+  ]
+ },
+ "20": {
+  "title": "Payroll on the 15th and the last day (moved to Friday before a weekend): found twice a month; an Amex autopay that varies (forecast monthly); two equipment finance payments with no pattern, listed",
+  "kind": "planted",
+  "bankFile": "20-bank.csv",
+  "arFile": "20-ar-aging.xlsx",
+  "apFile": "20-ap-aging.xlsx",
+  "status": "COMPUTED",
+  "start": "2026-12-01",
+  "end": "2027-03-01",
+  "opening": 54503.38,
+  "weeks": [
+   {
+    "start": "2026-12-01",
+    "receipts": 12928.91,
+    "newIn": 0.0,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": -793.03,
+    "newOut": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 11186.84,
+    "closing": 65690.22
+   },
+   {
+    "start": "2026-12-08",
+    "receipts": 9861.08,
+    "newIn": 0.0,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": -3945.51,
+    "newOut": 0.0,
+    "recurringOut": -9500.0,
+    "otherOut": 0.0,
+    "net": -333.47,
+    "closing": 65356.75
+   },
+   {
+    "start": "2026-12-15",
+    "receipts": 5761.95,
+    "newIn": 0.0,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": -789.23,
+    "newOut": 0.0,
+    "recurringOut": -20406.5,
+    "otherOut": 0.0,
+    "net": -12182.82,
+    "closing": 53173.93
+   },
+   {
+    "start": "2026-12-22",
+    "receipts": 13983.35,
+    "newIn": 0.0,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": -722.93,
+    "newOut": -1033.94,
+    "recurringOut": 0.0,
+    "otherOut": 0.0,
+    "net": 15477.44,
+    "closing": 68651.37
+   },
+   {
+    "start": "2026-12-29",
+    "receipts": 3396.04,
+    "newIn": 0.0,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1809.4,
+    "recurringOut": -22000.0,
+    "otherOut": 0.0,
+    "net": -17162.4,
+    "closing": 51488.97
+   },
+   {
+    "start": "2027-01-05",
+    "receipts": 6747.82,
+    "newIn": 2625.68,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1809.4,
+    "recurringOut": 0.0,
+    "otherOut": 0.0,
+    "net": 10815.06,
+    "closing": 62304.03
+   },
+   {
+    "start": "2027-01-12",
+    "receipts": 0.0,
+    "newIn": 9189.9,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1809.4,
+    "recurringOut": -29164.0,
+    "otherOut": 0.0,
+    "net": -18532.54,
+    "closing": 43771.49
+   },
+   {
+    "start": "2027-01-19",
+    "receipts": 0.0,
+    "newIn": 9189.9,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1809.4,
+    "recurringOut": -742.5,
+    "otherOut": 0.0,
+    "net": 9888.96,
+    "closing": 53660.45
+   },
+   {
+    "start": "2027-01-26",
+    "receipts": 0.0,
+    "newIn": 9189.9,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1809.4,
+    "recurringOut": -22000.0,
+    "otherOut": 0.0,
+    "net": -11368.54,
+    "closing": 42291.91
+   },
+   {
+    "start": "2027-02-02",
+    "receipts": 0.0,
+    "newIn": 9189.9,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1809.4,
+    "recurringOut": 0.0,
+    "otherOut": 0.0,
+    "net": 10631.46,
+    "closing": 52923.37
+   },
+   {
+    "start": "2027-02-09",
+    "receipts": 0.0,
+    "newIn": 9189.9,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1809.4,
+    "recurringOut": -29164.0,
+    "otherOut": 0.0,
+    "net": -18532.54,
+    "closing": 34390.83
+   },
+   {
+    "start": "2027-02-16",
+    "receipts": 0.0,
+    "newIn": 9189.9,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1809.4,
+    "recurringOut": -742.5,
+    "otherOut": 0.0,
+    "net": 9888.96,
+    "closing": 44279.79
+   },
+   {
+    "start": "2027-02-23",
+    "receipts": 0.0,
+    "newIn": 9189.9,
+    "recurringIn": 3250.96,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1809.4,
+    "recurringOut": -22000.0,
+    "otherOut": 0.0,
+    "net": -11368.54,
+    "closing": 32911.25
+   }
+  ],
+  "low": 32911.25,
+  "lowWeek": 13,
+  "shortNow": false,
+  "shortWeek": null,
+  "belowWeek": null,
+  "gap": 0.0,
+  "customers": [
+   {
+    "name": "Alder Builders",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Birch Dental Group",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Cedar Apartments",
+    "lateness": 19,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Delta Fitness",
+    "lateness": 5,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Ember Hotel",
+    "lateness": 12,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "vendors": [
+   {
+    "name": "Harbor Supply Co",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Riverside Electric",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Valley Fuel",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "recurring": [
+   {
+    "id": "r0",
+    "key": "adp payroll",
+    "inflow": false,
+    "cadence": "twice a month",
+    "amount": -14500.0,
+    "count": 8,
+    "dates": [
+     "2026-12-15",
+     "2026-12-31",
+     "2027-01-15",
+     "2027-01-29",
+     "2027-02-15",
+     "2027-02-26"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r1",
+    "key": "adp tax",
+    "inflow": false,
+    "cadence": "twice a month",
+    "amount": -3300.0,
+    "count": 8,
+    "dates": [
+     "2026-12-15",
+     "2026-12-31",
+     "2027-01-15",
+     "2027-01-29",
+     "2027-02-15",
+     "2027-02-26"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r2",
+    "key": "amex epayment",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -9500.0,
+    "count": 4,
+    "dates": [
+     "2026-12-12",
+     "2027-01-12",
+     "2027-02-12"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r3",
+    "key": "hartwell insurance",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -742.5,
+    "count": 4,
+    "dates": [
+     "2026-12-20",
+     "2027-01-20",
+     "2027-02-20"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r4",
+    "key": "oakridge properties",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -4200.0,
+    "count": 3,
+    "dates": [
+     "2026-12-01",
+     "2027-01-01",
+     "2027-02-01",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r5",
+    "key": "sba loan",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -1864.0,
+    "count": 4,
+    "dates": [
+     "2026-12-15",
+     "2027-01-15",
+     "2027-02-15"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r6",
+    "key": "merchant bankcard deposit",
+    "inflow": true,
+    "cadence": "weekly",
+    "amount": 3250.96,
+    "count": 18,
+    "dates": [
+     "2026-12-07",
+     "2026-12-14",
+     "2026-12-21",
+     "2026-12-28",
+     "2027-01-04",
+     "2027-01-11",
+     "2027-01-18",
+     "2027-01-25",
+     "2027-02-01",
+     "2027-02-08",
+     "2027-02-15",
+     "2027-02-22",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   }
+  ],
+  "repeating": [
+   {
+    "key": "western equipment finance",
+    "count": 2,
+    "total": 4600.0
+   }
+  ],
+  "daysToCollect": 40,
+  "daysToPay": 24,
+  "doubtful": 0.0,
+  "afterIn": 0.0,
+  "afterOut": 0.0,
+  "chase": [],
+  "wait": [],
+  "exceptions": [
+   "RECURRING_FOUND",
+   "REPEATING_NOT_FORECAST"
+  ]
+ },
+ "21": {
+  "title": "Payroll went up 15% in October and there was one bonus run: still found every two weeks, at the new amount; the bonus is left aside",
+  "kind": "planted",
+  "bankFile": "21-bank.csv",
+  "arFile": "21-ar-aging.xlsx",
+  "apFile": "21-ap-aging.xlsx",
+  "status": "COMPUTED",
+  "start": "2026-12-01",
+  "end": "2027-03-01",
+  "opening": 81645.08,
+  "weeks": [
+   {
+    "start": "2026-12-01",
+    "receipts": 22219.74,
+    "newIn": 0.0,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": -480.6,
+    "newOut": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 20701.16,
+    "closing": 102346.24
+   },
+   {
+    "start": "2026-12-08",
+    "receipts": 13169.7,
+    "newIn": 0.0,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": -1413.05,
+    "newOut": -269.56,
+    "recurringOut": -16974.0,
+    "otherOut": 0.0,
+    "net": -2324.89,
+    "closing": 100021.35
+   },
+   {
+    "start": "2026-12-15",
+    "receipts": 1541.49,
+    "newIn": 0.0,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": -1478.5,
+    "newOut": -1886.89,
+    "recurringOut": -2606.5,
+    "otherOut": 0.0,
+    "net": -1268.38,
+    "closing": 98752.97
+   },
+   {
+    "start": "2026-12-22",
+    "receipts": 14304.64,
+    "newIn": 0.0,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1886.89,
+    "recurringOut": -16974.0,
+    "otherOut": 0.0,
+    "net": -1394.23,
+    "closing": 97358.74
+   },
+   {
+    "start": "2026-12-29",
+    "receipts": 4846.84,
+    "newIn": 0.0,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1886.89,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 1921.97,
+    "closing": 99280.71
+   },
+   {
+    "start": "2027-01-05",
+    "receipts": 4289.18,
+    "newIn": 0.0,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1886.89,
+    "recurringOut": -16974.0,
+    "otherOut": 0.0,
+    "net": -11409.69,
+    "closing": 87871.02
+   },
+   {
+    "start": "2027-01-12",
+    "receipts": 0.0,
+    "newIn": 3979.15,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1886.89,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 3390.28,
+    "closing": 91261.3
+   },
+   {
+    "start": "2027-01-19",
+    "receipts": 0.0,
+    "newIn": 9284.68,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1886.89,
+    "recurringOut": -17716.5,
+    "otherOut": 0.0,
+    "net": -7156.69,
+    "closing": 84104.61
+   },
+   {
+    "start": "2027-01-26",
+    "receipts": 0.0,
+    "newIn": 9284.68,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1886.89,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 6359.81,
+    "closing": 90464.42
+   },
+   {
+    "start": "2027-02-02",
+    "receipts": 0.0,
+    "newIn": 9284.68,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1886.89,
+    "recurringOut": -16974.0,
+    "otherOut": 0.0,
+    "net": -6414.19,
+    "closing": 84050.23
+   },
+   {
+    "start": "2027-02-09",
+    "receipts": 0.0,
+    "newIn": 9284.68,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1886.89,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 8695.81,
+    "closing": 92746.04
+   },
+   {
+    "start": "2027-02-16",
+    "receipts": 0.0,
+    "newIn": 9284.68,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1886.89,
+    "recurringOut": -17716.5,
+    "otherOut": 0.0,
+    "net": -7156.69,
+    "closing": 85589.35
+   },
+   {
+    "start": "2027-02-23",
+    "receipts": 0.0,
+    "newIn": 9284.68,
+    "recurringIn": 3162.02,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1886.89,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 6359.81,
+    "closing": 91949.16
+   }
+  ],
+  "low": 84050.23,
+  "lowWeek": 10,
+  "shortNow": false,
+  "shortWeek": null,
+  "belowWeek": null,
+  "gap": 0.0,
+  "customers": [
+   {
+    "name": "Alder Builders",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Birch Dental Group",
+    "lateness": 3,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Cedar Apartments",
+    "lateness": 20,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Delta Fitness",
+    "lateness": 3,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Ember Hotel",
+    "lateness": 5,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "vendors": [
+   {
+    "name": "Harbor Supply Co",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Riverside Electric",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Valley Fuel",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "recurring": [
+   {
+    "id": "r0",
+    "key": "gusto payroll",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -13800.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r1",
+    "key": "gusto tax",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -3174.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r2",
+    "key": "hartwell insurance",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -742.5,
+    "count": 4,
+    "dates": [
+     "2026-12-20",
+     "2027-01-20",
+     "2027-02-20"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r3",
+    "key": "oakridge properties",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -4200.0,
+    "count": 3,
+    "dates": [
+     "2026-12-01",
+     "2027-01-01",
+     "2027-02-01",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r4",
+    "key": "sba loan",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -1864.0,
+    "count": 4,
+    "dates": [
+     "2026-12-15",
+     "2027-01-15",
+     "2027-02-15"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r5",
+    "key": "merchant bankcard deposit",
+    "inflow": true,
+    "cadence": "weekly",
+    "amount": 3162.02,
+    "count": 18,
+    "dates": [
+     "2026-12-07",
+     "2026-12-14",
+     "2026-12-21",
+     "2026-12-28",
+     "2027-01-04",
+     "2027-01-11",
+     "2027-01-18",
+     "2027-01-25",
+     "2027-02-01",
+     "2027-02-08",
+     "2027-02-15",
+     "2027-02-22",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   }
+  ],
+  "repeating": [],
+  "daysToCollect": 46,
+  "daysToPay": 13,
+  "doubtful": 0.0,
+  "afterIn": 0.0,
+  "afterOut": 0.0,
+  "chase": [],
+  "wait": [],
+  "exceptions": [
+   "RECURRING_FOUND"
+  ]
+ },
+ "22": {
+  "title": "Planted: a weekly equipment rental that ended in October: it seems to have stopped, so it is not forecast (and never piles up in week 1)",
+  "kind": "planted",
+  "bankFile": "22-bank.csv",
+  "arFile": "22-ar-aging.xlsx",
+  "apFile": "22-ap-aging.xlsx",
+  "status": "COMPUTED",
+  "start": "2026-12-01",
+  "end": "2027-03-01",
+  "opening": 83492.26,
+  "weeks": [
+   {
+    "start": "2026-12-01",
+    "receipts": 17157.61,
+    "newIn": 0.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": -342.68,
+    "newOut": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 15467.86,
+    "closing": 98960.12
+   },
+   {
+    "start": "2026-12-08",
+    "receipts": 11280.02,
+    "newIn": 0.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": -2648.59,
+    "newOut": 0.0,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -3275.64,
+    "closing": 95684.48
+   },
+   {
+    "start": "2026-12-15",
+    "receipts": 2528.07,
+    "newIn": 0.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": 0.0,
+    "recurringOut": -2606.5,
+    "otherOut": 0.0,
+    "net": 2774.5,
+    "closing": 98458.98
+   },
+   {
+    "start": "2026-12-22",
+    "receipts": 8525.82,
+    "newIn": 0.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": -2080.47,
+    "newOut": -1107.15,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -6568.87,
+    "closing": 91890.11
+   },
+   {
+    "start": "2026-12-29",
+    "receipts": 9299.35,
+    "newIn": 0.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1550.01,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 6402.27,
+    "closing": 98292.38
+   },
+   {
+    "start": "2027-01-05",
+    "receipts": 1579.6,
+    "newIn": 3865.12,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1550.01,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -8012.36,
+    "closing": 90280.02
+   },
+   {
+    "start": "2027-01-12",
+    "receipts": 0.0,
+    "newIn": 9018.61,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1550.01,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 8457.53,
+    "closing": 98737.55
+   },
+   {
+    "start": "2027-01-19",
+    "receipts": 0.0,
+    "newIn": 9018.61,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1550.01,
+    "recurringOut": -15502.5,
+    "otherOut": 0.0,
+    "net": -5180.97,
+    "closing": 93556.58
+   },
+   {
+    "start": "2027-01-26",
+    "receipts": 0.0,
+    "newIn": 9018.61,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1550.01,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 6121.53,
+    "closing": 99678.11
+   },
+   {
+    "start": "2027-02-02",
+    "receipts": 0.0,
+    "newIn": 9018.61,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1550.01,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -4438.47,
+    "closing": 95239.64
+   },
+   {
+    "start": "2027-02-09",
+    "receipts": 0.0,
+    "newIn": 9018.61,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1550.01,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 8457.53,
+    "closing": 103697.17
+   },
+   {
+    "start": "2027-02-16",
+    "receipts": 0.0,
+    "newIn": 9018.61,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1550.01,
+    "recurringOut": -15502.5,
+    "otherOut": 0.0,
+    "net": -5180.97,
+    "closing": 98516.2
+   },
+   {
+    "start": "2027-02-23",
+    "receipts": 0.0,
+    "newIn": 9018.61,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1550.01,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 6121.53,
+    "closing": 104637.73
+   }
+  ],
+  "low": 90280.02,
+  "lowWeek": 6,
+  "shortNow": false,
+  "shortWeek": null,
+  "belowWeek": null,
+  "gap": 0.0,
+  "customers": [
+   {
+    "name": "Alder Builders",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Birch Dental Group",
+    "lateness": 8,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Cedar Apartments",
+    "lateness": 12,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Delta Fitness",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Ember Hotel",
+    "lateness": 16,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "vendors": [
+   {
+    "name": "Harbor Supply Co",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Riverside Electric",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Valley Fuel",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "recurring": [
+   {
+    "id": "r0",
+    "key": "gusto payroll",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -12000.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r1",
+    "key": "gusto tax",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -2760.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r2",
+    "key": "hartwell insurance",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -742.5,
+    "count": 4,
+    "dates": [
+     "2026-12-20",
+     "2027-01-20",
+     "2027-02-20"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r3",
+    "key": "oakridge properties",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -4200.0,
+    "count": 3,
+    "dates": [
+     "2026-12-01",
+     "2027-01-01",
+     "2027-02-01",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r4",
+    "key": "sba loan",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -1864.0,
+    "count": 4,
+    "dates": [
+     "2026-12-15",
+     "2027-01-15",
+     "2027-02-15"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r5",
+    "key": "sunbelt rentals",
+    "inflow": false,
+    "cadence": "weekly",
+    "amount": -950.0,
+    "count": 10,
+    "dates": [
+     "2026-12-01",
+     "2026-12-01",
+     "2026-12-08",
+     "2026-12-15",
+     "2026-12-22",
+     "2026-12-29",
+     "2027-01-05",
+     "2027-01-12",
+     "2027-01-19",
+     "2027-01-26",
+     "2027-02-02",
+     "2027-02-09",
+     "2027-02-16",
+     "2027-02-23"
+    ],
+    "inBills": 0,
+    "included": false,
+    "stopped": true,
+    "customer": false
+   },
+   {
+    "id": "r6",
+    "key": "merchant bankcard deposit",
+    "inflow": true,
+    "cadence": "weekly",
+    "amount": 2852.93,
+    "count": 18,
+    "dates": [
+     "2026-12-07",
+     "2026-12-14",
+     "2026-12-21",
+     "2026-12-28",
+     "2027-01-04",
+     "2027-01-11",
+     "2027-01-18",
+     "2027-01-25",
+     "2027-02-01",
+     "2027-02-08",
+     "2027-02-15",
+     "2027-02-22",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   }
+  ],
+  "repeating": [],
+  "daysToCollect": 39,
+  "daysToPay": 23,
+  "doubtful": 0.0,
+  "afterIn": 0.0,
+  "afterOut": 0.0,
+  "chase": [],
+  "wait": [],
+  "exceptions": [
+   "RECURRING_FOUND",
+   "STOPPED"
+  ]
+ },
+ "28": {
+  "title": "Same files as 22: the accountant ticks the rental back, types deposits in transit, checks not cleared, a cushion, and weekly new sales and purchases",
+  "kind": "ugly",
+  "bankFile": "22-bank.csv",
+  "arFile": "22-ar-aging.xlsx",
+  "apFile": "22-ap-aging.xlsx",
+  "status": "COMPUTED",
+  "start": "2026-12-01",
+  "end": "2027-03-01",
+  "opening": 82792.26,
+  "weeks": [
+   {
+    "start": "2026-12-01",
+    "receipts": 17157.61,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": -342.68,
+    "newOut": -6500.0,
+    "recurringOut": -6100.0,
+    "otherOut": 0.0,
+    "net": 16067.86,
+    "closing": 98860.12
+   },
+   {
+    "start": "2026-12-08",
+    "receipts": 11280.02,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": -2648.59,
+    "newOut": -6500.0,
+    "recurringOut": -15710.0,
+    "otherOut": 0.0,
+    "net": -1725.64,
+    "closing": 97134.48
+   },
+   {
+    "start": "2026-12-15",
+    "receipts": 2528.07,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -6500.0,
+    "recurringOut": -3556.5,
+    "otherOut": 0.0,
+    "net": 4324.5,
+    "closing": 101458.98
+   },
+   {
+    "start": "2026-12-22",
+    "receipts": 8525.82,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": -2080.47,
+    "newOut": -6500.0,
+    "recurringOut": -15710.0,
+    "otherOut": 0.0,
+    "net": -3911.72,
+    "closing": 97547.26
+   },
+   {
+    "start": "2026-12-29",
+    "receipts": 9299.35,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -6500.0,
+    "recurringOut": -5150.0,
+    "otherOut": 0.0,
+    "net": 9502.28,
+    "closing": 107049.54
+   },
+   {
+    "start": "2027-01-05",
+    "receipts": 1579.6,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -6500.0,
+    "recurringOut": -15710.0,
+    "otherOut": 0.0,
+    "net": -8777.47,
+    "closing": 98272.07
+   },
+   {
+    "start": "2027-01-12",
+    "receipts": 0.0,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -6500.0,
+    "recurringOut": -2814.0,
+    "otherOut": 0.0,
+    "net": 2538.93,
+    "closing": 100811.0
+   },
+   {
+    "start": "2027-01-19",
+    "receipts": 0.0,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -6500.0,
+    "recurringOut": -16452.5,
+    "otherOut": 0.0,
+    "net": -11099.57,
+    "closing": 89711.43
+   },
+   {
+    "start": "2027-01-26",
+    "receipts": 0.0,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -6500.0,
+    "recurringOut": -5150.0,
+    "otherOut": 0.0,
+    "net": 202.93,
+    "closing": 89914.36
+   },
+   {
+    "start": "2027-02-02",
+    "receipts": 0.0,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -6500.0,
+    "recurringOut": -15710.0,
+    "otherOut": 0.0,
+    "net": -10357.07,
+    "closing": 79557.29
+   },
+   {
+    "start": "2027-02-09",
+    "receipts": 0.0,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -6500.0,
+    "recurringOut": -2814.0,
+    "otherOut": 0.0,
+    "net": 2538.93,
+    "closing": 82096.22
+   },
+   {
+    "start": "2027-02-16",
+    "receipts": 0.0,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -6500.0,
+    "recurringOut": -16452.5,
+    "otherOut": 0.0,
+    "net": -11099.57,
+    "closing": 70996.65
+   },
+   {
+    "start": "2027-02-23",
+    "receipts": 0.0,
+    "newIn": 9000.0,
+    "recurringIn": 2852.93,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -6500.0,
+    "recurringOut": -5150.0,
+    "otherOut": 0.0,
+    "net": 202.93,
+    "closing": 71199.58
+   }
+  ],
+  "low": 70996.65,
+  "lowWeek": 12,
+  "shortNow": false,
+  "shortWeek": null,
+  "belowWeek": null,
+  "gap": 0.0,
+  "customers": [
+   {
+    "name": "Alder Builders",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Birch Dental Group",
+    "lateness": 8,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Cedar Apartments",
+    "lateness": 12,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Delta Fitness",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Ember Hotel",
+    "lateness": 16,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "vendors": [
+   {
+    "name": "Harbor Supply Co",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Riverside Electric",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Valley Fuel",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "recurring": [
+   {
+    "id": "r0",
+    "key": "gusto payroll",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -12000.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r1",
+    "key": "gusto tax",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -2760.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r2",
+    "key": "hartwell insurance",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -742.5,
+    "count": 4,
+    "dates": [
+     "2026-12-20",
+     "2027-01-20",
+     "2027-02-20"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r3",
+    "key": "oakridge properties",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -4200.0,
+    "count": 3,
+    "dates": [
+     "2026-12-01",
+     "2027-01-01",
+     "2027-02-01",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r4",
+    "key": "sba loan",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -1864.0,
+    "count": 4,
+    "dates": [
+     "2026-12-15",
+     "2027-01-15",
+     "2027-02-15"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r5",
+    "key": "sunbelt rentals",
+    "inflow": false,
+    "cadence": "weekly",
+    "amount": -950.0,
+    "count": 10,
+    "dates": [
+     "2026-12-01",
+     "2026-12-01",
+     "2026-12-08",
+     "2026-12-15",
+     "2026-12-22",
+     "2026-12-29",
+     "2027-01-05",
+     "2027-01-12",
+     "2027-01-19",
+     "2027-01-26",
+     "2027-02-02",
+     "2027-02-09",
+     "2027-02-16",
+     "2027-02-23"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": true,
+    "customer": false
+   },
+   {
+    "id": "r6",
+    "key": "merchant bankcard deposit",
+    "inflow": true,
+    "cadence": "weekly",
+    "amount": 2852.93,
+    "count": 18,
+    "dates": [
+     "2026-12-07",
+     "2026-12-14",
+     "2026-12-21",
+     "2026-12-28",
+     "2027-01-04",
+     "2027-01-11",
+     "2027-01-18",
+     "2027-01-25",
+     "2027-02-01",
+     "2027-02-08",
+     "2027-02-15",
+     "2027-02-22",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   }
+  ],
+  "repeating": [],
+  "daysToCollect": 39,
+  "daysToPay": 23,
+  "doubtful": 0.0,
+  "afterIn": 0.0,
+  "afterOut": 0.0,
+  "chase": [],
+  "wait": [],
+  "exceptions": [
+   "RECURRING_FOUND",
+   "STOPPED"
+  ],
+  "putBack": [
+   "r5"
+  ],
+  "typed": {
+   "uncleared": 2500.0,
+   "inTransit": 1800.0,
+   "newIn": 9000.0,
+   "newOut": 6500.0,
+   "cushion": 20000.0
+  }
+ },
+ "23": {
+  "title": "Planted: line of credit advances, transfers from savings and a weekly sweep to savings: financing, listed but not forecast",
+  "kind": "planted",
+  "bankFile": "23-bank.csv",
+  "arFile": "23-ar-aging.xlsx",
+  "apFile": "23-ap-aging.xlsx",
+  "status": "COMPUTED",
+  "start": "2026-12-01",
+  "end": "2027-03-01",
+  "opening": 141039.57,
+  "weeks": [
+   {
+    "start": "2026-12-01",
+    "receipts": 19621.9,
+    "newIn": 0.0,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 18272.36,
+    "closing": 159311.93
+   },
+   {
+    "start": "2026-12-08",
+    "receipts": 13165.76,
+    "newIn": 0.0,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": -367.11,
+    "newOut": 0.0,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": 889.11,
+    "closing": 160201.04
+   },
+   {
+    "start": "2026-12-15",
+    "receipts": 6022.11,
+    "newIn": 0.0,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": -2081.79,
+    "newOut": -654.48,
+    "recurringOut": -2606.5,
+    "otherOut": 0.0,
+    "net": 3529.8,
+    "closing": 163730.84
+   },
+   {
+    "start": "2026-12-22",
+    "receipts": 13247.92,
+    "newIn": 0.0,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": -1397.89,
+    "newOut": -1527.11,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -1586.62,
+    "closing": 162144.22
+   },
+   {
+    "start": "2026-12-29",
+    "receipts": 997.1,
+    "newIn": 0.0,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1527.11,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": -1879.55,
+    "closing": 160264.67
+   },
+   {
+    "start": "2027-01-05",
+    "receipts": 6845.91,
+    "newIn": 0.0,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1527.11,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -6590.74,
+    "closing": 153673.93
+   },
+   {
+    "start": "2027-01-12",
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1527.11,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": -540.65,
+    "closing": 153133.28
+   },
+   {
+    "start": "2027-01-19",
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1527.11,
+    "recurringOut": -15502.5,
+    "otherOut": 0.0,
+    "net": -14179.15,
+    "closing": 138954.13
+   },
+   {
+    "start": "2027-01-26",
+    "receipts": 0.0,
+    "newIn": 7529.31,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1527.11,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 4652.66,
+    "closing": 143606.79
+   },
+   {
+    "start": "2027-02-02",
+    "receipts": 0.0,
+    "newIn": 7529.31,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1527.11,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -5907.34,
+    "closing": 137699.45
+   },
+   {
+    "start": "2027-02-09",
+    "receipts": 0.0,
+    "newIn": 7529.31,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1527.11,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 6988.66,
+    "closing": 144688.11
+   },
+   {
+    "start": "2027-02-16",
+    "receipts": 0.0,
+    "newIn": 7529.31,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1527.11,
+    "recurringOut": -15502.5,
+    "otherOut": 0.0,
+    "net": -6649.84,
+    "closing": 138038.27
+   },
+   {
+    "start": "2027-02-23",
+    "receipts": 0.0,
+    "newIn": 7529.31,
+    "recurringIn": 2850.46,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1527.11,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 4652.66,
+    "closing": 142690.93
+   }
+  ],
+  "low": 137699.45,
+  "lowWeek": 10,
+  "shortNow": false,
+  "shortWeek": null,
+  "belowWeek": null,
+  "gap": 0.0,
+  "customers": [
+   {
+    "name": "Alder Builders",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Birch Dental Group",
+    "lateness": 13,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Cedar Apartments",
+    "lateness": 15,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Delta Fitness",
+    "lateness": 1,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Ember Hotel",
+    "lateness": 6,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "vendors": [
+   {
+    "name": "Harbor Supply Co",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Riverside Electric",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Valley Fuel",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "recurring": [
+   {
+    "id": "r0",
+    "key": "gusto payroll",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -12000.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r1",
+    "key": "gusto tax",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -2760.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r2",
+    "key": "hartwell insurance",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -742.5,
+    "count": 4,
+    "dates": [
+     "2026-12-20",
+     "2027-01-20",
+     "2027-02-20"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r3",
+    "key": "oakridge properties",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -4200.0,
+    "count": 3,
+    "dates": [
+     "2026-12-01",
+     "2027-01-01",
+     "2027-02-01",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r4",
+    "key": "sba loan",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -1864.0,
+    "count": 4,
+    "dates": [
+     "2026-12-15",
+     "2027-01-15",
+     "2027-02-15"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r5",
+    "key": "merchant bankcard deposit",
+    "inflow": true,
+    "cadence": "weekly",
+    "amount": 2850.46,
+    "count": 18,
+    "dates": [
+     "2026-12-07",
+     "2026-12-14",
+     "2026-12-21",
+     "2026-12-28",
+     "2027-01-04",
+     "2027-01-11",
+     "2027-01-18",
+     "2027-01-25",
+     "2027-02-01",
+     "2027-02-08",
+     "2027-02-15",
+     "2027-02-22",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   }
+  ],
+  "repeating": [],
+  "daysToCollect": 56,
+  "daysToPay": 18,
+  "doubtful": 0.0,
+  "afterIn": 0.0,
+  "afterOut": 0.0,
+  "chase": [],
+  "wait": [],
+  "exceptions": [
+   "FINANCING_SEEN",
+   "RECURRING_FOUND"
+  ]
+ },
+ "24": {
+  "title": "Planted: a hospital that pays by ACH every month: its deposits recur in the bank, but its open invoices are already counted, so the deposits are left out",
+  "kind": "planted",
+  "bankFile": "24-bank.csv",
+  "arFile": "24-ar-aging.xlsx",
+  "apFile": "24-ap-aging.xlsx",
+  "status": "COMPUTED",
+  "start": "2026-12-01",
+  "end": "2027-03-01",
+  "opening": 143332.68,
+  "weeks": [
+   {
+    "start": "2026-12-01",
+    "receipts": 33578.68,
+    "newIn": 0.0,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": -970.6,
+    "newOut": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 31834.18,
+    "closing": 175166.86
+   },
+   {
+    "start": "2026-12-08",
+    "receipts": 15994.55,
+    "newIn": 0.0,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": -3009.74,
+    "newOut": 0.0,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": 1650.91,
+    "closing": 176817.77
+   },
+   {
+    "start": "2026-12-15",
+    "receipts": 7404.55,
+    "newIn": 0.0,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": -682.23,
+    "newOut": 0.0,
+    "recurringOut": -2606.5,
+    "otherOut": 0.0,
+    "net": 7541.92,
+    "closing": 184359.69
+   },
+   {
+    "start": "2026-12-22",
+    "receipts": 14584.89,
+    "newIn": 0.0,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1523.27,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": 1727.72,
+    "closing": 186087.41
+   },
+   {
+    "start": "2026-12-29",
+    "receipts": 7304.86,
+    "newIn": 0.0,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1523.27,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 5007.69,
+    "closing": 191095.1
+   },
+   {
+    "start": "2027-01-05",
+    "receipts": 1513.92,
+    "newIn": 0.0,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1523.27,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -11343.25,
+    "closing": 179751.85
+   },
+   {
+    "start": "2027-01-12",
+    "receipts": 2703.39,
+    "newIn": 0.0,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1523.27,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 2742.22,
+    "closing": 182494.07
+   },
+   {
+    "start": "2027-01-19",
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1523.27,
+    "recurringOut": -15502.5,
+    "otherOut": 0.0,
+    "net": -13599.67,
+    "closing": 168894.4
+   },
+   {
+    "start": "2027-01-26",
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1523.27,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": -2297.17,
+    "closing": 166597.23
+   },
+   {
+    "start": "2027-02-02",
+    "receipts": 0.0,
+    "newIn": 2429.26,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1523.27,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -10427.91,
+    "closing": 156169.32
+   },
+   {
+    "start": "2027-02-09",
+    "receipts": 0.0,
+    "newIn": 8502.4,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1523.27,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 8541.23,
+    "closing": 164710.55
+   },
+   {
+    "start": "2027-02-16",
+    "receipts": 0.0,
+    "newIn": 8502.4,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1523.27,
+    "recurringOut": -15502.5,
+    "otherOut": 0.0,
+    "net": -5097.27,
+    "closing": 159613.28
+   },
+   {
+    "start": "2027-02-23",
+    "receipts": 0.0,
+    "newIn": 8502.4,
+    "recurringIn": 3426.1,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1523.27,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 6205.23,
+    "closing": 165818.51
+   }
+  ],
+  "low": 156169.32,
+  "lowWeek": 10,
+  "shortNow": false,
+  "shortWeek": null,
+  "belowWeek": null,
+  "gap": 0.0,
+  "customers": [
+   {
+    "name": "Alder Builders",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Birch Dental Group",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Cedar Apartments",
+    "lateness": 19,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Delta Fitness",
+    "lateness": 1,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Ember Hotel",
+    "lateness": 17,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Mercy Hospital",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "vendors": [
+   {
+    "name": "Harbor Supply Co",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Riverside Electric",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Summit Office Systems",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Valley Fuel",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "recurring": [
+   {
+    "id": "r0",
+    "key": "gusto payroll",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -12000.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r1",
+    "key": "gusto tax",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -2760.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r2",
+    "key": "hartwell insurance",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -742.5,
+    "count": 4,
+    "dates": [
+     "2026-12-20",
+     "2027-01-20",
+     "2027-02-20"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r3",
+    "key": "oakridge properties",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -4200.0,
+    "count": 3,
+    "dates": [
+     "2026-12-01",
+     "2027-01-01",
+     "2027-02-01",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r4",
+    "key": "sba loan",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -1864.0,
+    "count": 4,
+    "dates": [
+     "2026-12-15",
+     "2027-01-15",
+     "2027-02-15"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r5",
+    "key": "merchant bankcard deposit",
+    "inflow": true,
+    "cadence": "weekly",
+    "amount": 3426.1,
+    "count": 18,
+    "dates": [
+     "2026-12-07",
+     "2026-12-14",
+     "2026-12-21",
+     "2026-12-28",
+     "2027-01-04",
+     "2027-01-11",
+     "2027-01-18",
+     "2027-01-25",
+     "2027-02-01",
+     "2027-02-08",
+     "2027-02-15",
+     "2027-02-22",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r6",
+    "key": "mercy hospital",
+    "inflow": true,
+    "cadence": "monthly",
+    "amount": 14771.0,
+    "count": 4,
+    "dates": [
+     "2026-12-16",
+     "2027-01-16",
+     "2027-02-16"
+    ],
+    "inBills": 0,
+    "included": false,
+    "stopped": false,
+    "customer": true
+   }
+  ],
+  "repeating": [],
+  "daysToCollect": 68,
+  "daysToPay": 21,
+  "doubtful": 0.0,
+  "afterIn": 0.0,
+  "afterOut": 0.0,
+  "chase": [],
+  "wait": [],
+  "exceptions": [
+   "CUSTOMER_DEPOSITS",
+   "RECURRING_FOUND"
+  ]
+ },
+ "25": {
+  "title": "Planted: an American Express bill and an SBA loan bill in the A/P aging, while the bank shows \"AMEX EPAYMENT\" and \"SBA LOAN PMT\": counted once",
+  "kind": "planted",
+  "bankFile": "25-bank.csv",
+  "arFile": "25-ar-aging.xlsx",
+  "apFile": "25-ap-aging.xlsx",
+  "status": "COMPUTED",
+  "start": "2026-12-01",
+  "end": "2027-03-01",
+  "opening": 73411.07,
+  "weeks": [
+   {
+    "start": "2026-12-01",
+    "receipts": 20014.54,
+    "newIn": 0.0,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": -1812.75,
+    "newOut": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 16902.74,
+    "closing": 90313.81
+   },
+   {
+    "start": "2026-12-08",
+    "receipts": 7184.74,
+    "newIn": 0.0,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": -9369.53,
+    "newOut": 0.0,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -14043.84,
+    "closing": 76269.97
+   },
+   {
+    "start": "2026-12-15",
+    "receipts": 0.0,
+    "newIn": 0.0,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": -3638.44,
+    "newOut": 0.0,
+    "recurringOut": -742.5,
+    "otherOut": 0.0,
+    "net": -1479.99,
+    "closing": 74789.98
+   },
+   {
+    "start": "2026-12-22",
+    "receipts": 14318.81,
+    "newIn": 0.0,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": -1298.62,
+    "newOut": 0.0,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": 1161.14,
+    "closing": 75951.12
+   },
+   {
+    "start": "2026-12-29",
+    "receipts": 5976.91,
+    "newIn": 0.0,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 4677.86,
+    "closing": 80628.98
+   },
+   {
+    "start": "2027-01-05",
+    "receipts": 3285.5,
+    "newIn": 6801.48,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": 0.0,
+    "recurringOut": -22760.0,
+    "otherOut": 0.0,
+    "net": -9772.07,
+    "closing": 70856.91
+   },
+   {
+    "start": "2027-01-12",
+    "receipts": 0.0,
+    "newIn": 9522.07,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": 0.0,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 10559.02,
+    "closing": 81415.93
+   },
+   {
+    "start": "2027-01-19",
+    "receipts": 0.0,
+    "newIn": 9522.07,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": 0.0,
+    "recurringOut": -15502.5,
+    "otherOut": 0.0,
+    "net": -3079.48,
+    "closing": 78336.45
+   },
+   {
+    "start": "2027-01-26",
+    "receipts": 0.0,
+    "newIn": 9522.07,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 8223.02,
+    "closing": 86559.47
+   },
+   {
+    "start": "2027-02-02",
+    "receipts": 0.0,
+    "newIn": 9522.07,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": 0.0,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -2336.98,
+    "closing": 84222.49
+   },
+   {
+    "start": "2027-02-09",
+    "receipts": 0.0,
+    "newIn": 9522.07,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": 0.0,
+    "recurringOut": -9864.0,
+    "otherOut": 0.0,
+    "net": 2559.02,
+    "closing": 86781.51
+   },
+   {
+    "start": "2027-02-16",
+    "receipts": 0.0,
+    "newIn": 9522.07,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -193.49,
+    "recurringOut": -15502.5,
+    "otherOut": 0.0,
+    "net": -3272.97,
+    "closing": 83508.54
+   },
+   {
+    "start": "2027-02-23",
+    "receipts": 0.0,
+    "newIn": 9522.07,
+    "recurringIn": 2900.95,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1354.44,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 6868.58,
+    "closing": 90377.12
+   }
+  ],
+  "low": 70856.91,
+  "lowWeek": 6,
+  "shortNow": false,
+  "shortWeek": null,
+  "belowWeek": null,
+  "gap": 0.0,
+  "customers": [
+   {
+    "name": "Alder Builders",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Birch Dental Group",
+    "lateness": 10,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Cedar Apartments",
+    "lateness": 19,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Delta Fitness",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Ember Hotel",
+    "lateness": 10,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "vendors": [
+   {
+    "name": "American Express",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Harbor Supply Co",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Riverside Electric",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Summit Office Systems",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "U.S. Small Business Administration",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Valley Fuel",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "recurring": [
+   {
+    "id": "r0",
+    "key": "amex epayment",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -8000.0,
+    "count": 4,
+    "dates": [
+     "2027-01-10",
+     "2027-02-10"
+    ],
+    "inBills": 1,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r1",
+    "key": "gusto payroll",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -12000.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r2",
+    "key": "gusto tax",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -2760.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r3",
+    "key": "hartwell insurance",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -742.5,
+    "count": 4,
+    "dates": [
+     "2026-12-20",
+     "2027-01-20",
+     "2027-02-20"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r4",
+    "key": "oakridge properties",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -4200.0,
+    "count": 3,
+    "dates": [
+     "2026-12-01",
+     "2027-01-01",
+     "2027-02-01",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r5",
+    "key": "sba loan",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -1864.0,
+    "count": 4,
+    "dates": [
+     "2027-01-15",
+     "2027-02-15"
+    ],
+    "inBills": 1,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r6",
+    "key": "merchant bankcard deposit",
+    "inflow": true,
+    "cadence": "weekly",
+    "amount": 2900.95,
+    "count": 18,
+    "dates": [
+     "2026-12-07",
+     "2026-12-14",
+     "2026-12-21",
+     "2026-12-28",
+     "2027-01-04",
+     "2027-01-11",
+     "2027-01-18",
+     "2027-01-25",
+     "2027-02-01",
+     "2027-02-08",
+     "2027-02-15",
+     "2027-02-22",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   }
+  ],
+  "repeating": [],
+  "daysToCollect": 37,
+  "daysToPay": 83,
+  "doubtful": 0.0,
+  "afterIn": 0.0,
+  "afterOut": 0.0,
+  "chase": [],
+  "wait": [],
+  "exceptions": [
+   "ALREADY_IN_BILLS",
+   "RECURRING_FOUND"
+  ]
+ },
+ "26": {
+  "title": "Planted: a $480 disputed invoice 85 days old does not make a customer who pays on time late; an invoice over 90 days and an unapplied payment of the same amount cancel out",
+  "kind": "planted",
+  "bankFile": "26-bank.csv",
+  "arFile": "26-ar-aging.xlsx",
+  "apFile": "26-ap-aging.xlsx",
+  "status": "COMPUTED",
+  "start": "2026-12-01",
+  "end": "2027-03-01",
+  "opening": 98180.91,
+  "weeks": [
+   {
+    "start": "2026-12-01",
+    "receipts": 17119.96,
+    "newIn": 0.0,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": -2950.27,
+    "newOut": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 13286.8,
+    "closing": 111467.71
+   },
+   {
+    "start": "2026-12-08",
+    "receipts": 6132.1,
+    "newIn": 0.0,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": 0.0,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -5310.79,
+    "closing": 106156.92
+   },
+   {
+    "start": "2026-12-15",
+    "receipts": 13749.19,
+    "newIn": 0.0,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": -3176.23,
+    "newOut": 0.0,
+    "recurringOut": -2606.5,
+    "otherOut": 0.0,
+    "net": 11283.57,
+    "closing": 117440.49
+   },
+   {
+    "start": "2026-12-22",
+    "receipts": 4994.36,
+    "newIn": 0.0,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": 0.0,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -6448.53,
+    "closing": 110991.96
+   },
+   {
+    "start": "2026-12-29",
+    "receipts": 2772.4,
+    "newIn": 0.0,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": -1098.29,
+    "newOut": -214.29,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 576.93,
+    "closing": 111568.89
+   },
+   {
+    "start": "2027-01-05",
+    "receipts": 4999.24,
+    "newIn": 5261.89,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1500.01,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -2681.77,
+    "closing": 108887.12
+   },
+   {
+    "start": "2027-01-12",
+    "receipts": 0.0,
+    "newIn": 9208.3,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1500.01,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 9161.4,
+    "closing": 118048.52
+   },
+   {
+    "start": "2027-01-19",
+    "receipts": 0.0,
+    "newIn": 9208.3,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1500.01,
+    "recurringOut": -15502.5,
+    "otherOut": 0.0,
+    "net": -4477.1,
+    "closing": 113571.42
+   },
+   {
+    "start": "2027-01-26",
+    "receipts": 0.0,
+    "newIn": 9208.3,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1500.01,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 6825.4,
+    "closing": 120396.82
+   },
+   {
+    "start": "2027-02-02",
+    "receipts": 0.0,
+    "newIn": 9208.3,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1500.01,
+    "recurringOut": -14760.0,
+    "otherOut": 0.0,
+    "net": -3734.6,
+    "closing": 116662.22
+   },
+   {
+    "start": "2027-02-09",
+    "receipts": 0.0,
+    "newIn": 9208.3,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1500.01,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 9161.4,
+    "closing": 125823.62
+   },
+   {
+    "start": "2027-02-16",
+    "receipts": 0.0,
+    "newIn": 9208.3,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1500.01,
+    "recurringOut": -15502.5,
+    "otherOut": 0.0,
+    "net": -4477.1,
+    "closing": 121346.52
+   },
+   {
+    "start": "2027-02-23",
+    "receipts": 0.0,
+    "newIn": 9208.3,
+    "recurringIn": 3317.11,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1500.01,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 6825.4,
+    "closing": 128171.92
+   }
+  ],
+  "low": 106156.92,
+  "lowWeek": 2,
+  "shortNow": false,
+  "shortWeek": null,
+  "belowWeek": null,
+  "gap": 0.0,
+  "customers": [
+   {
+    "name": "Alder Builders",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Birch Dental Group",
+    "lateness": 2,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Cedar Apartments",
+    "lateness": 20,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Delta Fitness",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Ember Hotel",
+    "lateness": 13,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Harbor Restaurants",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "vendors": [
+   {
+    "name": "Harbor Supply Co",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Riverside Electric",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Valley Fuel",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "recurring": [
+   {
+    "id": "r0",
+    "key": "gusto payroll",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -12000.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r1",
+    "key": "gusto tax",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -2760.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r2",
+    "key": "hartwell insurance",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -742.5,
+    "count": 4,
+    "dates": [
+     "2026-12-20",
+     "2027-01-20",
+     "2027-02-20"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r3",
+    "key": "oakridge properties",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -4200.0,
+    "count": 3,
+    "dates": [
+     "2026-12-01",
+     "2027-01-01",
+     "2027-02-01",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r4",
+    "key": "sba loan",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -1864.0,
+    "count": 4,
+    "dates": [
+     "2026-12-15",
+     "2027-01-15",
+     "2027-02-15"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r5",
+    "key": "merchant bankcard deposit",
+    "inflow": true,
+    "cadence": "weekly",
+    "amount": 3317.11,
+    "count": 18,
+    "dates": [
+     "2026-12-07",
+     "2026-12-14",
+     "2026-12-21",
+     "2026-12-28",
+     "2027-01-04",
+     "2027-01-11",
+     "2027-01-18",
+     "2027-01-25",
+     "2027-02-01",
+     "2027-02-08",
+     "2027-02-15",
+     "2027-02-22",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   }
+  ],
+  "repeating": [],
+  "daysToCollect": 38,
+  "daysToPay": 34,
+  "doubtful": 0.0,
+  "afterIn": 0.0,
+  "afterOut": 0.0,
+  "chase": [],
+  "wait": [],
+  "exceptions": [
+   "RECURRING_FOUND"
+  ]
+ },
+ "27": {
+  "title": "Planted: the account is already overdrawn: the page says short now, not in some later week",
+  "kind": "planted",
+  "bankFile": "27-bank.csv",
+  "arFile": "27-ar-aging.xlsx",
+  "apFile": "27-ap-aging.xlsx",
+  "status": "COMPUTED",
+  "start": "2026-12-01",
+  "end": "2027-03-01",
+  "opening": -45724.1,
+  "weeks": [
+   {
+    "start": "2026-12-01",
+    "receipts": 19091.18,
+    "newIn": 0.0,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 17919.27,
+    "closing": -27804.83
+   },
+   {
+    "start": "2026-12-08",
+    "receipts": 8376.31,
+    "newIn": 0.0,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": -3772.14,
+    "newOut": 0.0,
+    "recurringOut": -23985.0,
+    "otherOut": 0.0,
+    "net": -16352.74,
+    "closing": -44157.57
+   },
+   {
+    "start": "2026-12-15",
+    "receipts": 3601.03,
+    "newIn": 0.0,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": -766.16,
+    "newOut": 0.0,
+    "recurringOut": -2606.5,
+    "otherOut": 0.0,
+    "net": 3256.46,
+    "closing": -40901.11
+   },
+   {
+    "start": "2026-12-22",
+    "receipts": 8139.93,
+    "newIn": 0.0,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": -1515.35,
+    "newOut": -503.94,
+    "recurringOut": -23985.0,
+    "otherOut": 0.0,
+    "net": -14836.27,
+    "closing": -55737.38
+   },
+   {
+    "start": "2026-12-29",
+    "receipts": 10134.1,
+    "newIn": 0.0,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": -472.17,
+    "newOut": -1763.79,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 6726.23,
+    "closing": -49011.15
+   },
+   {
+    "start": "2027-01-05",
+    "receipts": 0.0,
+    "newIn": 5250.67,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1763.79,
+    "recurringOut": -23985.0,
+    "otherOut": 0.0,
+    "net": -17470.03,
+    "closing": -66481.18
+   },
+   {
+    "start": "2027-01-12",
+    "receipts": 0.0,
+    "newIn": 9188.66,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1763.79,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 8588.96,
+    "closing": -57892.22
+   },
+   {
+    "start": "2027-01-19",
+    "receipts": 0.0,
+    "newIn": 9188.66,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1763.79,
+    "recurringOut": -24727.5,
+    "otherOut": 0.0,
+    "net": -14274.54,
+    "closing": -72166.76
+   },
+   {
+    "start": "2027-01-26",
+    "receipts": 0.0,
+    "newIn": 9188.66,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1763.79,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 6252.96,
+    "closing": -65913.8
+   },
+   {
+    "start": "2027-02-02",
+    "receipts": 0.0,
+    "newIn": 9188.66,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1763.79,
+    "recurringOut": -23985.0,
+    "otherOut": 0.0,
+    "net": -13532.04,
+    "closing": -79445.84
+   },
+   {
+    "start": "2027-02-09",
+    "receipts": 0.0,
+    "newIn": 9188.66,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1763.79,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 8588.96,
+    "closing": -70856.88
+   },
+   {
+    "start": "2027-02-16",
+    "receipts": 0.0,
+    "newIn": 9188.66,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1763.79,
+    "recurringOut": -24727.5,
+    "otherOut": 0.0,
+    "net": -14274.54,
+    "closing": -85131.42
+   },
+   {
+    "start": "2027-02-23",
+    "receipts": 0.0,
+    "newIn": 9188.66,
+    "recurringIn": 3028.09,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "newOut": -1763.79,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 6252.96,
+    "closing": -78878.46
+   }
+  ],
+  "low": -85131.42,
+  "lowWeek": 12,
+  "shortNow": true,
+  "shortWeek": 1,
+  "belowWeek": 1,
+  "gap": 45724.1,
+  "customers": [
+   {
+    "name": "Alder Builders",
+    "lateness": 1,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Birch Dental Group",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Cedar Apartments",
+    "lateness": 9,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Delta Fitness",
+    "lateness": 0,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Ember Hotel",
+    "lateness": 2,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "vendors": [
+   {
+    "name": "Harbor Supply Co",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Riverside Electric",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Summit Office Systems",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Valley Fuel",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "recurring": [
+   {
+    "id": "r0",
+    "key": "gusto payroll",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -19500.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r1",
+    "key": "gusto tax",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -4485.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r2",
+    "key": "hartwell insurance",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -742.5,
+    "count": 4,
+    "dates": [
+     "2026-12-20",
+     "2027-01-20",
+     "2027-02-20"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r3",
+    "key": "oakridge properties",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -4200.0,
+    "count": 3,
+    "dates": [
+     "2026-12-01",
+     "2027-01-01",
+     "2027-02-01",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r4",
+    "key": "sba loan",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -1864.0,
+    "count": 4,
+    "dates": [
+     "2026-12-15",
+     "2027-01-15",
+     "2027-02-15"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   },
+   {
+    "id": "r5",
+    "key": "merchant bankcard deposit",
+    "inflow": true,
+    "cadence": "weekly",
+    "amount": 3028.09,
+    "count": 18,
+    "dates": [
+     "2026-12-07",
+     "2026-12-14",
+     "2026-12-21",
+     "2026-12-28",
+     "2027-01-04",
+     "2027-01-11",
+     "2027-01-18",
+     "2027-01-25",
+     "2027-02-01",
+     "2027-02-08",
+     "2027-02-15",
+     "2027-02-22",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true,
+    "stopped": false,
+    "customer": false
+   }
+  ],
+  "repeating": [],
+  "daysToCollect": 38,
+  "daysToPay": 26,
+  "doubtful": 0.0,
+  "afterIn": 0.0,
+  "afterOut": 0.0,
+  "chase": [
+   {
+    "party": "Cedar Apartments",
+    "num": "4039",
+    "amount": 7507.35,
+    "week": 5
+   },
+   {
+    "party": "Birch Dental Group",
+    "num": "4025",
+    "amount": 4490.74,
+    "week": 4
+   },
+   {
+    "party": "Cedar Apartments",
+    "num": "4038",
+    "amount": 3938.96,
+    "week": 2
+   },
+   {
+    "party": "Alder Builders",
+    "num": "4015",
+    "amount": 3649.19,
+    "week": 4
+   },
+   {
+    "party": "Alder Builders",
+    "num": "4014",
+    "amount": 3414.36,
+    "week": 2
+   }
+  ],
+  "wait": [],
+  "exceptions": [
+   "RECURRING_FOUND",
+   "SHORT_NOW",
+   "SPENDS_MORE"
   ]
  }
 }

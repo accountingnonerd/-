@@ -219,6 +219,15 @@ input.late{width:4.2em;font:inherit;padding:4px 6px;border:2px solid var(--ink);
 table.grid tr.sum td{border-top:1px solid var(--ink)}td.neg{color:var(--stop);font-weight:700}td.lowv{color:var(--care);font-weight:700}.lowcol{background:var(--ledger-tint)}
 ul.assume li{font-size:.95rem;margin:4px 0}
 @media print{.chartbox{break-inside:avoid}table.grid td,table.grid th{font-size:.7rem;padding:3px 4px}.scroll.wide table{min-width:0}}
+
+table.grid .lab{position:sticky;left:0;background:#fff;z-index:1;text-align:left}
+.phone-only{display:none}
+@media (max-width:760px){#weeks,.scrollcue{display:none}.phone-only{display:table}#chart .ax{font-size:22px}}
+#weeks-list tr.lowrow{border-color:var(--ledger)!important}
+.got.wrong{color:var(--stop);font-weight:700}
+button[disabled]{opacity:.5;cursor:not-allowed}
+@media print{@page{size:letter landscape;margin:10mm}#notes,.phone-only,.scrollcue{display:none!important}#weeks{display:table!important}
+  table.grid td,table.grid th{font-size:.72rem!important;padding:3px 4px!important}.scroll.wide table{min-width:0!important}.chartbox{max-width:780px}}
 </style>
 </head>
 <body>
@@ -471,56 +480,86 @@ function cmp(a, b){ return a < b ? -1 : a > b ? 1 : 0; }
 function sum(list, f){ return list.reduce(function(s, x){ return s + f(x); }, 0); }
 var STOP = ["ach", "debit", "credit", "pos", "purchase", "payment", "pmt", "online", "transfer", "xfer", "id", "ref", "web", "ppd", "ccd", "co", "entry", "descr", "card", "des", "indn", "the", "recurring", "autopay", "inc", "llc", "epay", "bill"];
 var GENERIC = ["deposit", "check", "mobile deposit", "withdrawal", "atm withdrawal", "counter deposit", "remote deposit"];
+var FIN_RE = /\b(transfer|xfer|sweep|savings|sav|loc|line of credit|advance|draw|proceeds|owner contrib\w*|capital contrib\w*)\b/i;
+var ALIASES = [["amex", "american express"], ["sba", "small business administration"], ["irs", "internal revenue"], ["eftps", "internal revenue"]];
+var PAYROLL_RE = /payroll|adp|gusto|paychex|wages|salar/i;
 function words(s){ return String(s || "").toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter(function(w){ return w.length > 1 && STOP.indexOf(w) < 0; }); }
+function nameWords(s){ return words(s).filter(function(w){ return w.length >= 3; }); }
 function keyOf(desc){ return words(desc).slice(0, 3).join(" "); }
+function isFinancing(desc){ return FIN_RE.test(desc || ""); }
 function medianLow(v){ var s = v.slice().sort(function(a, b){ return a - b; }); return s[Math.floor((s.length - 1) / 2)]; }
-function addMonths(d, k, day){ var t = new Date(d * 86400000), y = t.getUTCFullYear(), m = t.getUTCMonth() + k; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
-  var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return dayNum(y, m + 1, Math.min(day, last)); }
-function dayOfMonth(d){ return new Date(d * 86400000).getUTCDate(); }
+function ymd(d){ var t = new Date(d * 86400000); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), w: t.getUTCDay() }; }
+function lastDayOf(y, m){ return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+function addMonths(d, k, day){ var t = ymd(d), m = t.m - 1 + k, y = t.y + Math.floor(m / 12); m = ((m % 12) + 12) % 12 + 1; return dayNum(y, m, Math.min(day, lastDayOf(y, m))); }
+function nearAnchor(d){ var t = ymd(d), ld = lastDayOf(t.y, t.m); return (t.d >= 11 && t.d <= 15) || (t.d >= ld - 4 && t.d <= ld); }
+function fridayBefore(d){ var w = ymd(d).w; return w === 6 ? d - 1 : w === 0 ? d - 2 : d; }
+var CADENCES = [["weekly", 5, 9, 3, 7], ["every two weeks", 13, 15, 3, 14], ["twice a month", 11, 20, 4, 15], ["monthly", 26, 35, 3, 30]];
+function chainOf(ls, lo, hi, semi){
+  var ch = [ls[ls.length - 1]];
+  for (var i = ls.length - 2; i >= 0; i--) { var g = ch[ch.length - 1].date - ls[i].date; if (g >= lo && g <= hi) ch.push(ls[i]); else if (g > hi) break; }
+  ch.reverse();
+  if (semi && !ch.every(function(b){ return nearAnchor(b.date); })) return [];
+  return ch;
+}
 function findRecurring(lines){
   var groups = {}, order = [];
-  lines.forEach(function(b){ var k = keyOf(b.desc);
+  lines.forEach(function(b){ if (isFinancing(b.desc)) return; var k = keyOf(b.desc);
     if (!k || GENERIC.indexOf(k) >= 0 || /^(check|deposit) /.test(k)) return;
     var g = k + "|" + (b.amount > 0); if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(b); });
-  var out = [];
+  var out = [], repeating = [];
   order.forEach(function(g){
-    var ls = groups[g].slice().sort(function(a, b){ return a.date - b.date; }); if (ls.length < 3) return;
-    var gaps = []; for (var i = 0; i < ls.length - 1; i++) gaps.push(ls[i + 1].date - ls[i].date);
-    var all = function(lo, hi){ return gaps.every(function(x){ return x >= lo && x <= hi; }); };
-    var cad = all(5, 9) ? "weekly" : all(12, 16) ? "every two weeks" : all(26, 35) ? "monthly" : null; if (!cad) return;
-    var inflow = ls[0].amount > 0, amts = ls.map(function(b){ return b.amount; }), med = medianLow(amts), tol = inflow ? 0.5 : 0.1;
-    if (amts.some(function(a){ return Math.abs(a - med) > Math.abs(med) * tol; })) return;
-    out.push({ key: g.split("|")[0], inflow: inflow, cadence: cad, amount: inflow ? med : ls[ls.length - 1].amount, last: ls[ls.length - 1].date, count: ls.length, desc: ls[ls.length - 1].desc });
+    var key = g.split("|")[0], inflow = g.split("|")[1] === "true";
+    var ls = groups[g].slice().sort(function(a, b){ return a.date - b.date || a.amount - b.amount; }), found = null;
+    for (var c = 0; c < CADENCES.length && !found; c++) {
+      var C = CADENCES[c], ch = chainOf(ls, C[1], C[2], C[0] === "twice a month"); if (ch.length < C[3]) continue;
+      var amts = ch.slice(-3).map(function(b){ return b.amount; }), med = medianLow(amts), tol = inflow ? 0.5 : 0.25;
+      if (amts.some(function(a){ return Math.abs(a - med) > Math.abs(med) * tol; })) continue;
+      found = { key: key, inflow: inflow, cadence: C[0], days: C[4], chain: ch, count: ch.length, last: ch[ch.length - 1].date, desc: ch[ch.length - 1].desc,
+        amount: inflow ? medianLow(ch.slice(-5).map(function(b){ return b.amount; })) : ch[ch.length - 1].amount };
+    }
+    if (found) out.push(found);
+    else if (!inflow && ls.length >= 2 && ls.every(function(b){ return -b.amount >= 100000; })) repeating.push({ key: key, count: ls.length, total: sum(ls, function(b){ return b.amount; }), last: ls[ls.length - 1].date, desc: ls[ls.length - 1].desc });
   });
-  out.sort(function(a, b){ return (a.inflow - b.inflow) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0); });
-  return out;
+  out.sort(function(a, b){ return (a.inflow - b.inflow) || cmp(a.key, b.key); });
+  repeating.sort(function(a, b){ return cmp(a.key, b.key); });
+  return { recs: out, repeating: repeating };
 }
+function collapse(dates, start){ var past = dates.filter(function(d){ return d < start; }); return (past.length ? [start] : []).concat(dates.filter(function(d){ return d >= start; })); }
 function scheduleOf(r, start, end){
-  var dates = [];
+  var dates = [], last = r.last;
+  if (r.cadence === "twice a month") {
+    var t = ymd(last), y = t.y, m = t.m;
+    for (;;) { var pair = [15, lastDayOf(y, m)];
+      for (var i = 0; i < 2; i++) { var d = fridayBefore(dayNum(y, m, pair[i])); if (d > last) { if (d > end) return collapse(dates, start); dates.push(d); } }
+      m++; if (m > 12) { y++; m = 1; } }
+  }
   for (var k = 1; ; k++) {
-    var d = r.cadence === "weekly" ? r.last + 7 * k : r.cadence === "every two weeks" ? r.last + 14 * k : addMonths(r.last, k, dayOfMonth(r.last));
-    if (d > end) return dates; dates.push(Math.max(d, start));
+    var d2 = r.cadence === "weekly" ? last + 7 * k : r.cadence === "every two weeks" ? last + 14 * k : addMonths(last, k, ymd(last).d);
+    if (d2 > end) return collapse(dates, start); dates.push(d2);
   }
 }
-function sideOf(items, today, start, typed, include, doubtfulRule){
+function sideOf(items, today, start, typed, include, isAR){
   var parties = {}, names = [];
   items.forEach(function(it){ var p = it.party.split(":")[0].trim(); if (!parties[p]) { parties[p] = []; names.push(p); } parties[p].push(it); });
-  names.sort();
+  names.sort(cmp);
   var expected = [], info = [];
   names.forEach(function(p){
-    var its = parties[p], dpd = function(i){ return today - i.due; };
-    var est = 0; if (doubtfulRule) its.forEach(function(i){ var x = dpd(i); if (i.open > 0 && x >= 1 && x <= 90 && x > est) est = x; });
-    var late = typed[p] != null ? typed[p] : est, counted = [], doubtful = [];
-    its.filter(function(i){ return i.open > 0; }).sort(function(a, b){ return a.due - b.due || (a.num < b.num ? -1 : a.num > b.num ? 1 : 0); }).forEach(function(i){
-      if (doubtfulRule && dpd(i) > 90 && !include[p]) { doubtful.push(i); return; }
-      counted.push({ party: p, num: i.num, due: i.due, open: i.open, amount: i.open, expected: Math.max(i.due + late, start), daysPast: dpd(i) });
-    });
+    var its = parties[p], dpd = function(i){ return today - i.due; }, owed = sum(its.filter(function(i){ return i.open > 0; }), function(i){ return i.open; });
+    var lateItems = its.filter(function(i){ return i.open > 0 && dpd(i) >= 1 && dpd(i) <= 90 && i.open * 10 >= owed; }).sort(function(a, b){ return dpd(a) - dpd(b) || cmp(a.num, b.num); });
+    var est = 0, half = sum(lateItems, function(i){ return i.open; }), run = 0;
+    for (var j = 0; j < lateItems.length; j++) { run += lateItems[j].open; if (run * 2 >= half) { est = dpd(lateItems[j]); break; } }
+    var late = typed[p] != null ? typed[p] : est;
+    var pos = its.filter(function(i){ return i.open > 0; }).sort(function(a, b){ return a.due - b.due || cmp(a.num, b.num); });
+    var doubt = function(i){ return isAR && dpd(i) > 90 && !include[p]; };
+    var doubtful = pos.filter(doubt).map(function(i){ return { amount: i.open }; }), counted = [];
+    pos.filter(function(i){ return !doubt(i); }).forEach(function(i){ var x = dpd(i), floor = !isAR || x <= 30 ? 0 : x <= 60 ? 7 : 14;
+      counted.push({ party: p, num: i.num, due: i.due, open: i.open, amount: i.open, expected: Math.max(i.due + late, start + floor) }); });
     var credit = -sum(its.filter(function(i){ return i.open < 0; }), function(i){ return i.open; });
-    counted.slice().sort(function(a, b){ return a.expected - b.expected || a.due - b.due || (a.num < b.num ? -1 : a.num > b.num ? 1 : 0); })
-      .forEach(function(c){ var take = Math.min(c.amount, credit); c.amount -= take; credit -= take; });
+    doubtful.forEach(function(c){ var take = Math.min(c.amount, credit); c.amount -= take; credit -= take; });
+    counted.slice().sort(function(a, b){ return a.expected - b.expected || a.due - b.due || cmp(a.num, b.num); }).forEach(function(c){ var take = Math.min(c.amount, credit); c.amount -= take; credit -= take; });
     counted.filter(function(c){ return c.amount > 0; }).forEach(function(c){ expected.push(c); });
-    info.push({ name: p, open: sum(its, function(i){ return i.open; }), lateness: late, estimated: est, typed: typed[p] != null, doubtful: sum(doubtful, function(i){ return i.open; }),
-      doubtfulCount: doubtful.length, unusedCredit: credit, oldest: Math.max.apply(null, its.map(dpd)) });
+    info.push({ name: p, owed: owed, open: sum(its, function(i){ return i.open; }), lateness: late, estimated: est, typed: typed[p] != null, doubtful: sum(doubtful, function(c){ return c.amount; }),
+      unusedCredit: credit, oldest: Math.max.apply(null, its.map(dpd)), overdue: lateItems.length });
   });
   return { expected: expected, info: info };
 }
@@ -529,7 +568,7 @@ function forecast(bankRows, arRows, apRows, files, opts){
   var rep = { version: "1.0.0", files: files, status: null, exceptions: [] };
   function ex(code, level, message){ rep.exceptions.push({ code: code, level: level, message: message }); }
   var B = readBank(bankRows);
-  if (B.notBank) { rep.status = "NOT_RECOGNIZED"; ex("NOT_RECOGNIZED", "stop", B.notBank + " Put the bank's download in box 1."); return rep; }
+  if (B.notBank) { rep.status = "NOT_RECOGNIZED"; ex("NOT_RECOGNIZED", "stop", (B.swapped ? "The file in box 1 looks like a report from the books, not the bank’s download." : B.notBank) + " Put the bank’s download in box 1."); return rep; }
   var X = readAging(arRows), Y = readAging(apRows);
   var bad = [X, Y].filter(function(a){ return a.problem; })[0];
   if (bad) { rep.status = "NOT_RECOGNIZED"; ex(bad.problem, "stop", bad.message); return rep; }
@@ -543,56 +582,87 @@ function forecast(bankRows, arRows, apRows, files, opts){
   rep.arLayout = X.layout; rep.apLayout = Y.layout; rep.arAsOf = X.asOf == null ? null : isoOf(X.asOf); rep.apAsOf = Y.asOf == null ? null : isoOf(Y.asOf);
   rep.start = isoOf(start); rep.end = isoOf(end); rep.startFrom = opts.start != null ? "typed" : "bank";
   rep.bankEnding = bankEnd == null ? null : dollars(bankEnd); rep.balanceFrom = opts.bankEnd != null ? "typed" : bankEnd == null ? null : "file";
-  var uncleared = opts.uncleared || 0, cushion = opts.cushion || 0;
-  rep.uncleared = dollars(uncleared); rep.cushion = dollars(cushion);
-  var opening = bankEnd == null ? null : bankEnd - uncleared; rep.opening = opening == null ? null : dollars(opening);
+  var uncleared = opts.uncleared || 0, inTransit = opts.inTransit || 0, cushion = opts.cushion || 0;
+  rep.uncleared = dollars(uncleared); rep.inTransit = dollars(inTransit); rep.cushion = dollars(cushion); rep.otherCash = dollars(opts.otherCash || 0);
+  var opening = bankEnd == null ? null : bankEnd - uncleared + inTransit; rep.opening = opening == null ? null : dollars(opening);
   var A = sideOf(X.items, today, start, opts.arLate || {}, opts.include || {}, true), P = sideOf(Y.items, today, start, opts.apLate || {}, {}, false);
-  var rec = A.expected, pay = P.expected, recs = findRecurring(bank), usedBill = {}, leave = opts.leaveOut || {};
+  var rec = A.expected, pay = P.expected, FR = findRecurring(bank), recs = FR.recs, used = {}, leave = opts.leaveOut || {}, back = opts.putBack || {};
+  var custWords = {}; A.info.forEach(function(c){ nameWords(c.name).forEach(function(w){ custWords[w] = 1; }); });
   recs.forEach(function(r, i){
-    r.id = "r" + i; r.included = !leave[r.id]; r.inBills = 0; var keyW = r.key.split(" "), keep = [];
+    r.id = "r" + i; r.stopped = (start - r.last) > 1.5 * r.days; r.customer = r.inflow && r.key.split(" ").some(function(w){ return custWords[w]; });
+    r.included = (!r.stopped && !r.customer && !leave[r.id]) || !!back[r.id]; r.inBills = 0;
+    var kw = r.key.split(" "), keep = [];
     scheduleOf(r, start, end).forEach(function(d){
       var hit = -1;
       if (!r.inflow) for (var j = 0; j < pay.length && hit < 0; j++) {
-        var b = pay[j], vw = words(b.party).filter(function(w){ return w.length >= 3; });
-        if (!usedBill[j] && vw.some(function(w){ return keyW.indexOf(w) >= 0; }) && Math.abs(b.expected - d) <= 10 && Math.abs(b.open + r.amount) <= b.open * 0.1) hit = j;
+        if (used[j]) continue; var b = pay[j], vl = b.party.toLowerCase();
+        var named = nameWords(b.party).some(function(w){ return kw.indexOf(w) >= 0; }) || ALIASES.some(function(a){ return kw.indexOf(a[0]) >= 0 && vl.indexOf(a[1]) >= 0; });
+        var dd = Math.abs(b.expected - d), da = Math.abs(b.open + r.amount);
+        if ((named && dd <= 10 && da <= b.open * 0.1) || (dd <= 5 && da <= b.open * 0.02)) hit = j;
       }
-      if (hit >= 0) { usedBill[hit] = 1; r.inBills++; } else keep.push(d);
+      if (hit >= 0) { used[hit] = 1; r.inBills++; } else keep.push(d);
     });
     r.dates = keep;
   });
+  // the recent rates
+  var inChain = new Set(); recs.forEach(function(r){ r.chain.forEach(function(b){ inChain.add(b); }); });
+  var H = lastD - first + 1, ordinary = bank.filter(function(b){ return !isFinancing(b.desc) && !inChain.has(b); });
+  var totIn = sum(ordinary.filter(function(b){ return b.amount > 0; }), function(b){ return b.amount; }), totOut = -sum(ordinary.filter(function(b){ return b.amount < 0; }), function(b){ return b.amount; });
+  var arC = sum(rec, function(c){ return c.amount; }), apC = sum(pay, function(c){ return c.amount; });
+  var dso = totIn ? Math.min(90, Math.round(arC * H / totIn)) : null, dpo = totOut ? Math.min(90, Math.round(apC * H / totOut)) : null;
   var weekOf = function(d){ return Math.floor((d - start) / 7) + 1; };
-  var W = {}; ["receipts", "recurringIn", "otherIn", "bills", "recurringOut", "otherOut"].forEach(function(k){ W[k] = [0,0,0,0,0,0,0,0,0,0,0,0,0]; });
+  var W = {}; ["receipts", "newIn", "recurringIn", "otherIn", "bills", "newOut", "recurringOut", "otherOut"].forEach(function(k){ W[k] = [0,0,0,0,0,0,0,0,0,0,0,0,0]; });
+  for (var w = 0; w < 13; w++) {
+    var ws = start + 7 * w, dIn = 0, dOut = 0;
+    for (var j = 0; j < 7; j++) { if (dso != null && ws + j - start >= dso) dIn++; if (dpo != null && ws + j - start >= dpo) dOut++; }
+    W.newIn[w] = opts.newIn != null ? opts.newIn : dso == null ? 0 : Math.round(totIn * dIn / H);
+    W.newOut[w] = -(opts.newOut != null ? opts.newOut : dpo == null ? 0 : Math.round(totOut * dOut / H));
+  }
   var afterIn = 0, afterOut = 0;
   rec.forEach(function(c){ c.week = weekOf(c.expected); if (c.week <= 13) W.receipts[c.week - 1] += c.amount; else afterIn += c.amount; });
   pay.forEach(function(b){ b.week = weekOf(b.expected); if (b.week <= 13) W.bills[b.week - 1] -= b.amount; else afterOut -= b.amount; });
   recs.forEach(function(r){ if (r.included) r.dates.forEach(function(d){ W[r.inflow ? "recurringIn" : "recurringOut"][weekOf(d) - 1] += r.amount; }); });
-  (opts.others || []).forEach(function(o){ var w = weekOf(Math.max(o.date, start)); if (w <= 13) W[o.amount > 0 ? "otherIn" : "otherOut"][w - 1] += o.amount; });
+  var others = opts.others || [], othersOut = [];
+  others.forEach(function(o){ var w2 = weekOf(Math.max(o.date, start)); if (w2 <= 13) W[o.amount > 0 ? "otherIn" : "otherOut"][w2 - 1] += o.amount; else othersOut.push(o); });
   var net = [], closing = [], c0 = opening;
-  for (var w = 0; w < 13; w++) { net.push(W.receipts[w] + W.recurringIn[w] + W.otherIn[w] + W.bills[w] + W.recurringOut[w] + W.otherOut[w]); if (c0 != null) { c0 += net[w]; closing.push(c0); } }
-  rep.weeks = net.map(function(n, i){ var o = { start: isoOf(start + 7 * i) }; Object.keys(W).forEach(function(k){ o[k] = dollars(W[k][i]); }); o.net = dollars(n); o.closing = opening == null ? null : dollars(closing[i]); return o; });
-  rep.low = null; rep.lowWeek = null; rep.shortWeek = null; rep.belowWeek = null; rep.gap = 0; rep.chase = []; rep.wait = []; rep.spendsMore = false;
+  for (w = 0; w < 13; w++) { net.push(Object.keys(W).reduce(function(s, k){ return s + W[k][w]; }, 0)); if (c0 != null) { c0 += net[w]; closing.push(c0); } }
+  rep.weeks = net.map(function(n, i){ var o = { start: isoOf(start + 7 * i), end: isoOf(start + 7 * i + 6) }; Object.keys(W).forEach(function(k){ o[k] = dollars(W[k][i]); }); o.net = dollars(n); o.closing = opening == null ? null : dollars(closing[i]); return o; });
+  rep.low = null; rep.lowWeek = null; rep.shortNow = false; rep.shortWeek = null; rep.belowWeek = null; rep.gap = 0; rep.chase = []; rep.wait = []; rep.spendsMore = false;
   if (opening != null) {
-    var low = Math.min.apply(null, closing), lowWeek = closing.indexOf(low) + 1;
-    var short = null, below = null; closing.forEach(function(x, i){ if (short == null && x < 0) short = i + 1; if (below == null && x < cushion) below = i + 1; });
-    rep.low = dollars(low); rep.lowWeek = lowWeek; rep.shortWeek = short; rep.belowWeek = below; rep.gap = below ? dollars(cushion - closing[below - 1]) : 0;
+    var low = Math.min.apply(null, closing), lowWeek = closing.indexOf(low) + 1, short = null, below = null;
+    closing.forEach(function(x, i){ if (short == null && x < 0) short = i + 1; if (below == null && x < cushion) below = i + 1; });
+    if (opening < 0) short = 1; if (opening < cushion) below = 1;
+    rep.low = dollars(low); rep.lowWeek = lowWeek; rep.shortNow = opening < 0; rep.shortWeek = short; rep.belowWeek = below;
+    var gap = below ? cushion - (below === 1 ? Math.min(opening, closing[0]) : closing[below - 1]) : 0; rep.gap = dollars(gap);
     rep.spendsMore = !!below && sum(net, function(x){ return x; }) < 0;
     if (below) {
-      var gap = cushion - closing[below - 1], s = 0;
+      var s = 0;
       rec.filter(function(c){ return c.week > below; }).sort(function(a, b){ return b.amount - a.amount || a.expected - b.expected || cmp(a.party, b.party) || cmp(a.num, b.num); })
         .forEach(function(c){ if (s >= gap || rep.chase.length === 5) return; rep.chase.push({ party: c.party, num: c.num, amount: dollars(c.amount), week: c.week, expected: isoOf(c.expected) }); s += c.amount; });
       s = 0;
       pay.filter(function(b){ return b.week <= below; }).sort(function(a, b){ return b.amount - a.amount || a.expected - b.expected || cmp(a.party, b.party) || cmp(a.num, b.num); })
         .forEach(function(b){ if (s >= gap || rep.wait.length === 5) return; rep.wait.push({ party: b.party, num: b.num, amount: dollars(b.amount), week: b.week, due: isoOf(b.due) }); s += b.amount; });
+      // the payroll that falls in the crunch week
+      rep.crunchPayroll = recs.filter(function(r){ return r.included && !r.inflow && PAYROLL_RE.test(r.key); }).map(function(r){ return r.dates.filter(function(d){ return weekOf(d) === below; }).map(function(d){ return { date: isoOf(d), amount: dollars(-r.amount), label: labelOf(r) }; }); })
+        .reduce(function(a, b){ return a.concat(b); }, []);
     }
   }
-  var info = function(x){ return { name: x.name, open: dollars(x.open), lateness: x.lateness, estimated: x.estimated, typed: x.typed, doubtful: dollars(x.doubtful), doubtfulCount: x.doubtfulCount, unusedCredit: dollars(x.unusedCredit), oldest: x.oldest, included: !!(opts.include || {})[x.name] }; };
+  var info = function(x){ return { name: x.name, owed: dollars(x.owed), open: dollars(x.open), lateness: x.lateness, estimated: x.estimated, typed: x.typed, doubtful: dollars(x.doubtful), unusedCredit: dollars(x.unusedCredit), oldest: x.oldest, overdue: x.overdue, included: !!(opts.include || {})[x.name] }; };
   rep.customers = A.info.map(info); rep.vendors = P.info.map(info);
   rep.receipts = rec.map(function(c){ return { party: c.party, num: c.num, due: isoOf(c.due), amount: dollars(c.amount), expected: isoOf(c.expected), week: c.week }; });
   rep.payments = pay.map(function(c){ return { party: c.party, num: c.num, due: isoOf(c.due), amount: dollars(c.amount), expected: isoOf(c.expected), week: c.week }; });
   rep.recurring = recs.map(function(r){ return { id: r.id, key: r.key, desc: r.desc, label: labelOf(r), inflow: r.inflow, cadence: r.cadence, amount: dollars(r.amount), count: r.count,
-    last: isoOf(r.last), dates: r.dates.map(isoOf), inBills: r.inBills, included: r.included }; });
+    last: isoOf(r.last), dates: r.dates.map(isoOf), inBills: r.inBills, included: r.included, stopped: r.stopped, customer: r.customer }; });
+  rep.repeating = FR.repeating.map(function(r){ return { key: r.key, desc: r.desc, count: r.count, total: dollars(-r.total), last: isoOf(r.last) }; });
+  rep.rates = { historyDays: H, receivedIn: dollars(totIn), paidOut: dollars(totOut), daysToCollect: dso, daysToPay: dpo, typedIn: opts.newIn != null, typedOut: opts.newOut != null,
+    weeklyIn: dollars(Math.round(totIn * 7 / H)), weeklyOut: dollars(Math.round(totOut * 7 / H)) };
   rep.doubtful = dollars(sum(A.info, function(x){ return x.doubtful; })); rep.afterIn = dollars(afterIn); rep.afterOut = dollars(afterOut);
-  rep.others = (opts.others || []).map(function(o){ return { date: isoOf(o.date), desc: o.desc, amount: dollars(o.amount) }; });
+  rep.others = others.map(function(o){ return { date: isoOf(o.date), desc: o.desc, amount: dollars(o.amount), counted: weekOf(Math.max(o.date, start)) <= 13 }; });
+  var in13 = {}; rec.forEach(function(c){ if (c.week <= 13) in13[c.party] = (in13[c.party] || 0) + c.amount; });
+  var tot13 = ["receipts", "newIn", "recurringIn", "otherIn"].reduce(function(s, k){ return s + W[k].reduce(function(a, b){ return a + b; }, 0); }, 0), conc = Object.keys(in13).sort(cmp).filter(function(p){ return Object.keys(in13).length >= 3 && in13[p] * 10 > tot13 * 4; })[0];
+  rep.concentration = conc || null;
+  var fin = bank.filter(function(b){ return isFinancing(b.desc); });
+  rep.financing = { count: fin.length, in: dollars(sum(fin.filter(function(b){ return b.amount > 0; }), function(b){ return b.amount; })), out: dollars(-sum(fin.filter(function(b){ return b.amount < 0; }), function(b){ return b.amount; })) };
   rep._B = B; rep._X = X; rep._Y = Y;
 
   // ---- messages
@@ -601,29 +671,39 @@ function forecast(bankRows, arRows, apRows, files, opts){
   if (B.gaps.length) { stopFile = true; ex("BANK_FILE_GAPS", "stop", "The bank’s download does not add up: its running balance jumps at row " + B.gaps[0] + ", so a line is missing or was changed. Download it again and do not edit it."); }
   if (B.mismatch) { stopFile = true; ex("BALANCES_DISAGREE", "stop", "The bank’s beginning balance plus its lines does not equal its ending balance. Download it again."); }
   if (swapped) ex("AGINGS_SWAPPED", "info", "The A/R and A/P agings were in each other’s boxes; I read them the right way round.");
-  if (bankEnd == null) ex("NEED_BALANCES", "care", "The bank’s download has no balances. Type the ending balance from the statement in step 2: without it I can lay out the weeks but not the cash.");
-  if (lastD - first < 60) ex("SHORT_HISTORY", "care", "The bank’s download covers only " + (lastD - first) + " days. Monthly payments need about three months to be seen recurring: download 90 days or more, or add what is missing in step 3d.");
-  [[X, "A/R"], [Y, "A/P"]].forEach(function(p){ if (p[0].asOf != null && Math.abs(p[0].asOf - today) > 7 && !rep.exceptions.some(function(e){ return e.code === "AGING_DATE_DIFFERS"; }))
-    ex("AGING_DATE_DIFFERS", "care", "The " + p[1] + " aging is as of " + shortDay(p[0].asOf) + ", but the bank runs to " + shortDay(today) + ". Export both agings as of the bank’s last day, or what was paid in between is counted twice."); });
-  if (rep.spendsMore) ex("SPENDS_MORE", "care", "Over the 13 weeks the cash goes down by " + money(-sum(net, function(x){ return x; })) + ": the business is spending more than it brings in. Collecting sooner or paying later only moves the problem.");
-  if (rep.shortWeek) ex("RUNS_SHORT", "care", "The cash runs out in week " + rep.shortWeek + " (" + shortDay(start + 7 * (rep.shortWeek - 1)) + "): " + money(-closing[rep.shortWeek - 1]) + " short. See what would close the gap in step 4.");
-  else if (rep.belowWeek) ex("BELOW_CUSHION", "care", "The cash falls below your cushion of " + money(cushion) + " in week " + rep.belowWeek + " (" + shortDay(start + 7 * (rep.belowWeek - 1)) + "). See what would close the gap in step 4.");
+  if (B.pending) ex("PENDING_LEFT_OUT", "info", plural(B.pending, "pending bank line") + " left out: not yet posted.");
+  if (bankEnd == null) ex("NEED_BALANCES", "care", "The bank’s download has no balances. Type the ending balance from the bank in step 2: without it I can lay out the weeks but not the cash.");
+  if (lastD - first < 60) ex("SHORT_HISTORY", "care", "The bank’s download covers only " + (lastD - first) + " days. Monthly payments need about three months to be seen recurring, and the recent rates are less reliable: download 90 days or more, or add what is missing in step 3d.");
+  [[X, "A/R"], [Y, "A/P"]].forEach(function(p){ if (p[0].asOf != null && Math.abs(p[0].asOf - today) > 2 && !rep.exceptions.some(function(e){ return e.code === "AGING_DATE_DIFFERS"; }))
+    ex("AGING_DATE_DIFFERS", "care", "The " + p[1] + " aging is as of " + shortDay(p[0].asOf) + ", but the bank runs to " + shortDay(today) + ". Export both agings as of the bank’s last day: what was paid in between is otherwise counted twice or not at all."); });
+  if (rep.shortNow) ex("SHORT_NOW", "care", "The account is overdrawn now: " + money(-opening) + " below zero before anything else moves.");
+  else if (rep.shortWeek) ex("RUNS_SHORT", "care", "The cash runs out in week " + rep.shortWeek + " (week ending " + shortDay(start + 7 * rep.shortWeek - 1) + "): " + money(-closing[rep.shortWeek - 1]) + " short. What would close the gap is under the forecast.");
+  if (rep.belowWeek && !(rep.shortWeek && rep.shortWeek === rep.belowWeek)) ex("BELOW_CUSHION", "care", "The cash falls below your cushion of " + money(cushion) + " in week " + rep.belowWeek + ".");
+  if (rep.spendsMore) ex("SPENDS_MORE", "care", "Even with new sales at the recent rate, the 13 weeks together lose " + money(-sum(net, function(x){ return x; })) + ". Collecting sooner or paying later only delays the gap.");
+  if (!recs.some(function(r){ return r.included && !r.inflow && PAYROLL_RE.test(r.key); })) ex("NO_PAYROLL_FOUND", "care", "No payroll was found recurring in the bank. If the client has employees, add each payroll in step 3d, or check the repeating payments listed in 3c.");
+  if (FR.repeating.length) ex("REPEATING_NOT_FORECAST", "care", plural(FR.repeating.length, "payee") + " got 2 or more payments of $1,000 or more that do not follow a pattern (listed in 3c). They are in the recent rate of purchases; add any that has a date of its own in 3d.");
+  if (recs.some(function(r){ return r.stopped; })) ex("STOPPED", "info", "Some payments or deposits seem to have stopped: their last one is more than one and a half cycles old. Left out; tick them in 3c if they continue.");
+  if (recs.some(function(r){ return r.customer; })) ex("CUSTOMER_DEPOSITS", "info", "Some deposits that recur come from customers whose invoices are already counted; left out so they are not counted twice.");
+  if (fin.length) ex("FINANCING_SEEN", "info", plural(fin.length, "transfer or financing line", "transfers or financing lines") + " in the bank’s history (savings, line of credit, owner draws): not forecast. Add any that will happen in 3d.");
   if (rep.doubtful) ex("DOUBTFUL_LEFT_OUT", "care", money(cents(rep.doubtful)) + " of invoices more than 90 days past due " + (rep.customers.filter(function(c){ return c.doubtful; }).length === 1 ? "is" : "are") + " not counted. If you expect it, tick “count it” for that customer in step 3a.");
   if (rep.customers.some(function(c){ return c.unusedCredit; })) ex("CUSTOMER_CREDITS", "info", "Some customers have credits larger than what they owe: listed in step 3a, not forecast. A refund may be due.");
   if (rep.vendors.some(function(c){ return c.unusedCredit; })) ex("VENDOR_CREDITS", "info", "Some vendors owe the client more in credits than its bills: listed in step 3b, not forecast.");
-  if (recs.length) ex("RECURRING_FOUND", "info", plural(recs.length, "payment or deposit", "payments and deposits") + " recur in the bank’s history (payroll, rent, loans ...): forecast in step 3c. Leave out any that has stopped.");
+  if (conc) ex("CONCENTRATION", "care", conc + " is more than 40% of all the money expected in over the 13 weeks. If it pays late, the forecast changes most.");
+  if (recs.length) ex("RECURRING_FOUND", "info", plural(recs.length, "payment or deposit", "payments and deposits") + " recur in the bank’s history (payroll, rent, loans ...): forecast in step 3c.");
   if (recs.some(function(r){ return r.inBills; })) ex("ALREADY_IN_BILLS", "info", "Some recurring payments are already bills in the A/P aging; those dates are counted once, as bills.");
-  if (afterIn || afterOut) ex("AFTER_HORIZON", "info", "Expected after week 13: " + money(afterIn) + " in and " + money(-afterOut) + " out. Not in the 13 weeks.");
+  if (afterIn || afterOut || othersOut.length) ex("AFTER_HORIZON", "info", "Expected after week 13: " + money(afterIn) + " in and " + money(-afterOut) + " out" + (othersOut.length ? ", and " + plural(othersOut.length, "item") + " you typed" : "") + ". Not in the 13 weeks.");
   if (stopFile) rep.exceptions = rep.exceptions.filter(function(e){ return e.level === "stop"; });
   rep.status = "COMPUTED";
   return rep;
 }
+var ACRONYMS = ["sba", "irs", "adp", "loc", "usa", "llc", "ach"];
 function labelOf(r){
-  var k = r.key, t = k.replace(/\b[a-z]/g, function(c){ return c.toUpperCase(); });
-  return /payroll|adp|gusto|paychex|wages/.test(k) && !/tax/.test(k) ? "Payroll (" + t + ")" : /tax|irs|eftps/.test(k) ? "Payroll taxes (" + t + ")" :
+  var k = r.key, t = k.split(" ").map(function(w){ return ACRONYMS.indexOf(w) >= 0 ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1); }).join(" ");
+  return PAYROLL_RE.test(k) && !/tax/.test(k) ? "Payroll (" + t + ")" : /tax|irs|eftps/.test(k) ? "Payroll taxes (" + t + ")" :
     /rent|lease|properties|realty/.test(k) ? "Rent (" + t + ")" : /loan|sba|mortgage|note/.test(k) ? "Loan (" + t + ")" : /insurance/.test(k) ? "Insurance (" + t + ")" :
     /merchant|bankcard|square|stripe|card/.test(k) ? "Card deposits (" + t + ")" : t;
 }
+
 /* =====================================================================================
    PART 3 - THE SCREEN
    ===================================================================================== */
@@ -641,134 +721,160 @@ var files = { bank: null, ar: null, ap: null }, state = {}, keep = {}, bad = {},
 var LAYOUT = { qbo: "QuickBooks Online", desktop: "QuickBooks Desktop", xero: "Xero" };
 
 function chart(rep){       // closing cash by week, with the cushion and zero
-  var w = 900, h = 260, l = 70, r = 16, t = 18, b = 34, vals = rep.weeks.map(function(x){ return x.closing; });
+  var w = 900, h = 280, l = 86, r = 16, t = 18, b = 36, vals = rep.weeks.map(function(x){ return x.closing; });
   var hi = Math.max(0, rep.cushion, Math.max.apply(null, vals)), lo = Math.min(0, Math.min.apply(null, vals)); if (hi === lo) hi = lo + 1;
   var span = hi - lo, mag = Math.pow(10, Math.floor(Math.log10(span / 4))), step = [1, 2, 2.5, 5, 10].map(function(m){ return m * mag; }).filter(function(st){ return span / st <= 5; })[0] || 10 * mag;
-  hi = Math.ceil(hi / step) * step; lo = Math.floor(lo / step) * step; var ticks = []; for (var tv = lo; tv <= hi + 1e-9; tv += step) ticks.push(tv);
+  hi = Math.ceil(hi / step) * step; lo = Math.floor(lo / step) * step; var ticks = []; for (var tv = lo; tv <= hi + 1e-9; tv += step) ticks.push(Math.round(tv * 100) / 100);
   var y = function(v){ return t + (hi - v) / (hi - lo) * (h - t - b); }, bw = (w - l - r) / 13;
-  var o = ['<svg id="chart" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Closing cash by week">'];
-  ticks.forEach(function(v){ o.push('<line x1="' + l + '" x2="' + (w - r) + '" y1="' + y(v) + '" y2="' + y(v) + '" class="tick"></line><text x="' + (l - 8) + '" y="' + (y(v) + 5) + '" text-anchor="end" class="ax">' + c0(v) + '</text>'); });
+  var o = ['<svg id="chart" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Cash at the end of each week">'];
+  ticks.forEach(function(v){ o.push('<line x1="' + l + '" x2="' + (w - r) + '" y1="' + y(v) + '" y2="' + y(v) + '" class="tick"></line><text x="' + (l - 10) + '" y="' + (y(v) + 6) + '" text-anchor="end" class="ax">' + c0(v) + '</text>'); });
   vals.forEach(function(v, i){ var x = l + i * bw + bw * 0.16, top = Math.min(y(v), y(0)), hh = Math.max(2, Math.abs(y(v) - y(0)));
     var cls = v < 0 ? "neg" : v < rep.cushion ? "low" : "ok";
     o.push('<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + (bw * 0.68).toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="5" class="' + cls + (i + 1 === rep.lowWeek ? " lowest" : "") + '"></rect>');
     o.push('<text x="' + (x + bw * 0.34).toFixed(1) + '" y="' + (h - 12) + '" text-anchor="middle" class="ax">' + (i + 1) + '</text>'); });
   o.push('<line x1="' + l + '" x2="' + (w - r) + '" y1="' + y(0) + '" y2="' + y(0) + '" class="zero"></line>');
-  if (rep.cushion) o.push('<line x1="' + l + '" x2="' + (w - r) + '" y1="' + y(rep.cushion) + '" y2="' + y(rep.cushion) + '" class="cushion"></line><text x="' + (w - r) + '" y="' + (y(rep.cushion) - 6) + '" text-anchor="end" class="ax">cushion ' + c0(rep.cushion) + '</text>');
+  if (rep.cushion) o.push('<line x1="' + l + '" x2="' + (w - r) + '" y1="' + y(rep.cushion) + '" y2="' + y(rep.cushion) + '" class="cushion"></line><text x="' + (w - r) + '" y="' + (y(rep.cushion) - 7) + '" text-anchor="end" class="ax">cushion ' + c0(rep.cushion) + '</text>');
   return o.join("") + '</svg>';
 }
-
+function wkEnd(rep, n){ return dateOf(rep.weeks[n - 1].end); }
+function payrollNote(rep){ var p = rep.crunchPayroll || []; if (!p.length) return "";
+  return " That week’s payroll (" + p.map(function(x){ return dateOf(x.date) + ", " + c$(x.amount); }).join("; ") + ") cannot be covered as things stand."; }
+function headline(rep){
+  if (rep.opening == null) return "Not known yet: type the bank’s ending balance in step 2.";
+  var who = rep.company ? rep.company + ": " : "";
+  if (rep.shortNow) return who + "the account is overdrawn now, " + c$(-rep.opening) + " below zero." + payrollNote(rep);
+  if (rep.shortWeek) return who + (rep.belowWeek < rep.shortWeek ? "the cash falls below your cushion in week " + rep.belowWeek + " and " : "the cash ") + "runs out in week " + rep.shortWeek + " (week ending " + wkEnd(rep, rep.shortWeek) + "), " + c$(-rep.weeks[rep.shortWeek - 1].closing) + " short." + (rep.belowWeek === rep.shortWeek ? payrollNote(rep) : "");
+  if (rep.belowWeek) return who + "the cash falls below your " + c$(rep.cushion) + " cushion in week " + rep.belowWeek + " (week ending " + wkEnd(rep, rep.belowWeek) + "), " + c$(rep.gap) + " under it." + payrollNote(rep);
+  return who + "the cash lasts all 13 weeks. Lowest: " + c$(rep.low) + " in week " + rep.lowWeek + " (week ending " + wkEnd(rep, rep.lowWeek) + ")." + (rep.exceptions.some(function(e){ return e.code === "NO_PAYROLL_FOUND"; }) ? " No payroll was found in the bank: check step 3c." : "");
+}
 function render(rep){
   var stops = rep.exceptions.filter(function(e){ return e.level === "stop"; }), notes = rep.exceptions.filter(function(e){ return e.level !== "stop"; }).sort(function(a, b){ return (a.level === "care" ? 0 : 1) - (b.level === "care" ? 0 : 1); });
-  var o = [], who = rep.company ? rep.company + ": " : "", known = rep.opening != null;
-  var head = stops.length ? "Stopped: fix the file first (see the red box)." : !known ? "Not proven yet: type the bank’s ending balance in step 2." :
-    rep.shortWeek ? "the cash runs out in week " + rep.shortWeek + " (" + dateOf(rep.weeks[rep.shortWeek - 1].start) + "), " + c$(-rep.weeks[rep.shortWeek - 1].closing) + " short." :
-    rep.belowWeek ? "the cash falls below your cushion in week " + rep.belowWeek + " (" + dateOf(rep.weeks[rep.belowWeek - 1].start) + "), " + c$(rep.gap) + " under it." :
-    "the cash lasts all 13 weeks. Lowest: " + c$(rep.low) + " in week " + rep.lowWeek + " (" + dateOf(rep.weeks[rep.lowWeek - 1].start) + ").";
-  o.push('<div class="wp-head"><div><p class="where no-print" id="where"></p><h1><span class="no-print">Will the cash last?</span><span class="print-only">13-week cash forecast from ' + dateOf(rep.start || "2026-01-01") + '</span></h1><p class="meta">' +
-    (rep.start ? 'Weeks from ' + dateOf(rep.start) + ' to ' + dateOf(rep.end) + '<br>' : "") + 'Files: ' + esc([rep.files.bank, rep.files.ar, rep.files.ap].join(", ")) + '</p></div>');
+  var o = [], known = rep.opening != null;
+  o.push('<div class="wp-head"><div><p class="where no-print" id="where"></p><h1><span class="no-print">Will the cash last?</span><span class="print-only">13-week cash forecast' + (rep.company ? ", " + esc(rep.company) : "") + '</span></h1><p class="meta">' +
+    (rep.start ? 'Weeks from ' + dateOf(rep.start) + ' to ' + dateOf(rep.end) + '<br>' : "") + '<span class="no-print">Files: ' + esc([rep.files.bank, rep.files.ar, rep.files.ap].join(", ")) + '</span></p></div>');
   o.push('<div class="sign">' + [["client", "Client"], ["wpRef", "Workpaper ref."], ["preparedBy", "Prepared by"], ["preparedOn", "Prepared on (date)"], ["reviewedBy", "Reviewed by"], ["reviewedOn", "Reviewed on (date)"]].map(function(p){
     var v = keep[p[0]] != null ? keep[p[0]] : p[0] === "client" ? (rep.company || "") : p[0] === "preparedOn" ? todayStr() : "";
     return '<label>' + p[1] + '<input id="' + p[0] + '" autocomplete="off" value="' + esc(v) + '"></label>'; }).join("") + '</div></div>');
-  o.push('<div class="verdict' + (stops.length || !known || rep.belowWeek ? " bad" : "") + '" id="verdict">' + esc(stops.length || !known ? head : who + head) +
-    (rep.weeks ? '<span class="sub">' + esc((known ? "Cash now " + c$(rep.opening) + ". " : "") + "Over 13 weeks: " + c$(sum(rep.weeks, function(x){ return x.receipts + x.recurringIn + x.otherIn; })) + " in, " + c$(-sum(rep.weeks, function(x){ return x.bills + x.recurringOut + x.otherOut; })) + " out.") + '</span>' : "") + '</div>');
+  var tIn = rep.weeks ? sum(rep.weeks, function(x){ return x.receipts + x.newIn + x.recurringIn + x.otherIn; }) : 0, tOut = rep.weeks ? -sum(rep.weeks, function(x){ return x.bills + x.newOut + x.recurringOut + x.otherOut; }) : 0;
+  o.push('<div class="verdict' + (stops.length || !known || rep.belowWeek ? " bad" : "") + '" id="verdict">' + esc(stops.length ? "Stopped: fix the file first (see the red box)." : headline(rep)) +
+    (rep.weeks && !stops.length ? '<span class="sub">' + esc((known ? "Cash now " + c$(rep.opening) + ". Lowest " + c$(rep.low) + " in week " + rep.lowWeek + ". " : "") + "Over 13 weeks: " + c$(tIn) + " in, " + c$(tOut) + " out, with new sales and purchases at the recent rate.") + '</span>' : "") + '</div>');
   o.push('<div id="stop-banner" class="stopbox"' + (stops.length ? "" : " hidden") + '>' + stops.map(function(e){ return "<p><b>Stop.</b> " + esc(e.message) + "</p>"; }).join("") + '</div>');
-  o.push('<h2>Check these first</h2>' + (notes.length ? '<ul class="first">' + notes.map(function(e){ return '<li class="' + e.level + '"><span class="tag">' + (e.level === "care" ? "Look. " : "For your file. ") + '</span>' + esc(e.message) + '</li>'; }).join("") + '</ul>' : '<p class="ok">Nothing unusual.</p>'));
+  o.push('<div id="notes" class="no-print"><h2>Check these first</h2>' + (notes.length ? '<ul class="first">' + notes.map(function(e){ return '<li class="' + e.level + '"><span class="tag">' + (e.level === "care" ? "Look. " : "For your file. ") + '</span>' + esc(e.message) + '</li>'; }).join("") + '</ul>' : '<p class="ok">Nothing unusual.</p>') + '</div>');
   if (stops.length) return o.join("") + '<p class="no-print"><button class="linkish" id="again" type="button">Start over with other files</button></p>';
 
   // STEP 2
   o.push('<h2 id="step-2"><span class="stepno">Step 2</span> Check what was read ' + tag("check") + '</h2><div id="step-2-body">');
-  o.push('<p class="purpose"><b>What this is for:</b> the forecast starts from the cash in the bank today and the two agings on the same day. <b>What to do:</b> compare the balance with the bank, change anything here, then press the button.</p>');
+  o.push('<p class="purpose"><b>What this is for:</b> the forecast starts from the cash in the bank today, and the two agings on the same day. <b>What to do:</b> compare the balance with the bank, add what has not reached it yet, press “Update forecast”, then “This is right”.</p>');
   o.push('<div class="scroll"><table id="read" class="cards"><tbody>' +
     '<tr>' + td("", "<b>The bank’s download</b>") + td("", esc(rep.bankLayout) + ", " + plural(rep.bankLines, "line") + ", " + dateOf(rep.bankFrom) + " to " + dateOf(rep.bankTo)) + '</tr>' +
     '<tr>' + td("", "Ending balance") + td("", rep.bankEnding == null ? '<span class="undecided">not in the file: required, type it below</span>' : c$(rep.bankEnding) + (rep.balanceFrom === "typed" ? " (typed)" : " (from the file)")) + '</tr>' +
     '<tr>' + td("", "<b>What customers owe</b>") + td("", esc(LAYOUT[rep.arLayout]) + " A/R aging" + (rep.arAsOf ? " as of " + dateOf(rep.arAsOf) : "") + ": " + plural(rep.customers.length, "customer") + ", " + c$(sum(rep.customers, function(c){ return c.open; }))) + '</tr>' +
     '<tr>' + td("", "<b>What the client owes</b>") + td("", esc(LAYOUT[rep.apLayout]) + " A/P aging" + (rep.apAsOf ? " as of " + dateOf(rep.apAsOf) : "") + ": " + plural(rep.vendors.length, "vendor") + ", " + c$(sum(rep.vendors, function(c){ return c.open; }))) + '</tr>' +
     '<tr>' + td("", "Week 1 starts") + td("", dateOf(rep.start) + (rep.startFrom === "typed" ? " (typed)" : " (the day after the bank’s last line)")) + '</tr>' +
-    '<tr>' + td("", "Cash to start from") + td("", known ? c$(rep.opening) + (rep.uncleared ? " (the bank’s balance less " + c$(rep.uncleared) + " of checks not yet cleared)" : "") : "not known") + '</tr></tbody></table></div>');
-  o.push('<div class="typed grid2"><label for="bank-end">Bank ending balance' + (rep.bankEnding == null || rep.balanceFrom === "typed" ? " (required)" : " (to replace the file’s)") + '<input id="bank-end" inputmode="decimal" value="' + inputVal(state.bankEnd) + '">' + badMsg("bank-end") + '</label>' +
-    '<label for="uncleared">Checks written, not yet cleared (from the bank rec)<input id="uncleared" inputmode="decimal" value="' + inputVal(state.uncleared) + '">' + badMsg("uncleared") + '</label>' +
-    '<label for="cushion">Cushion: the least cash the owner wants to keep<input id="cushion" inputmode="decimal" value="' + inputVal(state.cushion) + '">' + badMsg("cushion") + '</label>' +
-    '<label for="start-date">Week 1 starts (if not ' + dateOf(rep.start) + ')<input id="start-date" placeholder="12/1/2026" value="' + esc(state.startText || "") + '">' + badMsg("start-date") + '</label></div>');
-  o.push('<p class="no-print"><button class="sec-btn apply" id="apply" type="button">Use these</button> <span class="note">or press Enter in a box.</span></p>');
-  o.push('<p class="no-print"><button class="sec-btn" id="read-ok" type="button">' + (state.readOk ? "✓ Checked: go to step 3" : "This is right: go to step 3") + '</button></p></div>');
+    '<tr>' + td("", "Cash to start from") + td("", known ? c$(rep.opening) + (rep.uncleared || rep.inTransit ? " (the bank’s balance" + (rep.uncleared ? ", less " + c$(rep.uncleared) + " of checks not yet cleared" : "") + (rep.inTransit ? ", plus " + c$(rep.inTransit) + " of deposits not yet in the bank" : "") + ")" : "") : "not known") + '</tr></tbody></table></div>');
+  o.push('<div class="typed grid2">' + [["bank-end", "Bank ending balance" + (rep.bankEnding == null || rep.balanceFrom === "typed" ? " (required)" : " (to replace the file’s)"), state.bankEnd],
+    ["uncleared", "Checks written, not yet cleared (from the bank rec)", state.uncleared], ["in-transit", "Deposits made, not yet in the bank", state.inTransit],
+    ["cushion", "Cushion: the least cash the owner wants to keep", state.cushion], ["other-cash", "Other money the owner can use (savings, unused line of credit)", state.otherCash]].map(function(f){
+      return '<label for="' + f[0] + '">' + f[1] + '<input id="' + f[0] + '" inputmode="decimal" value="' + inputVal(f[2]) + '">' + badMsg(f[0]) + '</label>'; }).join("") +
+    '<label for="start-date">Week 1 starts (if not ' + dateOf(rep.start) + ')<input id="start-date" placeholder="' + dateOf(rep.start) + '" value="' + esc(state.startText || "") + '">' + badMsg("start-date") + '</label></div>');
+  o.push('<p class="no-print"><button class="sec-btn apply" id="apply" type="button">Update forecast</button> <span class="note">or press Enter in a box.</span></p>');
+  o.push('<p class="no-print"><button class="sec-btn" id="read-ok" type="button"' + (known ? "" : " disabled") + '>' + (state.readOk ? "✓ Checked: go to step 3" : known ? "This is right: go to step 3" : "Type the bank’s balance first") + '</button></p></div>');
 
   // STEP 3
   o.push('<h2 id="step-3"><span class="stepno">Step 3</span> Decide the timing ' + tag("you") + '</h2><div id="step-3-body">');
-  o.push('<p class="purpose"><b>What this is for:</b> when each amount will move. The page proposes; every number here is yours to change. <b>What to do:</b> work through 3a to 3d, then press “Use these”. Step 4 updates.</p>');
-  o.push('<h3>3a. Customers: when will they pay? ' + tag("you") + '</h3><p>Each customer is expected to pay its invoices in order, as late as it is running now (its oldest invoice up to 90 days past due). Type another number of days if you know better. Invoices more than 90 days past due are not counted unless you tick “count it”.</p>');
-  o.push('<div class="scroll"><table id="customers" class="cards"><thead><tr><th>Customer</th><th class="num">Owes</th><th>Days late it pays</th><th class="num">Over 90 days, not counted</th><th class="num">Credit not used</th></tr></thead><tbody>' +
+  o.push('<p class="purpose"><b>What this is for:</b> when each amount will move. The page proposes; every number here is yours to change. <b>What to do:</b> work through 3a to 3e, then press “Update forecast”.</p>');
+  var anyDoubt = rep.customers.some(function(c){ return c.doubtful || c.included; }), anyCredit = rep.customers.some(function(c){ return c.unusedCredit; });
+  o.push('<h3>3a. Customers: when will they pay? ' + tag("you") + '</h3><p>Each customer is expected to pay its invoices in order, as late as it is running now (the typical days past due of its overdue invoices, by amount; very small ones aside). Older invoices come later: 31 to 60 days past due no sooner than week 2, 61 to 90 no sooner than week 3. Type another number of days if you know better.' + (anyDoubt ? " Invoices more than 90 days past due are not counted unless you tick “count it”." : " No invoice is more than 90 days past due.") + '</p>');
+  o.push('<div class="scroll"><table id="customers" class="cards"><thead><tr><th>Customer</th><th class="num">Owes</th><th>Days late it pays</th>' + (anyDoubt ? '<th class="num">Over 90 days, not counted</th>' : "") + (anyCredit ? '<th class="num">Credit not used</th>' : "") + '</tr></thead><tbody>' +
     rep.customers.map(function(c){ return '<tr>' + td("Customer", esc(c.name)) + td("Owes", c$(c.open), "num") +
-      td("Days late it pays", '<input class="late" data-side="ar" data-party="' + esc(c.name) + '" inputmode="numeric" value="' + c.lateness + '"> <span class="note">' + (c.typed ? "typed (estimated " + c.estimated + ")" : c.estimated ? "running " + c.estimated + " days late" : "pays on time") + '</span>') +
-      td("Over 90 days", c.doubtful || c.included ? c$(c.doubtful) + ' <label class="small"><input type="checkbox" class="doubt" data-party="' + esc(c.name) + '"' + (c.included ? " checked" : "") + '> count it</label>' : "", "num") +
-      td("Credit not used", c.unusedCredit ? c$(c.unusedCredit) : "", "num") + '</tr>'; }).join("") + '</tbody></table></div>');
-  o.push('<h3>3b. Bills: when will the client pay? ' + tag("you") + '</h3><p>Bills are expected on their due date, and past-due bills in week 1. If the client pays a vendor late, type the days.</p>');
-  o.push('<div class="scroll"><table id="vendors" class="cards"><thead><tr><th>Vendor</th><th class="num">Owed</th><th>Days late the client pays</th><th class="num">Credit not used</th></tr></thead><tbody>' +
+      td("Days late it pays", '<input class="late" data-side="ar" data-party="' + esc(c.name) + '" inputmode="numeric" value="' + c.lateness + '"> <span class="note">' + (c.typed ? "typed (estimated " + c.estimated + ")" : c.estimated ? "running " + c.estimated + " days late" : c.overdue ? "small overdue items only" : "no overdue invoices now") + '</span>') +
+      (anyDoubt ? td("Over 90 days", c.doubtful || c.included ? c$(c.doubtful) + ' <label class="small"><input type="checkbox" class="doubt" data-party="' + esc(c.name) + '"' + (c.included ? " checked" : "") + '> count it</label>' : "", "num") : "") +
+      (anyCredit ? td("Credit not used", c.unusedCredit ? c$(c.unusedCredit) : "", "num") : "") + '</tr>'; }).join("") + '</tbody></table></div>');
+  o.push('<h3>3b. Bills: when will the client pay? ' + tag("you") + '</h3><p>Each vendor is paid as late as the client is paying it now (the same measure), and bills already later than that in week 1. Type the days if you know better.</p>');
+  o.push('<div class="scroll"><table id="vendors" class="cards"><thead><tr><th>Vendor</th><th class="num">Owed</th><th>Days late the client pays</th></tr></thead><tbody>' +
     rep.vendors.map(function(c){ return '<tr>' + td("Vendor", esc(c.name)) + td("Owed", c$(c.open), "num") +
-      td("Days late", '<input class="late" data-side="ap" data-party="' + esc(c.name) + '" inputmode="numeric" value="' + c.lateness + '">' + (c.oldest > 0 ? ' <span class="note">oldest bill ' + c.oldest + ' days past due</span>' : "")) +
-      td("Credit not used", c.unusedCredit ? c$(c.unusedCredit) : "", "num") + '</tr>'; }).join("") + '</tbody></table></div>');
-  o.push('<p class="no-print"><button class="sec-btn apply" type="button">Use these days</button></p>');
+      td("Days late", '<input class="late" data-side="ap" data-party="' + esc(c.name) + '" inputmode="numeric" value="' + c.lateness + '"> <span class="note">' + (c.typed ? "typed" : c.estimated ? "paying " + c.estimated + " days late now" : "no bill overdue now") + (c.unusedCredit ? "; credit not used " + c$(c.unusedCredit) : "") + '</span>') + '</tr>'; }).join("") + '</tbody></table></div>');
+  o.push('<p class="no-print"><button class="sec-btn apply apply-3" type="button">Update forecast</button></p>');
   o.push('<h3>3c. What recurs in the bank ' + tag("you") + '</h3>');
   if (!rep.recurring.length) o.push('<p class="ok">Nothing recurs in the bank’s history. Add payroll, rent and loan payments in 3d.</p>');
-  else o.push('<p>Found in the bank’s history and carried forward. Untick anything that has stopped.</p><div class="scroll"><table id="recurring" class="cards"><thead><tr><th>Count it</th><th>What</th><th>How often</th><th class="num">Amount</th><th>Next</th></tr></thead><tbody>' +
+  else o.push('<p>Found in the bank’s history and carried forward. Untick anything that has stopped; tick anything left out that continues.</p><div class="scroll"><table id="recurring" class="cards"><thead><tr><th>Count it</th><th>What</th><th>How often</th><th class="num">Amount</th><th>Next</th></tr></thead><tbody>' +
     rep.recurring.map(function(r){ return '<tr>' + td("Count it", '<input type="checkbox" class="rec" data-id="' + r.id + '"' + (r.included ? " checked" : "") + ' aria-label="Count ' + esc(r.label) + '">') +
-      td("What", esc(r.label) + '<br><span class="note">' + esc(r.desc) + ", " + r.count + " times" + (r.inBills ? "; " + plural(r.inBills, "date") + " already a bill in the A/P aging" : "") + '</span>') +
+      td("What", esc(r.label) + '<br><span class="note">' + esc(r.desc) + ", " + r.count + " times, last " + dateOf(r.last) + (r.stopped ? "; seems to have stopped" : "") + (r.customer ? "; from a customer whose invoices are counted" : "") + (r.inBills ? "; " + plural(r.inBills, "date") + " already a bill in the A/P aging" : "") + '</span>') +
       td("How often", r.cadence) + td("Amount", c$(r.amount), "num") + td("Next", r.dates.length ? dateOf(r.dates[0]) : "after week 13") + '</tr>'; }).join("") + '</tbody></table></div>');
-  o.push('<h3>3d. Anything else you know about ' + tag("you") + '</h3><p>A tax payment, a loan coming in, a big purchase. Money in positive, money out negative.</p><div class="others">');
+  if (rep.repeating.length) o.push('<p><b>Repeating, without a pattern:</b> ' + esc(rep.repeating.map(function(x){ return x.desc + " (" + x.count + " payments, " + c$(x.total) + ", last " + dateOf(x.last) + ")"; }).join("; ")) + '. They are in the recent rate of purchases (3e); add one in 3d if it has a date of its own.</p>');
+  if (rep.financing.count) o.push('<p class="note">Not forecast: ' + plural(rep.financing.count, "transfer or financing line", "transfers or financing lines") + ' (savings, line of credit, owner draws): ' + c$(rep.financing.in) + ' in and ' + c$(rep.financing.out) + ' out over the history. Add any that will happen in 3d.</p>');
+  o.push('<h3>3d. Anything else you know about ' + tag("you") + '</h3><p>Estimated taxes (January 15), sales tax, a credit card payment, a loan coming in, a big purchase. Money in positive, money out negative. A date without a year is taken in the 13 weeks.</p><div class="others">');
   for (var i = 0; i < 4; i++) { var x = (state.othersText || [])[i] || {};
-    o.push('<div class="orow"><input class="oth-date" data-i="' + i + '" placeholder="date" value="' + esc(x.date || "") + '" aria-label="Date"><input class="oth-desc" data-i="' + i + '" placeholder="what" value="' + esc(x.desc || "") + '" aria-label="What"><input class="oth-amt" data-i="' + i + '" placeholder="amount" inputmode="decimal" value="' + esc(x.amt || "") + '" aria-label="Amount"></div>'); }
-  o.push('</div>' + badMsg("others") + '<p class="no-print"><button class="sec-btn apply" type="button">Use these</button></p></div>');
+    o.push('<div class="orow"><input class="oth-date" data-i="' + i + '" placeholder="1/15/2027" value="' + esc(x.date || "") + '" aria-label="Date"><input class="oth-desc" data-i="' + i + '" placeholder="what" value="' + esc(x.desc || "") + '" aria-label="What"><input class="oth-amt" data-i="' + i + '" placeholder="-8,000.00" inputmode="decimal" value="' + esc(x.amt || "") + '" aria-label="Amount">' + (bad["oth-" + i] ? '<span class="bad-input" role="alert">' + esc(bad["oth-" + i]) + '</span>' : "") + '</div>'); }
+  var R = rep.rates;
+  o.push('</div><h3>3e. New sales and purchases ' + tag("you") + '</h3><p>Today’s invoices and bills run out, but the business goes on. In the last ' + R.historyDays + ' days, ' + c$(R.receivedIn) + ' came in from customers and ' + c$(R.paidOut) + ' went out in ordinary payments (checks, card purchases), apart from what recurs and any financing. At that rate, new sales add about ' + c$(R.weeklyIn) + ' a week' + (R.daysToCollect != null ? ' from about ' + R.daysToCollect + ' days out, when today’s invoices are mostly collected' : "") + ', and new purchases take about ' + c$(R.weeklyOut) + ' a week' + (R.daysToPay != null ? ' from about ' + R.daysToPay + ' days out' : "") + '. Type a weekly amount to use instead (0 leaves it out).</p>');
+  o.push('<div class="typed grid2"><label for="new-in">New sales collected each week<input id="new-in" inputmode="decimal" placeholder="recent rate" value="' + inputVal(state.newIn) + '">' + badMsg("new-in") + '</label><label for="new-out">New purchases paid each week<input id="new-out" inputmode="decimal" placeholder="recent rate" value="' + inputVal(state.newOut) + '">' + badMsg("new-out") + '</label></div>');
+  o.push('<p class="no-print"><button class="sec-btn apply apply-3" type="button">Update forecast</button></p></div>');
 
   // STEP 4
   o.push('<h2 id="step-4"><span class="stepno">Step 4</span> The forecast ' + tag("built") + '</h2>');
-  o.push('<p class="purpose no-print"><b>What this is for:</b> the 13 weeks, the low point, and what would change it. <b>What to do:</b> print it or save it as a PDF for the owner meeting.</p>');
+  o.push('<p class="purpose no-print"><b>What this is for:</b> the 13 weeks, the low point, and what would change it. <b>What to do:</b> print it or save it as a PDF for the owner.</p>');
   o.push('<p class="no-print"><button class="main-btn" id="print" type="button">Print or save as PDF</button> <button class="linkish" id="again" type="button">Start over with other files</button></p>');
-  if (known) o.push('<div class="chartbox">' + chart(rep) + '<p class="note">Cash at the end of each week. ' + (rep.lowWeek ? "The darker bar is the lowest week." : "") + '</p></div>');
-  var rowsDef = [["Receipts: customer invoices", "receipts"], ["Receipts: recurring", "recurringIn"], ["Receipts: other", "otherIn"], ["Payments: bills", "bills"], ["Payments: recurring", "recurringOut"], ["Payments: other", "otherOut"]];
-  var t = ['<div class="scroll wide"><table id="weeks" class="grid"><thead><tr><th>Week</th>' + rep.weeks.map(function(w, i){ return '<th class="num' + (i + 1 === rep.lowWeek ? " lowcol" : "") + '">' + (i + 1) + '<br><span class="note">' + md(w.start) + '</span></th>'; }).join("") + '<th class="num">13 weeks</th></tr></thead><tbody>'];
-  if (known) t.push('<tr><td>Cash at the start</td>' + rep.weeks.map(function(w, i){ return '<td class="num">' + c0(i ? rep.weeks[i - 1].closing : rep.opening) + '</td>'; }).join("") + '<td></td></tr>');
-  rowsDef.forEach(function(r){ if (rep.weeks.every(function(w){ return !w[r[1]]; })) return; t.push('<tr><td>' + r[0] + '</td>' + rep.weeks.map(function(w){ return '<td class="num">' + (w[r[1]] ? c0(w[r[1]]) : "") + '</td>'; }).join("") + '<td class="num">' + c0(sum(rep.weeks, function(w){ return w[r[1]]; })) + '</td></tr>'); });
-  t.push('<tr class="sum"><td>Net</td>' + rep.weeks.map(function(w){ return '<td class="num">' + c0(w.net) + '</td>'; }).join("") + '<td class="num">' + c0(sum(rep.weeks, function(w){ return w.net; })) + '</td></tr>');
-  if (known) t.push('<tr class="big"><td>Cash at the end</td>' + rep.weeks.map(function(w, i){ return '<td class="num' + (w.closing < 0 ? " neg" : w.closing < rep.cushion ? " lowv" : "") + (i + 1 === rep.lowWeek ? " lowcol" : "") + '">' + c0(w.closing) + '</td>'; }).join("") + '<td></td></tr>');
+  if (known) o.push('<div class="chartbox">' + chart(rep) + '<p class="note">Cash at the end of each week. The darker bar is the lowest week.</p></div>');
+  var rowsDef = [["Customer invoices", "receipts"], ["New sales", "newIn"], ["Recurring receipts", "recurringIn"], ["Other receipts", "otherIn"], ["Bills", "bills"], ["New purchases", "newOut"], ["Recurring payments", "recurringOut"], ["Other payments", "otherOut"]];
+  var t = ['<p class="note no-print scrollcue">The table scrolls sideways to week 13.</p><div class="scroll wide"><table id="weeks" class="grid"><thead><tr><th class="lab">Week ending</th>' + rep.weeks.map(function(w, i){ return '<th class="num' + (i + 1 === rep.lowWeek ? " lowcol" : "") + '">' + (i + 1) + '<br><span class="note">' + md(w.end) + '</span></th>'; }).join("") + '<th class="num">13 weeks</th></tr></thead><tbody>'];
+  if (known) t.push('<tr><td class="lab">Cash at the start</td>' + rep.weeks.map(function(w, i){ return '<td class="num">' + c0(i ? rep.weeks[i - 1].closing : rep.opening) + '</td>'; }).join("") + '<td></td></tr>');
+  rowsDef.forEach(function(r){ if (rep.weeks.every(function(w){ return !w[r[1]]; })) return; t.push('<tr><td class="lab">' + r[0] + '</td>' + rep.weeks.map(function(w){ return '<td class="num">' + (w[r[1]] ? c0(w[r[1]]) : "") + '</td>'; }).join("") + '<td class="num">' + c0(sum(rep.weeks, function(w){ return w[r[1]]; })) + '</td></tr>'); });
+  t.push('<tr class="sum"><td class="lab">Net</td>' + rep.weeks.map(function(w){ return '<td class="num">' + c0(w.net) + '</td>'; }).join("") + '<td class="num">' + c0(sum(rep.weeks, function(w){ return w.net; })) + '</td></tr>');
+  if (known) t.push('<tr class="big"><td class="lab">Cash at the end</td>' + rep.weeks.map(function(w, i){ return '<td class="num' + (w.closing < 0 ? " neg" : w.closing < rep.cushion ? " lowv" : "") + (i + 1 === rep.lowWeek ? " lowcol" : "") + '">' + c0(w.closing) + '</td>'; }).join("") + '<td></td></tr>');
   o.push(t.join("") + '</tbody></table></div>');
+  o.push('<div class="scroll"><table id="weeks-list" class="cards phone-only"><thead><tr><th>Week</th><th class="num">In</th><th class="num">Out</th><th class="num">Cash at the end</th></tr></thead><tbody>' + rep.weeks.map(function(w, i){
+    var inn = w.receipts + w.newIn + w.recurringIn + w.otherIn, out = w.bills + w.newOut + w.recurringOut + w.otherOut;
+    return '<tr' + (i + 1 === rep.lowWeek ? ' class="lowrow"' : "") + '>' + td("Week", (i + 1) + ", ending " + md(w.end)) + td("In", c0(inn), "num") + td("Out", c0(out), "num") + td("Cash at the end", known ? c0(w.closing) : "not known", "num" + (known && w.closing < 0 ? " neg" : known && w.closing < rep.cushion ? " lowv" : "")) + '</tr>'; }).join("") + '</tbody></table></div>');
   if (rep.belowWeek) {
     o.push('<h3 id="levers">What would close the gap in week ' + rep.belowWeek + ' (' + c$(rep.gap) + ')</h3>');
-    if (rep.chase.length) o.push('<p><b>Collect sooner.</b> Expected after week ' + rep.belowWeek + ':</p><ul id="chase">' + rep.chase.map(function(c){ return '<li>' + esc(c.party + (c.num ? ", invoice " + c.num : "") + ": " + c$(c.amount) + ", expected week " + (c.week > 13 ? "after 13" : c.week)) + '</li>'; }).join("") + '</ul>');
-    if (rep.wait.length) o.push('<p><b>Pay later, if the vendor agrees.</b> Due by week ' + rep.belowWeek + ':</p><ul id="wait">' + rep.wait.map(function(c){ return '<li>' + esc(c.party + (c.num ? ", bill " + c.num : "") + ": " + c$(c.amount) + ", due " + dateOf(c.due)) + '</li>'; }).join("") + '</ul>');
-    if (rep.spendsMore) o.push('<p class="undecided">The 13 weeks together lose cash, so moving dates only delays the gap. The owner needs more coming in, less going out, or financing.</p>');
+    var cs = sum(rep.chase, function(c){ return c.amount; }), wsum = sum(rep.wait, function(c){ return c.amount; });
+    if (rep.chase.length) o.push('<p><b>Collect sooner.</b> Expected after week ' + rep.belowWeek + ', adding up to ' + c$(cs) + (cs >= rep.gap ? " (enough)" : " (not enough on its own)") + ':</p><ul id="chase">' + rep.chase.map(function(c){ return '<li>' + esc(c.party + (c.num ? ", invoice " + c.num : "") + ": " + c$(c.amount) + ", expected week " + (c.week > 13 ? "after 13" : c.week)) + '</li>'; }).join("") + '</ul>');
+    if (rep.wait.length) o.push('<p><b>Pay later, if the vendor agrees.</b> Due by week ' + rep.belowWeek + ', adding up to ' + c$(wsum) + (wsum >= rep.gap ? " (enough)" : " (not enough on its own)") + ':</p><ul id="wait">' + rep.wait.map(function(c){ return '<li>' + esc(c.party + (c.num ? ", bill " + c.num : "") + ": " + c$(c.amount) + ", due " + dateOf(c.due)) + '</li>'; }).join("") + '</ul>');
+    if (rep.otherCash) o.push('<p><b>Other money the owner can use:</b> ' + c$(rep.otherCash) + (rep.otherCash >= rep.gap ? ", enough for this gap." : ", not enough for this gap.") + '</p>');
+    if (rep.lowWeek > rep.belowWeek && rep.low < rep.weeks[rep.belowWeek - 1].closing) o.push('<p class="undecided">Later weeks go lower: ' + c$(rep.low) + ' in week ' + rep.lowWeek + '.</p>');
+    if (rep.spendsMore) o.push('<p class="undecided">The 13 weeks together lose cash, even with new sales at the recent rate: moving dates only delays the gap. The owner needs more coming in, less going out, or financing.</p>');
   }
   var qs = [];
   rep.chase.forEach(function(c){ qs.push("Can " + c.party + " pay invoice " + (c.num || "") + " (" + c$(c.amount) + ") by week " + rep.belowWeek + "?"); });
   rep.customers.filter(function(c){ return c.lateness >= 30 && !c.typed; }).forEach(function(c){ qs.push(c.name + " is running " + c.lateness + " days late. Is that still true?"); });
   rep.customers.filter(function(c){ return c.doubtful && !c.included; }).forEach(function(c){ qs.push("Will " + c.name + " ever pay the " + c$(c.doubtful) + " more than 90 days past due?"); });
-  rep.recurring.filter(function(r){ return !r.inflow; }).forEach(function(r){ qs.push("Is " + r.label + ", " + c$(-r.amount) + " " + r.cadence + ", still the right amount?"); });
-  qs.push("Anything else coming in or going out in the next 13 weeks: taxes, a loan, a big purchase, a bonus?");
+  rep.recurring.filter(function(r){ return r.included; }).forEach(function(r){ qs.push("Is " + r.label + ", " + c$(Math.abs(r.amount)) + " " + r.cadence + (r.inflow ? " coming in" : "") + ", still right?"); });
+  qs.push("Will sales over the next three months be like the last three (about " + c$(R.weeklyIn) + " a week collected)?");
+  qs.push("Anything else coming in or going out: estimated or sales taxes, a credit card balance, a loan, a big purchase, a bonus?");
   o.push('<h3>Questions for the owner</h3><ol id="questions">' + qs.map(function(q){ return "<li>" + esc(q) + "</li>"; }).join("") + '</ol>');
-  o.push('<h3>What was assumed</h3><ul class="assume" id="assumptions"><li>' + esc("Cash to start: " + (known ? c$(rep.opening) : "not known") + (rep.uncleared ? ", after " + c$(rep.uncleared) + " of checks not yet cleared" : "") + ".") + '</li><li>' +
-    esc("Customers pay in order, this many days after the due date: " + rep.customers.map(function(c){ return c.name + " " + c.lateness; }).join("; ") + ".") + '</li><li>' +
-    esc("Bills are paid on the due date" + (rep.vendors.some(function(v){ return v.lateness; }) ? ", except " + rep.vendors.filter(function(v){ return v.lateness; }).map(function(v){ return v.name + " " + v.lateness + " days late"; }).join("; ") : "") + "; past-due bills in week 1.") + '</li><li>' +
-    esc("Recurring: " + (rep.recurring.filter(function(r){ return r.included; }).map(function(r){ return r.label + " " + c$(r.amount) + " " + r.cadence; }).join("; ") || "none") + ".") + '</li>' +
+  o.push('<h3>What was assumed</h3><ul class="assume" id="assumptions"><li>' + esc("Cash to start: " + (known ? c$(rep.opening) + " (bank balance " + (rep.balanceFrom === "typed" ? "typed from the bank" : "from the download") + (rep.uncleared ? ", less " + c$(rep.uncleared) + " of checks not yet cleared" : "") + (rep.inTransit ? ", plus " + c$(rep.inTransit) + " of deposits in transit" : "") + ")" : "not known") + (rep.otherCash ? "; other money the owner can use: " + c$(rep.otherCash) + ", not in the weeks" : "") + ".") + '</li><li>' +
+    esc("Customers pay in order, this many days after the due date: " + rep.customers.map(function(c){ return c.name + " " + c.lateness + (c.typed ? " (typed)" : ""); }).join("; ") + ".") + '</li><li>' +
+    esc("Bills are paid this many days after the due date: " + rep.vendors.map(function(v){ return v.name + " " + v.lateness + (v.typed ? " (typed)" : ""); }).join("; ") + ".") + '</li><li>' +
+    esc("Recurring: " + (rep.recurring.filter(function(r){ return r.included; }).map(function(r){ return r.label + " " + c$(r.amount) + " " + r.cadence; }).join("; ") || "none") + ".") + '</li><li>' +
+    esc("New sales: " + (R.typedIn ? c$(rep.weeks[0].newIn) + " a week (typed)" : "at the recent rate, " + c$(R.weeklyIn) + " a week" + (R.daysToCollect != null ? " from about " + R.daysToCollect + " days out" : "")) + ". New purchases: " + (R.typedOut ? c$(-rep.weeks[0].newOut) + " a week (typed)" : "at the recent rate, " + c$(R.weeklyOut) + " a week" + (R.daysToPay != null ? " from about " + R.daysToPay + " days out" : "")) + ".") + '</li>' +
+    (rep.others.length ? '<li>' + esc("Items you typed: " + rep.others.map(function(x){ return dateOf(x.date) + " " + (x.desc || "item") + " " + c$(x.amount) + (x.counted ? "" : " (after week 13, not in the weeks)"); }).join("; ") + ".") + '</li>' : "") +
     (rep.doubtful ? '<li>' + esc("Not counted: " + c$(rep.doubtful) + " more than 90 days past due.") + '</li>' : "") + (rep.afterIn || rep.afterOut ? '<li>' + esc("After week 13: " + c$(rep.afterIn) + " in, " + c$(-rep.afterOut) + " out.") + '</li>' : "") + '</ul>');
   o.push('<p class="foot">Made by “Will the cash last?” version 1.0.0, on this computer. The files were read here and not sent anywhere. Arithmetic is done in whole cents. A forecast, not a promise: the page proposes the timing; you decide it.</p>');
   return o.join("");
 }
-function badMsg(id){ return bad[id] ? '<span class="bad-input" role="alert">' + (id === "start-date" ? "Not a date. Type it like 12/1/2026." : id === "others" ? "A line in 3d needs a date and an amount." : "Not a number. Type digits, like 12,345.67.") + '</span>' : ""; }
-function opts(){ return { bankEnd: state.bankEnd, start: state.start, uncleared: state.uncleared, cushion: state.cushion, arLate: state.arLate, apLate: state.apLate, include: state.include, leaveOut: state.leaveOut, others: state.others }; }
+function badMsg(id){ return bad[id] ? '<span class="bad-input" role="alert">' + (id === "start-date" ? "Not a date. Type it like 12/1/2026." : "Not a number. Type digits, like 12,345.67.") + '</span>' : ""; }
+function opts(){ return { bankEnd: state.bankEnd, start: state.start, uncleared: state.uncleared, inTransit: state.inTransit, cushion: state.cushion, otherCash: state.otherCash, arLate: state.arLate, apLate: state.apLate,
+  include: state.include, leaveOut: state.leaveOut, putBack: state.putBack, others: state.others, newIn: state.newIn, newOut: state.newOut }; }
 function readMoney(id){ var v = ($(id) || {}).value || ""; if (!v.trim()) { delete bad[id]; return null; } var c = parseAmount(v); if (c == null || isNaN(c)) { bad[id] = 1; return undefined; } delete bad[id]; return c; }
+function dateNoYear(s, start){ var k = s.match(/^(\d{1,2})\/(\d{1,2})$/); if (!k) return parseDay(s); var y = ymd(start).y, d = okDay(y, +k[1], +k[2]); if (d != null && d < start) d = okDay(y + 1, +k[1], +k[2]); return d; }
 function readTyped(){
-  var a = readMoney("bank-end"); if (a !== undefined) state.bankEnd = a;
-  var u = readMoney("uncleared"); if (u !== undefined) state.uncleared = u;
-  var c = readMoney("cushion"); if (c !== undefined) state.cushion = c;
+  [["bank-end", "bankEnd"], ["uncleared", "uncleared"], ["in-transit", "inTransit"], ["cushion", "cushion"], ["other-cash", "otherCash"], ["new-in", "newIn"], ["new-out", "newOut"]].forEach(function(f){
+    if (!$(f[0])) return; var v = readMoney(f[0]); if (v !== undefined) state[f[1]] = v; });
   var t = ($("start-date").value || "").trim(), d = t ? parseDay(t) : null;
   if (t && d == null) bad["start-date"] = 1; else { delete bad["start-date"]; state.start = d; state.startText = t; }
   ["ar", "ap"].forEach(function(side){ var m = {}, k = side === "ar" ? "arLate" : "apLate", cur = current[side === "ar" ? "customers" : "vendors"];
     Array.prototype.forEach.call(document.querySelectorAll('input.late[data-side="' + side + '"]'), function(x){ var p = x.getAttribute("data-party"), n = parseInt(x.value, 10), was = cur.filter(function(c){ return c.name === p; })[0];
       if (!isNaN(n) && n >= 0 && was && (was.typed || n !== was.estimated)) m[p] = n; });
     state[k] = m; });
-  var oth = [], text = [], miss = false;
-  for (var i = 0; i < 4; i++) { var dd = (document.querySelector('.oth-date[data-i="' + i + '"]') || {}).value || "", de = (document.querySelector('.oth-desc[data-i="' + i + '"]') || {}).value || "", am = (document.querySelector('.oth-amt[data-i="' + i + '"]') || {}).value || "";
-    text.push({ date: dd, desc: de, amt: am }); if (!dd.trim() && !am.trim()) continue;
-    var dn = parseDay(dd.trim()), ac = parseAmount(am); if (dn == null || ac == null || isNaN(ac)) { miss = true; continue; } oth.push({ date: dn, desc: de.trim(), amount: ac }); }
-  if (miss) bad.others = 1; else delete bad.others;
+  var oth = [], text = [], start = Math.round(Date.parse(current.start) / 86400000);
+  for (var i = 0; i < 4; i++) { var dd = ((document.querySelector('.oth-date[data-i="' + i + '"]') || {}).value || "").trim(), de = ((document.querySelector('.oth-desc[data-i="' + i + '"]') || {}).value || "").trim(), am = ((document.querySelector('.oth-amt[data-i="' + i + '"]') || {}).value || "").trim();
+    text.push({ date: dd, desc: de, amt: am }); delete bad["oth-" + i]; if (!dd && !am && !de) continue;
+    var dn = dd ? dateNoYear(dd, start) : null, ac = parseAmount(am);
+    if (dn == null) { bad["oth-" + i] = "Line " + (i + 1) + ": the date is missing or not a date (type it like 1/15/2027)."; continue; }
+    if (ac == null || isNaN(ac)) { bad["oth-" + i] = "Line " + (i + 1) + ": the amount is missing or not a number."; continue; }
+    if (dn > start + 90) bad["oth-" + i] = "Line " + (i + 1) + ": after week 13, so not in the weeks (kept in the list).";
+    oth.push({ date: dn, desc: de, amount: ac }); }
   state.others = oth; state.othersText = text;
 }
 function setStep(n){
@@ -798,7 +904,7 @@ function onScroll(){
   var left = [];
   if (current.opening == null) left.push("type the bank’s ending balance (step 2)");
   if (!state.readOk) left.push("press “This is right” (step 2)");
-  if (!state.decided) left.push("check the timing and press “Use these” (step 3)");
+  if (!state.decided) left.push("check the timing and press “Update forecast” (step 3)");
   var w = $("where"); if (w) w.textContent = "You are looking at step " + n + " of 4. " + (left.length ? "Still to do: " + left.join("; ") + "." : "Print the forecast in step 4.");
 }
 window.addEventListener("scroll", onScroll);
@@ -811,12 +917,14 @@ function publish(rep){
   var again = function(f){ return function(){ var y = window.scrollY; f(); publish(rerun()); window.scrollTo(0, y); onScroll(); }; };
   if ($("again")) $("again").addEventListener("click", goStart);
   if (!$("apply")) return;
-  var apply = again(function(){ readTyped(); state.decided = true; });
-  Array.prototype.forEach.call(document.querySelectorAll("button.apply"), function(b){ b.addEventListener("click", apply); });
-  Array.prototype.forEach.call(document.querySelectorAll("#step-2-body input, input.late, .others input"), function(x){ x.addEventListener("keydown", function(e){ if (e.key === "Enter") apply(); }); });
-  $("read-ok").addEventListener("click", function(){ state.readOk = true; this.textContent = "✓ Checked: go to step 3"; setStep(3); $("step-3").scrollIntoView(); });
+  var apply = again(function(){ readTyped(); }), apply3 = again(function(){ readTyped(); state.decided = true; });
+  Array.prototype.forEach.call(document.querySelectorAll("button.apply"), function(b){ b.addEventListener("click", b.classList.contains("apply-3") ? apply3 : apply); });
+  Array.prototype.forEach.call(document.querySelectorAll("#step-2-body input"), function(x){ x.addEventListener("keydown", function(e){ if (e.key === "Enter") apply(); }); });
+  Array.prototype.forEach.call(document.querySelectorAll("#step-3-body input:not([type=checkbox])"), function(x){ x.addEventListener("keydown", function(e){ if (e.key === "Enter") apply3(); }); });
+  $("read-ok").addEventListener("click", function(){ if (current.opening == null) return; state.readOk = true; this.textContent = "✓ Checked: go to step 3"; setStep(3); $("step-3").scrollIntoView(); });
   Array.prototype.forEach.call(document.querySelectorAll("input.doubt"), function(x){ x.addEventListener("change", again(function(){ state.include = state.include || {}; state.include[x.getAttribute("data-party")] = x.checked; })); });
-  Array.prototype.forEach.call(document.querySelectorAll("input.rec"), function(x){ x.addEventListener("change", again(function(){ state.leaveOut = state.leaveOut || {}; state.leaveOut[x.getAttribute("data-id")] = !x.checked; })); });
+  Array.prototype.forEach.call(document.querySelectorAll("input.rec"), function(x){ x.addEventListener("change", again(function(){ var id = x.getAttribute("data-id");
+    state.leaveOut = state.leaveOut || {}; state.putBack = state.putBack || {}; state.leaveOut[id] = !x.checked; state.putBack[id] = x.checked; })); });
   $("print").addEventListener("click", function(){ setStep(4); window.print(); });
   onScroll();
 }
@@ -827,6 +935,11 @@ function tryStart(){
   var rep = rerun();
   if (rep.status === "NOT_RECOGNIZED") { window.__report = JSON.parse(JSON.stringify(rep, function(k, v){ return k.charAt(0) === "_" ? undefined : v; })); return showProblem(rep.exceptions[0].message); }
   publish(rep); window.scrollTo(0, 0); onScroll();
+}
+function describe(rows){      // what a dropped file is, for the box
+  var B = readBank(rows); if (!B.notBank) return { kind: "bank", text: "a bank download, " + plural(B.lines.length, "line") };
+  var A = readAging(rows); if (!A.problem) return { kind: A.side, text: (A.side === "ar" ? "an A/R aging (what customers owe)" : "an A/P aging (what the client owes)") + ", " + plural(A.items.length, "item") };
+  return { kind: null, text: A.problem === "SUMMARY_ONLY" ? "an aging summary: the detail is needed" : "not a file I can read" };
 }
 function readFile(f, which){
   if (/\.pdf$/i.test(f.name)) return showProblem("“" + f.name + "” is a PDF. Download or export it as CSV or Excel instead.");
@@ -839,7 +952,11 @@ function readFile(f, which){
       var wb = text ? XLSX.read(new TextDecoder("utf-8").decode(reader.result), { type: "string", raw: true }) : XLSX.read(new Uint8Array(reader.result), { type: "array" });
       var best = null;
       wb.SheetNames.forEach(function(sn){ var rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: null, blankrows: true }); if (!best || rows.length > best.length) best = rows; });
-      files[which] = { name: f.name, rows: best || [] }; $(which + "-got").textContent = "✓ " + f.name; tryStart();
+      files[which] = { name: f.name, rows: best || [] };
+      var d = describe(best || []), fits = which === "bank" ? d.kind === "bank" : d.kind === "ar" || d.kind === "ap";
+      $(which + "-got").textContent = (fits ? "✓ " : "✗ ") + f.name + ": " + d.text + (fits ? "" : which === "bank" ? ". This box needs the bank’s download." : ". This box needs an aging detail.");
+      $(which + "-got").className = "got" + (fits ? "" : " wrong");
+      tryStart();
     } catch (e) { window.__report = { status: "ERROR", message: String(e) }; showProblem("Something in this file stopped me. Nothing was produced. (" + e + ")"); }
   };
   reader.readAsArrayBuffer(f);
