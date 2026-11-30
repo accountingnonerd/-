@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will the cash last?</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#fbfaf7; --panel:#ffffff; --ink:#111418; --muted:#3d4650; --line:#c9cdd2;
+  --accent:#0b4f8a; --accent-ink:#ffffff; --ok:#14692f; --stop:#a4121c; --stop-bg:#fdecec;
+  --care:#7a4a00; --care-bg:#fff4dc; --amber:#d48a00; --red:#c0242f; --bar:#3b77b0; --bar-low:#1c4670;
+}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;font-size:1rem}
+a{color:var(--accent)}
+h1{font-size:2rem;margin:.3em 0}
+h2{font-size:1.5rem;margin:1.2em 0 .4em}
+h3{font-size:1.2rem;margin:1em 0 .3em}
+button{font:inherit;font-size:1rem;padding:.55em 1.1em;border-radius:6px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.secondary{background:#fff;color:var(--accent)}
+button[disabled]{opacity:.5;cursor:not-allowed}
+input[type=text]{font:inherit;font-size:1rem;padding:.35em .5em;border:2px solid #7b848d;border-radius:5px;min-width:7em;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:1.3em;height:1.3em;vertical-align:middle}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px 48px}
+#stepbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:2px solid var(--line)}
+#stepbar ol{list-style:none;margin:0 auto;padding:.4em 16px;display:flex;gap:.5em;max-width:1200px;flex-wrap:wrap}
+#stepbar li{flex:1 1 0;min-width:0}
+#stepbar .st{display:block;padding:.35em .6em;border-radius:6px;color:var(--muted);text-decoration:none;border:2px solid transparent;font-size:.95rem}
+#stepbar .st .who{display:block;font-size:.8rem}
+#stepbar .st.active{border-color:var(--accent);color:var(--ink);background:#eef4fa;font-weight:600}
+#stepbar .st.done .num::after{content:" \2713";color:var(--ok)}
+#stepbar span.st{cursor:default}
+#where{max-width:1200px;margin:0 auto;padding:.2em 16px .4em;font-size:.95rem;color:var(--muted)}
+.drops{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:1em 0}
+.drop{display:block;border:3px dashed #7b848d;border-radius:10px;padding:1.2em;min-height:12em;background:#fff;cursor:pointer}
+.drop.over{border-color:var(--accent);background:#eef4fa}
+.drop .big{font-size:1.35rem;font-weight:700;display:block}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.got{margin-top:.6em;font-weight:600}
+.got.bad{color:var(--stop)}
+.got.good{color:var(--ok)}
+#problem{border:3px solid var(--stop);background:var(--stop-bg);color:var(--stop);padding:.8em 1em;border-radius:8px;font-weight:600;margin:1em 0}
+#stop-banner{border:3px solid var(--stop);background:var(--stop-bg);color:var(--stop);padding:.8em 1em;border-radius:8px;font-weight:600;margin:1em 0}
+#stop-banner p{margin:.3em 0}
+#verdict{font-size:1.35rem;font-weight:700;border-left:8px solid var(--accent);background:#fff;padding:.8em 1em;margin:1em 0}
+#verdict .sub{font-size:1.05rem;font-weight:400;margin-top:.4em}
+.checkfirst{background:var(--care-bg);border:2px solid #e2c48a;border-radius:8px;padding:.6em 1em;margin:1em 0}
+.checkfirst li{margin:.25em 0}
+.lvl-care{color:var(--care);font-weight:700}
+.lvl-info{color:var(--muted);font-weight:700}
+section.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.5em 1.2em 1.2em;margin:1.5em 0;scroll-margin-top:110px}
+.you{display:inline-block;font-size:.85rem;background:#eef4fa;border:1px solid #b8cde2;border-radius:20px;padding:0 .6em;margin-left:.5em;vertical-align:middle;font-weight:400}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#f4f6f8;border-radius:8px;padding:.6em 1em;margin:.5em 0 1em}
+.how h4{margin:.2em 0;font-size:1rem}
+.how p{margin:.2em 0}
+table{border-collapse:collapse;width:100%;margin:.5em 0}
+th,td{border-bottom:1px solid var(--line);padding:.35em .5em;text-align:left;vertical-align:top}
+th{background:#f0f2f4}
+td.num,th.num{text-align:right;white-space:nowrap}
+.note{color:var(--muted);font-size:.9rem}
+.err{color:var(--stop);font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 20px;margin:1em 0}
+.fields label{display:block;font-weight:600}
+.fields input{width:100%}
+.fields .err{display:block;font-size:.9rem}
+.hdrboxes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 20px;margin:1em 0}
+.hdrboxes label{font-weight:600;display:block}
+.hdrboxes input{width:100%}
+.hdrboxes .full{grid-column:1/-1}
+.scrollnote{font-size:.9rem;color:var(--muted)}
+.weekswrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+#weeks{width:auto;min-width:100%}
+#weeks th,#weeks td{white-space:nowrap;text-align:right}
+#weeks th:first-child,#weeks td:first-child{position:sticky;left:0;background:#fff;text-align:left;z-index:1;border-right:2px solid var(--line)}
+#weeks thead th:first-child{background:#f0f2f4}
+#weeks tr.strong td{font-weight:700}
+#weeks td.neg{color:var(--red)}
+#weeks-list{display:none;list-style:none;padding:0}
+#weeks-list li{border:1px solid var(--line);border-radius:8px;padding:.5em .8em;margin:.5em 0;background:#fff}
+.chart svg{width:100%;height:auto;max-height:360px}
+.levers{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.oth{display:grid;grid-template-columns:10em 1fr 10em;gap:8px;margin:.3em 0}
+.oth input{width:100%;min-width:0}
+.print-only{display:none}
+.mainbtn{font-size:1.15rem;padding:.7em 1.4em}
+footer{margin-top:2em;color:var(--muted);font-size:.95rem}
+.tick{color:var(--ok);font-weight:700}
+@media (max-width:700px){
+  html{font-size:18px}
+  .drops{grid-template-columns:1fr}
+  .how,.levers,.hdrboxes{grid-template-columns:1fr}
+  #stepbar ol{flex-wrap:nowrap}
+  #stepbar li{flex:0 0 auto}
+  #stepbar li.cur{flex:1 1 auto}
+  #stepbar .st .lbl,#stepbar .st .who{display:none}
+  #stepbar .st.active .lbl{display:inline}
+  table.cards thead{display:none}
+  table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%}
+  table.cards tr{border:1px solid var(--line);border-radius:8px;margin:.6em 0;padding:.3em .6em;background:#fff}
+  table.cards td{border:none;padding:.2em 0;text-align:left}
+  table.cards td::before{content:attr(data-label) ": ";font-weight:700}
+  .weekswrap,.scrollnote{display:none}
+  #weeks-list{display:block}
+  .oth{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:landscape;margin:12mm}
+  html{font-size:11pt}
+  body{background:#fff}
+  #stepbar,#where,.checkfirst,#step2,#step3,button,.you,.no-print,#start{display:none !important}
+  .print-only{display:block !important}
+  .screen-title{display:none !important}
+  section.step{border:none;padding:0;margin:.5em 0}
+  .weekswrap{overflow:visible;border:none}
+  #weeks{font-size:8.5pt}
+  #weeks th:first-child,#weeks td:first-child{position:static}
+  #weeks-list{display:none !important}
+  .hdrboxes input{border:none;border-bottom:1px solid #000}
+}
+</style>
+</head>
+<body>
+<nav id="stepbar" aria-label="Steps">
+  <ol>
+    <li data-step="1"><a class="st" href="#" id="st1"><span class="num">1</span> <span class="lbl">Give the three files</span><span class="who">you</span></a></li>
+    <li data-step="2"><span class="st" id="st2"><span class="num">2</span> <span class="lbl">Check what was read</span><span class="who">you check</span></span></li>
+    <li data-step="3"><span class="st" id="st3"><span class="num">3</span> <span class="lbl">Decide the timing</span><span class="who">you decide</span></span></li>
+    <li data-step="4"><span class="st" id="st4"><span class="num">4</span> <span class="lbl">Print the forecast</span><span class="who">built from your choices</span></span></li>
+  </ol>
+</nav>
+<div id="where" aria-live="polite"></div>
+
+<main class="wrap">
+<!-- ================= STEP 1: START SCREEN ================= -->
+<div id="start">
+  <p><strong>Step 1 of 4: give the page the bank's download and the two agings, all for the same day.</strong></p>
+  <h1>Will the cash last?</h1>
+  <p>This page reads the bank's download and the A/R and A/P aging details and builds a 13-week cash forecast: when each customer is likely to pay, when the bills will be paid, what recurs in the bank, and the lowest point, with what would close a gap.</p>
+  <div class="drops">
+    <label class="drop" id="drop-bank" for="bank-file">
+      <span class="big">1. The bank's download</span>
+      <span>The operating account, the last three months or more. CSV or Excel. Click or drop the file here.</span>
+      <input type="file" id="bank-file" accept=".csv,.txt,.xlsx,.xls,.xlsm">
+      <div class="got" id="bank-got"></div>
+    </label>
+    <label class="drop" id="drop-ar" for="ar-file">
+      <span class="big">2. What customers owe</span>
+      <span>The A/R aging detail. Click or drop the file here.</span>
+      <input type="file" id="ar-file" accept=".csv,.txt,.xlsx,.xls,.xlsm">
+      <div class="got" id="ar-got"></div>
+    </label>
+    <label class="drop" id="drop-ap" for="ap-file">
+      <span class="big">3. What the client owes</span>
+      <span>The A/P aging detail. Click or drop the file here.</span>
+      <input type="file" id="ap-file" accept=".csv,.txt,.xlsx,.xls,.xlsm">
+      <div class="got" id="ap-got"></div>
+    </label>
+  </div>
+  <div id="problem" role="alert" hidden></div>
+
+  <h2>What files to get</h2>
+  <ul>
+    <li><strong>From the bank:</strong> the operating account's transactions for the last three months or more, up to today, downloaded as CSV or Excel from the bank's website. If the download has no balance column, keep today's balance handy: you will type it in step 2.</li>
+    <li><strong>From the books, as of the bank's last day:</strong> the A/R Aging Detail and the A/P Aging Detail.
+      <ul>
+        <li>QuickBooks Online: Reports, "A/R Aging Detail" and "A/P Aging Detail", set the date, then Export to Excel.</li>
+        <li>QuickBooks Desktop: Reports, Customers &amp; Receivables, "A/R Aging Detail"; Vendors &amp; Payables, "A/P Aging Detail"; then Excel, Create New Worksheet (or save as CSV).</li>
+        <li>Xero: Accounting, Reports, "Aged Receivables Detail" and "Aged Payables Detail", set the date, then Export, Excel.</li>
+      </ul>
+    </li>
+    <li>The <strong>detail</strong>, not the summary: the detail lists each invoice and bill with its due date.</li>
+    <li>Do not edit or sort the files. Give them as they came.</li>
+  </ul>
+  <h2>What happens next</h2>
+  <ol start="2">
+    <li><strong>Check what was read</strong> (you check): the bank's balance, the dates and totals. Type anything that is missing.</li>
+    <li><strong>Decide the timing</strong> (you decide): how late each customer pays, when the bills will be paid, what recurs in the bank, anything else you know about.</li>
+    <li><strong>Print the forecast</strong> (built from your choices): the 13 weeks, the low point, what would close a gap, and the questions for the owner.</li>
+  </ol>
+  <h2>Where your data goes: nowhere</h2>
+  <p>The files are read by this page, in this browser, on this computer. Nothing is uploaded or sent anywhere.</p>
+  <h2>The page proposes; you decide.</h2>
+  <p>Every assumption is on the screen and you can change it.</p>
+  <footer>Version 1.0.0.</footer>
+</div>
+
+<!-- ================= FORECAST VIEW ================= -->
+<div id="fview" hidden>
+  <div id="head">
+    <h1 class="screen-title">Will the cash last?</h1>
+    <h1 class="print-only" id="print-title"></h1>
+    <p id="weeks-from"></p>
+    <p id="file-names" class="note"></p>
+    <div class="hdrboxes">
+      <div class="full"><label for="h-client">Client</label><input type="text" id="h-client"></div>
+      <div><label for="h-ref">Workpaper ref.</label><input type="text" id="h-ref"></div>
+      <div><label for="h-prep">Prepared by</label><input type="text" id="h-prep"></div>
+      <div><label for="h-prepon">Prepared on</label><input type="text" id="h-prepon"></div>
+      <div><label for="h-rev">Reviewed by</label><input type="text" id="h-rev"></div>
+      <div><label for="h-revon">Reviewed on</label><input type="text" id="h-revon"></div>
+    </div>
+  </div>
+  <div id="verdict"></div>
+  <div id="stop-banner" hidden></div>
+  <div class="checkfirst" id="checkfirst"></div>
+
+  <section class="step" id="step2" data-step="2">
+    <h2>Step 2. Check what was read <span class="you">you check</span></h2>
+    <div class="how">
+      <div><h4>What this is for</h4><p>Make sure the page read the right files, the right dates and the right cash before anything is forecast.</p></div>
+      <div><h4>What to do</h4><p>Compare the table with the files. Type the bank's ending balance if it is missing, and anything not yet in the bank. Then press "This is right".</p></div>
+    </div>
+    <table class="cards" id="readtable"></table>
+    <div class="fields">
+      <div><label for="bank-end">Bank ending balance</label><input type="text" id="bank-end" inputmode="decimal"><span class="err" data-err="bank-end"></span></div>
+      <div><label for="uncleared">Checks written, not yet cleared</label><input type="text" id="uncleared" inputmode="decimal"><span class="err" data-err="uncleared"></span></div>
+      <div><label for="in-transit">Deposits made, not yet in the bank</label><input type="text" id="in-transit" inputmode="decimal"><span class="err" data-err="in-transit"></span></div>
+      <div><label for="cushion">Cushion: the least cash she wants to keep</label><input type="text" id="cushion" inputmode="decimal"><span class="err" data-err="cushion"></span></div>
+      <div><label for="other-cash">Other money the owner can use (savings, unused line of credit)</label><input type="text" id="other-cash" inputmode="decimal"><span class="err" data-err="other-cash"></span></div>
+      <div><label for="start-date">Week 1 starts (if not the day after the bank's last line)</label><input type="text" id="start-date"><span class="err" data-err="start-date"></span></div>
+    </div>
+    <p><button id="apply" type="button">Update forecast</button></p>
+    <p><button id="read-ok" type="button" class="secondary" disabled>This is right: go to step 3</button></p>
+  </section>
+
+  <section class="step" id="step3" data-step="3">
+    <h2>Step 3. Decide the timing <span class="you">you decide</span></h2>
+    <div class="how">
+      <div><h4>What this is for</h4><p>The forecast is only as good as the timing. The page proposes it from the agings and the bank's history; you know the client.</p></div>
+      <div><h4>What to do</h4><p>Change any number of days late, untick anything that no longer recurs, add what you know about, then press "Update forecast".</p></div>
+    </div>
+    <h3>3a. Customers: when will they pay?</h3>
+    <p>Each customer is expected to pay as late as it has been paying: the amount-weighted middle of how many days past due its invoices from 1 to 90 days past due are, leaving out small ones (under 10% of what it owes). Invoices more than 90 days past due are not counted unless you tick "count it". Nothing is expected before week 1, nor before week 2 for invoices 31 to 60 days past due, nor before week 3 for older ones. Type another number of days to change it.</p>
+    <div id="cust-wrap"></div>
+    <h3>3b. Bills: when will the client pay?</h3>
+    <p>Each vendor is expected to be paid as late as the client has been paying it, worked out the same way. Bills already past that fall in week 1.</p>
+    <div id="vend-wrap"></div>
+    <p><button type="button" class="apply">Update forecast</button></p>
+    <h3>3c. What recurs in the bank</h3>
+    <p>Payments and deposits that came on a steady schedule in the bank's history. Ticked items are in the forecast. Ticking or unticking reworks the forecast at once.</p>
+    <div id="rec-wrap"></div>
+    <div id="repeat-wrap"></div>
+    <p id="fin-line"></p>
+    <h3>3d. Anything else you know about</h3>
+    <p>A tax payment, a loan coming in, equipment to buy. Money in positive, money out with a minus sign.</p>
+    <div id="oth-rows"></div>
+    <div id="oth-msgs"></div>
+    <h3>3e. New sales and purchases</h3>
+    <p id="rates-words"></p>
+    <div class="fields">
+      <div><label for="new-in">New sales collected per week (empty = the recent rate; 0 = leave out)</label><input type="text" id="new-in" inputmode="decimal"><span class="err" data-err="new-in"></span></div>
+      <div><label for="new-out">New purchases paid per week (empty = the recent rate; 0 = leave out)</label><input type="text" id="new-out" inputmode="decimal"><span class="err" data-err="new-out"></span></div>
+    </div>
+    <p><button type="button" class="apply">Update forecast</button></p>
+  </section>
+
+  <section class="step" id="step4" data-step="4">
+    <h2>Step 4. The forecast <span class="you">built from your choices</span></h2>
+    <p class="no-print"><button id="print" type="button" class="mainbtn">Print or save as PDF</button> &nbsp; <a href="#" id="startover-link">Start over with other files</a></p>
+    <div class="chart" id="chart"></div>
+    <p class="scrollnote">The table scrolls sideways; the row names stay in view.</p>
+    <div class="weekswrap"><table id="weeks"></table></div>
+    <ul id="weeks-list"></ul>
+    <div id="levers"></div>
+    <h3>Questions for the owner</h3>
+    <ol id="questions"></ol>
+    <h3>What was assumed</h3>
+    <ul id="assumed"></ul>
+    <footer>Made by "Will the cash last?" version 1.0.0, on this computer. The files were read here and not sent anywhere. Arithmetic is done in whole cents. A forecast, not a promise: the page proposes the timing; you decide it.</footer>
+  </section>
+</div>
+</main>
+
+<script>
+"use strict";
+(function () {
+const VERSION = "1.0.0";
+window.__report = undefined;
+
+/* ====================== small helpers ====================== */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cellStr = (v) => (v === null || v === undefined ? "" : String(v).trim());
+const lc = (v) => cellStr(v).toLowerCase();
+const isBlank = (r) => !r || r.every((c) => cellStr(c) === "");
+const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x), 0);
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const roundDiv = (a, b) => { // half up, b > 0
+  if (b <= 0) return 0;
+  return Math.floor((2 * a + b) / (2 * b));
+};
+
+/* ====================== days ====================== */
+function dayOf(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+function ymd(day) { const t = new Date(day * 86400000); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
+function lastDay(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+function dow(day) { return ((day % 7) + 7 + 4) % 7; } // 0 Sunday
+function iso(day) { if (day == null) return null; const t = ymd(day); return t.y + "-" + String(t.m).padStart(2, "0") + "-" + String(t.d).padStart(2, "0"); }
+function fd(day) { if (day == null) return ""; const t = ymd(day); return t.m + "/" + t.d + "/" + t.y; }
+function validYMD(y, m, d) { return m >= 1 && m <= 12 && d >= 1 && d <= lastDay(y, m); }
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+function monthNum(w) {
+  w = w.toLowerCase().replace(/\.$/, "");
+  for (let i = 0; i < 12; i++) { const f = MONTHS[i]; if (w === f || w === f.slice(0, 3) || (i === 8 && w === "sept")) return i + 1; }
+  return 0;
+}
+function parseDate(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "number") { if (isFinite(v) && v >= 20000 && v <= 80000) return Math.floor(v) - 25569; return null; }
+  if (v instanceof Date) return isNaN(v) ? null : dayOf(v.getFullYear(), v.getMonth() + 1, v.getDate());
+  const s = String(v).trim();
+  if (!s) return null;
+  let m, y, mo, d;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ][\d:.]+Z?)?$/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})(?: [\d:]+(?: ?[AaPp][Mm])?)?$/))) { mo = +m[1]; d = +m[2]; y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})[ -]([A-Za-z]+\.?)[ -](\d{4})$/))) { d = +m[1]; mo = monthNum(m[2]); y = +m[3]; }
+  else if ((m = s.match(/^([A-Za-z]+\.?) (\d{1,2}),? (\d{4})$/))) { mo = monthNum(m[1]); d = +m[2]; y = +m[3]; }
+  else return null;
+  if (!mo || !validYMD(y, mo, d)) return null;
+  return dayOf(y, mo, d);
+}
+
+/* ====================== money ====================== */
+function decToCents(s) {
+  const p = s.split(".");
+  const i = p[0] === "" ? 0 : Number(p[0]);
+  const f = p[1] || "";
+  let c = i * 100 + Number((f + "00").slice(0, 2));
+  if (f.length > 2 && f.charCodeAt(2) >= 53) c += 1;
+  return c;
+}
+function roundCents(n) { return Math.round(Number((n * 100).toFixed(6))); }
+// returns integer cents, null for "no amount", NaN for unreadable
+function parseAmount(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "number") return isFinite(v) ? roundCents(v) : NaN;
+  if (typeof v === "boolean") return NaN;
+  let s = String(v).replace(/−/g, "-").trim();
+  if (s === "" || s === "-" || s === "–" || s === "—") return null;
+  s = s.replace(/^(USD|US\$)\s*/i, "");
+  let neg = false;
+  const m = s.match(/^(.*?)\s*(CR|DR)$/i);
+  if (m) { s = m[1].trim(); if (m[2].toUpperCase() === "DR") neg = true; }
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1).trim(); }
+  if (/-$/.test(s)) { neg = true; s = s.slice(0, -1).trim(); }
+  s = s.replace(/[$,\s]/g, "");
+  if (s.startsWith("-")) { neg = true; s = s.slice(1); }
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+  const c = decToCents(s);
+  return neg ? -c : c;
+}
+const isAmt = (c) => typeof c === "number" && !Number.isNaN(c);
+function money(c) {
+  if (c == null || Number.isNaN(c)) return "";
+  const neg = c < 0; const a = Math.abs(c);
+  const d = Math.floor(a / 100), r = a % 100;
+  return (neg ? "-$" : "$") + d.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + String(r).padStart(2, "0");
+}
+const dol = (c) => (c == null ? null : c / 100);
+
+/* ====================== reading files ====================== */
+function extOf(name) { const m = /\.([^.]+)$/.exec(name || ""); return m ? m[1].toLowerCase() : ""; }
+function readRows(file) {
+  return new Promise((resolve, reject) => {
+    const ext = extOf(file.name);
+    if (ext === "pdf") { reject(new UserError(file.name + " is a PDF. Download or export it as CSV or Excel instead.")); return; }
+    if (!["xlsx", "xlsm", "xls", "csv", "txt"].includes(ext)) { reject(new UserError(file.name + " is not an Excel or CSV file.")); return; }
+    const fr = new FileReader();
+    fr.onerror = () => reject(new UserError("Could not read " + file.name + "."));
+    fr.onload = () => {
+      try {
+        if (typeof XLSX === "undefined") throw new Error("The spreadsheet reader did not load. Check the internet connection and open the page again.");
+        let wb;
+        if (ext === "csv" || ext === "txt") {
+          const text = new TextDecoder("utf-8").decode(new Uint8Array(fr.result));
+          wb = XLSX.read(text, { type: "string", raw: true });
+        } else {
+          wb = XLSX.read(new Uint8Array(fr.result), { type: "array" });
+        }
+        let best = null;
+        for (const n of wb.SheetNames) {
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null, blankrows: true });
+          if (!best || rows.length > best.length) best = rows;
+        }
+        resolve(best || []);
+      } catch (e) { reject(e); }
+    };
+    fr.readAsArrayBuffer(file);
+  });
+}
+function UserError(msg) { this.message = msg; this.user = true; }
+
+/* ====================== the bank's download ====================== */
+const DATE_H = ["date", "posting date", "post date", "posted date", "transaction date", "effective date"];
+const DEBIT_H = ["debit", "debits", "withdrawal", "withdrawals", "withdrawal amount", "payments", "money out", "debit amount"];
+const CREDIT_H = ["credit", "credits", "deposit", "deposits", "deposit amount", "money in", "credit amount"];
+const DESC_H = ["description", "transaction", "transaction description", "memo", "payee", "name", "details"];
+const CHECK_H = ["check or slip #", "check number", "check no.", "check no", "check #", "chk #", "check", "serial number"];
+const BAL_H = ["balance", "running bal.", "running balance", "ledger balance", "available balance"];
+const STATUS_H = ["status", "transaction status"];
+const BOOKS_T = ["general ledger", "account transactions", "transaction detail", "trial balance", "profit and loss", "profit & loss", "balance sheet"];
+const BOOKS_H = ["num", "split", "transaction type", "memo/description", "contact", "source"];
+const NOT_BANK = "This is not a bank download I can read. I need the transactions downloaded from the bank's website: a date, a description and an amount (or withdrawals and deposits) on each line.";
+
+function titleLines(rows) { return rows.map((r) => (r || []).map(cellStr).filter((x) => x !== "").join(" ")).filter((x) => x !== ""); }
+function findDateAfterAsOf(text) {
+  const m = /\bas\s+(?:of|at)\s+(.+)$/i.exec(text);
+  if (!m) return null;
+  const rest = m[1].trim();
+  const pats = [/^[A-Za-z]+\.? \d{1,2},? \d{4}/, /^\d{1,2}[ -][A-Za-z]+\.?[ -]\d{4}/, /^\d{1,2}\/\d{1,2}\/(?:\d{4}|\d{2})/, /^\d{4}-\d{1,2}-\d{1,2}/];
+  for (const p of pats) { const x = p.exec(rest); if (x) { const d = parseDate(x[0]); if (d != null) return d; } }
+  const n = Number(rest.split(/\s+/)[0]);
+  if (isFinite(n)) return parseDate(n);
+  return null;
+}
+
+function readBank(rows) {
+  const out = { ok: false };
+  let head = -1;
+  for (let i = 0; i < Math.min(15, rows.length); i++) {
+    const cells = (rows[i] || []).map(lc); const has = (h) => cells.includes(h);
+    if (DATE_H.some(has) && (has("amount") || (DEBIT_H.some(has) && CREDIT_H.some(has)))) { head = i; break; }
+  }
+  const titles = titleLines(head >= 0 ? rows.slice(0, head) : rows.slice(0, 12));
+  const tl = titles.join("\n").toLowerCase();
+  let books = BOOKS_T.some((t) => tl.includes(t));
+  if (head >= 0) { const cells = rows[head].map(lc); if (BOOKS_H.some((h) => cells.includes(h))) books = true; }
+  if (books) { out.problem = "This looks like a report from the books, not the bank's download."; out.books = true; return out; }
+
+  let sumBegin = null, sumEnd = null, stmtEnd = null;
+  if (head >= 0) {
+    for (let i = 0; i < head; i++) {
+      const r = rows[i] || []; const text = r.map(cellStr).filter((x) => x).join(" "); const t = text.toLowerCase();
+      const amts = r.map((c) => (typeof c === "number" || /\d/.test(cellStr(c)) ? parseAmount(c) : null)).filter(isAmt);
+      if (t.includes("beginning balance") && amts.length && sumBegin == null) sumBegin = amts[amts.length - 1];
+      if (t.includes("ending balance")) {
+        if (amts.length && sumEnd == null) sumEnd = amts[amts.length - 1];
+        const d = findDateAfterAsOf(text); if (d != null) stmtEnd = d;
+      }
+    }
+  }
+
+  let layout, dateC, amtC = -1, debC = -1, credC = -1, descC = -1, chkC = -1, balC = -1, statC = -1, first, headerless = false;
+  if (head >= 0) {
+    const cells = rows[head].map(lc);
+    const col = (list) => { for (const h of list) { const i = cells.indexOf(h); if (i >= 0) return i; } return -1; };
+    dateC = col(DATE_H); amtC = cells.indexOf("amount");
+    if (amtC < 0) { debC = col(DEBIT_H); credC = col(CREDIT_H); }
+    descC = col(DESC_H);
+    if (descC >= 0 && cells[descC] === "details" && cells.includes("description")) descC = cells.indexOf("description");
+    chkC = col(CHECK_H); balC = col(BAL_H); statC = col(STATUS_H);
+    layout = amtC >= 0 ? "date, description, amount" : "withdrawals and deposits columns";
+    first = head + 1;
+  } else {
+    const r0 = rows[0] || [];
+    if (parseDate(r0[0]) != null && isAmt(parseAmount(r0[1]))) {
+      headerless = true; layout = "no heading row"; dateC = 0; amtC = 1; chkC = 3; first = 0;
+    } else { out.problem = NOT_BANK; return out; }
+  }
+
+  const lines = [], unread = []; let pending = 0, rowBegin = null;
+  for (let i = first; i < rows.length; i++) {
+    const r = rows[i] || [];
+    if (isBlank(r)) continue;
+    const rowNo = i + 1;
+    const d = parseDate(r[dateC]);
+    if (d == null) { if (/\d/.test(cellStr(r[dateC]))) unread.push(rowNo); continue; }
+    if (statC >= 0 && lc(r[statC]).includes("pending")) { pending++; continue; }
+    let amt;
+    if (amtC >= 0) amt = parseAmount(r[amtC]);
+    else {
+      const de = parseAmount(r[debC]), cr = parseAmount(r[credC]);
+      if (Number.isNaN(de) || Number.isNaN(cr)) amt = NaN;
+      else if (de) amt = -Math.abs(de);
+      else if (cr) amt = Math.abs(cr);
+      else amt = null;
+    }
+    if (Number.isNaN(amt)) { unread.push(rowNo); continue; }
+    let desc = "";
+    if (headerless) {
+      for (let j = r.length - 1; j >= 2; j--) {
+        const c = cellStr(r[j]);
+        if (!c || c === "*") continue;
+        if (j === 3 && /^\d+$/.test(c)) continue;
+        desc = c; break;
+      }
+    } else if (descC >= 0) desc = cellStr(r[descC]);
+    let bal = balC >= 0 ? parseAmount(r[balC]) : null;
+    if (!isAmt(bal)) bal = null;
+    if (amt == null) {
+      if (/beginning balance/i.test(desc) && bal != null && rowBegin == null) rowBegin = bal;
+      continue;
+    }
+    let chk = chkC >= 0 ? cellStr(r[chkC]) : "";
+    if (!/^\d{1,8}$/.test(chk)) chk = "";
+    lines.push({ row: rowNo, date: d, desc, check: chk, amount: amt, balance: bal });
+  }
+  if (!lines.length) { out.problem = NOT_BANK; return out; }
+  if (lines[0].date > lines[lines.length - 1].date) { lines.reverse(); layout += ", newest first"; }
+
+  const fileBegin = sumBegin != null ? sumBegin : rowBegin;
+  let begin = fileBegin, ending = sumEnd, gap = null;
+  const total = sum(lines, (l) => l.amount);
+  const allBal = lines.every((l) => l.balance != null);
+  if (allBal) {
+    const days = [];
+    for (const l of lines) { const last = days[days.length - 1]; if (last && last.date === l.date) last.lines.push(l); else days.push({ date: l.date, lines: [l] }); }
+    for (const d of days) d.total = sum(d.lines, (l) => l.amount);
+    const run = (b) => {
+      let r = b, g = null;
+      for (const d of days) {
+        r += d.total;
+        if (!d.lines.some((l) => l.balance === r)) { if (!g) g = { date: d.date, row: d.lines[0].row }; r = d.lines[d.lines.length - 1].balance; }
+      }
+      return { end: r, gap: g };
+    };
+    let res;
+    if (begin != null) res = run(begin);
+    else {
+      const cands = days[0].lines.slice().reverse().map((l) => l.balance - days[0].total);
+      let pick = null;
+      for (const c of cands) { const t = run(c); if (!t.gap) { pick = { b: c, t }; break; } }
+      if (!pick) pick = { b: cands[0], t: run(cands[0]) };
+      begin = pick.b; res = pick.t;
+    }
+    gap = res.gap;
+    if (ending == null) ending = res.end;
+  } else if (ending == null && begin != null) {
+    ending = begin + total;
+  }
+  const disagree = fileBegin != null && sumEnd != null && !gap && fileBegin + total !== sumEnd;
+  Object.assign(out, {
+    ok: true, layout, lines, unread, pending, begin, ending, endingFromFile: ending != null, gap, disagree, stmtEnd,
+    from: Math.min(...lines.map((l) => l.date)), to: Math.max(...lines.map((l) => l.date)),
+  });
+  return out;
+}
+
+/* ====================== agings ====================== */
+const BUCKETS = ["current", "1 - 30", "1-30", "31 - 60", "older", "91 and over", "> 90"];
+const SUMMARY_MSG = "This is an aging summary: totals by name, with no invoices or bills in it. I need the aging detail, which lists each one with its due date. Export the A/R Aging Detail and the A/P Aging Detail instead.";
+const NOT_AGING = "This is not an aging detail I know. I read the A/R and A/P Aging Detail from QuickBooks Online and QuickBooks Desktop, and Xero's Aged Receivables and Aged Payables Detail.";
+function readAging(rows) {
+  const out = { ok: false };
+  let head = -1, layout = null, summary = false;
+  for (let i = 0; i < Math.min(20, rows.length); i++) {
+    const cells = (rows[i] || []).map(lc); const has = (h) => cells.includes(h);
+    if (has("transaction type") && has("num") && has("open balance")) { head = i; layout = "qbo"; break; }
+    if (has("type") && has("num") && has("open balance") && (has("name") || has("customer") || has("vendor"))) { head = i; layout = "desktop"; break; }
+    if (has("invoice number") && has("due date") && has("total")) { head = i; layout = "xero"; break; }
+    if (BUCKETS.some(has) && has("total") && !has("num") && !has("invoice number")) { summary = true; break; }
+  }
+  const titles = titleLines(head >= 0 ? rows.slice(0, head) : rows.slice(0, 12));
+  const tl = titles.join("\n").toLowerCase();
+  if (summary || (head < 0 && ["aging summary", "aged receivables summary", "aged payables summary"].some((t) => tl.includes(t)))) {
+    out.code = "SUMMARY_ONLY"; out.problem = SUMMARY_MSG; return out;
+  }
+  if (head < 0) { out.code = "NOT_RECOGNIZED"; out.problem = NOT_AGING; return out; }
+  const cells = rows[head].map(lc);
+  const ci = (h) => cells.indexOf(h);
+  const typeC = layout === "qbo" ? ci("transaction type") : layout === "desktop" ? ci("type") : -1;
+  const dateC = layout === "xero" ? ci("invoice date") : ci("date");
+  const numC = layout === "xero" ? ci("invoice number") : ci("num");
+  const dueC = ci("due date");
+  const amtC = layout === "xero" ? ci("total") : ci("open balance");
+  let partyC = -1;
+  if (layout !== "xero") partyC = ci("customer") >= 0 ? ci("customer") : ci("vendor") >= 0 ? ci("vendor") : ci("name");
+  const items = []; let contact = "";
+  for (let i = head + 1; i < rows.length; i++) {
+    const r = rows[i] || [];
+    if (isBlank(r)) continue;
+    const f = lc(r[0]);
+    if (f === "total") break;
+    if (f.startsWith("total ")) continue;
+    const date = dateC >= 0 ? parseDate(r[dateC]) : null;
+    if (date == null) {
+      if (layout === "xero" && cellStr(r[0]) !== "" && r.slice(1).every((c) => cellStr(c) === "")) contact = cellStr(r[0]);
+      continue;
+    }
+    const amt = parseAmount(r[amtC]);
+    if (!isAmt(amt) || amt === 0) continue;
+    let due = dueC >= 0 ? parseDate(r[dueC]) : null;
+    if (due == null) due = date;
+    const party = layout === "xero" ? contact : cellStr(r[partyC]);
+    items.push({ row: i + 1, party, num: cellStr(r[numC]), date, due, amount: amt, type: typeC >= 0 ? cellStr(r[typeC]) : "" });
+  }
+  // side
+  let side = null;
+  const AP_T = ["a/p aging", "accounts payable", "aged payables", "payables"], AR_T = ["a/r aging", "accounts receivable", "aged receivables", "receivables"];
+  if (AP_T.some((t) => tl.includes(t)) || cells.includes("vendor") || cells.includes("supplier")) side = "ap";
+  else if (AR_T.some((t) => tl.includes(t)) || cells.includes("customer")) side = "ar";
+  else if (items.some((x) => /bill/i.test(x.type))) side = "ap";
+  else if (items.some((x) => /invoice|payment|credit memo/i.test(x.type))) side = "ar";
+  if (!side) { out.code = "NOT_RECOGNIZED"; out.problem = "I cannot tell whether this aging is of customers (A/R) or vendors (A/P)."; return out; }
+  let asOf = null;
+  for (const t of titles) { const d = findDateAfterAsOf(t); if (d != null) { asOf = d; break; } }
+  let company = "";
+  for (const t of titles) { const x = t.toLowerCase(); if (!["aging", "aged", "as of", "as at", "ageing", "basis"].some((w) => x.includes(w))) { company = t; break; } }
+  Object.assign(out, { ok: true, layout, side, items, asOf, company, total: sum(items, (x) => x.amount) });
+  return out;
+}
+
+/* ====================== the forecast ====================== */
+const STOP = new Set("ach debit credit pos purchase payment pmt online transfer xfer id ref web ppd ccd co entry descr card des indn the recurring autopay inc llc epay bill".split(" "));
+const GENERIC = new Set(["deposit", "check", "mobile deposit", "withdrawal", "atm withdrawal", "counter deposit", "remote deposit"]);
+function wordsOf(s) { return String(s || "").toLowerCase().replace(/[^a-z]+/g, " ").trim().split(" ").filter((w) => w); }
+function keyOf(desc) { return wordsOf(desc).filter((w) => w.length > 1 && !STOP.has(w)).slice(0, 3).join(" "); }
+function nameWords(s) { return wordsOf(s).filter((w) => w.length >= 3 && !STOP.has(w)); }
+const isGeneric = (k) => !k || GENERIC.has(k) || k.startsWith("check ") || k.startsWith("deposit ");
+const FIN_RE = /(?<![a-z])(transfer|xfer|sweep|savings|sav|loc|line of credit|advance|draw|proceeds|owner contribution|capital contribution)(?![a-z])/;
+const isFinancing = (desc) => FIN_RE.test(String(desc || "").toLowerCase());
+const PAYROLL_RE = /payroll|adp|gusto|paychex|wages|salar/;
+const CADENCES = [
+  { name: "weekly", lo: 5, hi: 9, days: 7, min: 3 },
+  { name: "every two weeks", lo: 13, hi: 15, days: 14, min: 3 },
+  { name: "twice a month", lo: 11, hi: 20, days: 15, min: 4, semi: true },
+  { name: "monthly", lo: 26, hi: 35, days: 30, min: 3 },
+];
+function semiOK(day) { const t = ymd(day); const L = lastDay(t.y, t.m); return (t.d >= 11 && t.d <= 15) || (t.d >= L - 4 && t.d <= L); }
+function buildChain(ls, c) {
+  let i = ls.length - 1;
+  if (c.semi && !semiOK(ls[i].date)) return [ls[i]];
+  const chain = [ls[i]];
+  for (;;) {
+    let f = -1;
+    for (let j = i - 1; j >= 0; j--) {
+      const g = ls[i].date - ls[j].date;
+      if (g > c.hi) break;
+      if (g >= c.lo && (!c.semi || semiOK(ls[j].date))) { f = j; break; }
+    }
+    if (f < 0) break;
+    chain.push(ls[f]); i = f;
+  }
+  return chain; // newest first
+}
+function median3ok(chain, inflow) {
+  const a = chain.slice(0, 3).map((l) => Math.abs(l.amount));
+  const s = a.slice().sort((x, y) => x - y); const med = s[1];
+  const tol = inflow ? 50 : 25;
+  return a.every((x) => Math.abs(x - med) * 100 <= tol * med);
+}
+const CAPS = { sba: "SBA", irs: "IRS", adp: "ADP", loc: "LOC", usa: "USA", llc: "LLC", ach: "ACH" };
+function labelOf(key) {
+  const words = key.split(" ").filter((w) => w);
+  const base = words.map((w) => CAPS[w] || w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  if (/payroll|tax|rent|lease|loan|insurance|deposit/.test(key)) return base;
+  const has = (re) => re.test(key);
+  if (has(/adp|gusto|paychex|wages|salar/)) return "Payroll (" + base + ")";
+  if (has(/eftps|irs|internal revenue/)) return "Payroll taxes (" + base + ")";
+  if (has(/propert|realty/)) return "Rent (" + base + ")";
+  if (has(/\bsba\b|mortgage|\bnote\b/)) return "Loan (" + base + ")";
+  if (has(/insur|geico|hartford|allstate|progressive|state farm|assurance/)) return "Insurance (" + base + ")";
+  if (has(/merchant|bankcard|square|stripe|card/)) return "Card deposits (" + base + ")";
+  return base;
+}
+function analyseBank(bank) {
+  const lines = bank.lines.map((l) => Object.assign({}, l, { key: keyOf(l.desc), fin: isFinancing(l.desc) }));
+  const groups = new Map();
+  for (const l of lines) {
+    if (l.fin || l.amount === 0 || isGeneric(l.key)) continue;
+    const g = (l.amount > 0 ? "in|" : "out|") + l.key;
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(l);
+  }
+  const rec = [], repeating = [], inChain = new Set();
+  for (const [g, ls0] of groups) {
+    const ls = ls0.slice().sort((a, b) => a.date - b.date);
+    const inflow = g.startsWith("in|"); const key = g.slice(g.indexOf("|") + 1);
+    let found = null;
+    for (const c of CADENCES) {
+      const chain = buildChain(ls, c);
+      if (chain.length >= c.min && median3ok(chain, inflow)) { found = { c, chain }; break; }
+    }
+    if (found) {
+      const chain = found.chain; let amount;
+      if (!inflow) amount = chain[0].amount;
+      else { const a = chain.slice(0, 5).map((l) => l.amount).sort((x, y) => x - y); amount = a[Math.floor((a.length - 1) / 2)]; }
+      chain.forEach((l) => inChain.add(l));
+      rec.push({ key, inflow, cadence: found.c.name, cad: found.c, amount, count: chain.length, last: chain[0].date, lastLine: chain[0], desc: chain[0].desc, label: labelOf(key), chain });
+    } else if (!inflow && ls.length >= 2 && ls.every((l) => Math.abs(l.amount) >= 100000)) {
+      repeating.push({ key, desc: ls[ls.length - 1].desc, count: ls.length, total: sum(ls, (l) => Math.abs(l.amount)), last: ls[ls.length - 1].date });
+    }
+  }
+  rec.sort((a, b) => (a.inflow === b.inflow ? cmp(a.key, b.key) : a.inflow ? 1 : -1));
+  rec.forEach((r, i) => (r.id = "r" + i));
+  repeating.sort((a, b) => cmp(a.key, b.key));
+  let recvIn = 0, paidOut = 0; const fin = { count: 0, in: 0, out: 0, lines: [] };
+  for (const l of lines) {
+    if (l.fin) { fin.count++; if (l.amount > 0) fin.in += l.amount; else fin.out += l.amount; fin.lines.push(l); continue; }
+    if (inChain.has(l)) continue;
+    if (l.amount > 0) recvIn += l.amount; else paidOut += -l.amount;
+  }
+  return { lines, rec, repeating, recvIn, paidOut, fin, historyDays: bank.to - bank.from + 1 };
+}
+function genDates(r, end) {
+  const L = r.last, out = [];
+  if (r.cadence === "weekly" || r.cadence === "every two weeks") {
+    const step = r.cadence === "weekly" ? 7 : 14;
+    for (let d = L + step; d <= end; d += step) out.push(d);
+  } else if (r.cadence === "monthly") {
+    const t = ymd(L);
+    for (let k = 1; k < 30; k++) {
+      let y = t.y, m = t.m + k; while (m > 12) { m -= 12; y++; }
+      const d = dayOf(y, m, Math.min(t.d, lastDay(y, m)));
+      if (d > end) break; out.push(d);
+    }
+  } else {
+    const t = ymd(L); let y = t.y, m = t.m, slot = t.d <= 15 ? 15 : 31;
+    const fri = (d) => { const w = dow(d); return w === 6 ? d - 1 : w === 0 ? d - 2 : d; };
+    for (let k = 0; k < 60; k++) {
+      if (slot === 15) slot = 31; else { slot = 15; m++; if (m > 12) { m = 1; y++; } }
+      const nominal = dayOf(y, m, slot === 15 ? 15 : lastDay(y, m));
+      const d = fri(nominal);
+      if (d > end) break;
+      if (d > L) out.push(d);
+    }
+  }
+  return out;
+}
+
+function forecast(S) {
+  const B = S.bank, A = S.an, I = S.inputs;
+  const startFrom = I.startDate != null ? "typed" : "bank";
+  const start = I.startDate != null ? I.startDate : B.to + 1;
+  const today = start - 1, end = start + 90;
+  const weekOf = (d) => (d < start ? 1 : Math.floor((d - start) / 7) + 1);
+  const bankEnd = I.bankEnd != null ? I.bankEnd : B.ending;
+  const balanceFrom = I.bankEnd != null ? "typed" : B.ending != null ? "file" : null;
+  const uncleared = I.uncleared || 0, inTransit = I.inTransit || 0, cushion = I.cushion || 0, otherCash = I.otherCash || 0;
+  const opening = bankEnd == null ? null : bankEnd - uncleared + inTransit;
+
+  // ---- agings
+  function doSide(aging, side) {
+    const groups = new Map();
+    for (const it of aging.items) {
+      const name = (String(it.party || "").split(":")[0].trim()) || "(no name)";
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(it);
+    }
+    const parties = [], flows = [];
+    for (const [name, its] of groups) {
+      const owed = sum(its, (x) => x.amount);
+      const invs = its.filter((x) => x.amount > 0), creds = its.filter((x) => x.amount < 0);
+      const cand = invs.filter((x) => { const p = today - x.due; return p >= 1 && p <= 90 && !(x.amount * 10 < owed); })
+        .map((x) => ({ d: today - x.due, w: x.amount })).sort((a, b) => a.d - b.d);
+      let est = 0;
+      if (cand.length) { const tot = sum(cand, (x) => x.w); let c = 0; for (const x of cand) { c += x.w; if (2 * c >= tot) { est = x.d; break; } } }
+      const typedVal = I.late[side][name];
+      const typed = typedVal != null ? typedVal : null;
+      const lateness = typed != null ? typed : est;
+      const included = side === "ar" && I.countDoubt.has(name);
+      const doubt = [], counted = [];
+      for (const x of invs) {
+        const p = today - x.due;
+        const it = { party: name, num: x.num, due: x.due, date: x.date, amount: x.amount, dpd: p };
+        if (side === "ar" && p > 90 && !included) { doubt.push(it); continue; }
+        let e = x.due + lateness;
+        if (side === "ar") { const fl = p <= 30 ? start : p <= 60 ? start + 7 : start + 14; if (e < fl) e = fl; }
+        it.expected = e; counted.push(it);
+      }
+      let credit = -sum(creds, (x) => x.amount);
+      doubt.sort((a, b) => a.due - b.due || a.date - b.date);
+      for (const d of doubt) { const u = Math.min(credit, d.amount); d.amount -= u; credit -= u; }
+      counted.sort((a, b) => a.expected - b.expected);
+      for (const d of counted) { const u = Math.min(credit, d.amount); d.amount -= u; credit -= u; }
+      const live = counted.filter((x) => x.amount > 0);
+      live.forEach((x) => { x.week = weekOf(x.expected); flows.push(x); });
+      const overdueAmt = sum(invs.filter((x) => today - x.due >= 1), (x) => x.amount);
+      const lateList = invs.filter((x) => { const p = today - x.due; return p >= 1 && p <= 90; });
+      const oldest = invs.length ? Math.min(...invs.map((x) => x.due)) : null;
+      let note;
+      if (typed != null) note = "typed (estimated " + est + ")";
+      else if (cand.length) note = "running " + est + " days late";
+      else if (lateList.length) note = "small overdue items only";
+      else note = "no overdue invoices now";
+      parties.push({
+        name, owed, open: sum(live, (x) => x.amount), lateness, estimated: est, typed, doubtful: sum(doubt, (x) => x.amount),
+        doubtGross: sum(invs.filter((x) => side === "ar" && today - x.due > 90), (x) => x.amount),
+        unusedCredit: credit, oldest, overdue: overdueAmt, included, note,
+      });
+    }
+    parties.sort((a, b) => cmp(a.name, b.name));
+    flows.sort((a, b) => a.expected - b.expected || cmp(a.party, b.party));
+    return { parties, flows };
+  }
+  const AR = doSide(S.ar, "ar"), AP = doSide(S.ap, "ap");
+  const receipts = AR.flows, payments = AP.flows;
+
+  // ---- recurring
+  const custWords = new Set(); AR.parties.forEach((p) => nameWords(p.name).forEach((w) => custWords.add(w)));
+  const rec = A.rec.map((r) => {
+    const x = Object.assign({}, r);
+    x.stopped = start - r.last > 1.5 * r.cad.days;
+    x.customer = r.inflow && r.key.split(" ").some((w) => w.length >= 3 && !STOP.has(w) && custWords.has(w));
+    const raw = genDates(r, end);
+    const past = raw.filter((d) => d < start), fut = raw.filter((d) => d >= start);
+    x.dates = (past.length ? [start] : []).concat(fut);
+    x.inBills = 0;
+    const ov = I.recOverride[r.id];
+    x.included = ov != null ? ov : !x.stopped && !x.customer;
+    return x;
+  });
+  // already in the bills
+  const billUsed = new Set();
+  const billEff = (b) => Math.max(b.expected, start);
+  const vendorMatch = (key, party) => {
+    const kw = key.split(" ");
+    if (nameWords(party).some((w) => kw.includes(w))) return true;
+    const k = " " + key + " ", p = " " + wordsOf(party).join(" ") + " ";
+    const pairs = [[["amex"], ["american express"]], [["sba"], ["small business administration"]], [["irs", "eftps"], ["internal revenue"]]];
+    for (const [a, b] of pairs) {
+      const ka = a.some((w) => k.includes(" " + w + " ")) , kb = b.some((w) => k.includes(" " + w + " "));
+      const pa = a.some((w) => p.includes(" " + w + " ")), pb = b.some((w) => p.includes(" " + w + " "));
+      if ((ka && pb) || (kb && pa)) return true;
+    }
+    return false;
+  };
+  for (const r of rec) {
+    if (r.inflow) continue;
+    const amt = -r.amount; const keep = [];
+    for (const d of r.dates) {
+      let best = null, bestScore = null;
+      payments.forEach((b, bi) => {
+        if (billUsed.has(bi)) return;
+        const dd = Math.abs(billEff(b) - d), da = Math.abs(b.amount - amt);
+        const nm = vendorMatch(r.key, b.party);
+        let ok = false, pri = 1;
+        if (nm && dd <= 10 && da * 10 <= amt) { ok = true; pri = 0; }
+        else if (!nm && dd <= 5 && da * 50 <= amt) ok = true;
+        if (!ok) return;
+        const score = [pri, dd, da];
+        if (!bestScore || score[0] < bestScore[0] || (score[0] === bestScore[0] && (score[1] < bestScore[1] || (score[1] === bestScore[1] && score[2] < bestScore[2])))) { best = bi; bestScore = score; }
+      });
+      if (best != null) { billUsed.add(best); r.inBills++; } else keep.push(d);
+    }
+    r.dates = keep;
+  }
+
+  // ---- rates
+  const hist = A.historyDays;
+  const arCounted = sum(receipts, (x) => x.amount), apCounted = sum(payments, (x) => x.amount);
+  const dtc = A.recvIn > 0 ? Math.min(90, roundDiv(arCounted * hist, A.recvIn)) : arCounted > 0 ? 90 : 0;
+  const dtp = A.paidOut > 0 ? Math.min(90, roundDiv(apCounted * hist, A.paidOut)) : apCounted > 0 ? 90 : 0;
+
+  // ---- weeks
+  const W = [];
+  for (let w = 1; w <= 13; w++) W.push({ start: start + 7 * (w - 1), end: start + 7 * w - 1, receipts: 0, newIn: 0, recurringIn: 0, otherIn: 0, bills: 0, newOut: 0, recurringOut: 0, otherOut: 0, net: 0, closing: null });
+  let afterIn = 0, afterOut = 0;
+  for (const x of receipts) { if (x.week <= 13) W[x.week - 1].receipts += x.amount; else afterIn += x.amount; }
+  for (const x of payments) { if (x.week <= 13) W[x.week - 1].bills -= x.amount; else afterOut -= x.amount; }
+  for (const w of W) {
+    let din = 0, dout = 0;
+    for (let d = w.start; d <= w.end; d++) { if (d - start >= dtc) din++; if (d - start >= dtp) dout++; }
+    w.newIn = I.newIn != null ? I.newIn : roundDiv(A.recvIn * din, hist);
+    w.newOut = -(I.newOut != null ? I.newOut : roundDiv(A.paidOut * dout, hist));
+  }
+  for (const r of rec) {
+    if (!r.included) continue;
+    for (const d of r.dates) { const wk = weekOf(d); if (wk > 13) continue; if (r.inflow) W[wk - 1].recurringIn += r.amount; else W[wk - 1].recurringOut += r.amount; }
+  }
+  const others = (I.others || []).map((o) => {
+    const counted = o.date <= end;
+    if (counted) { const wk = weekOf(o.date); if (o.amount > 0) W[wk - 1].otherIn += o.amount; else W[wk - 1].otherOut += o.amount; }
+    else if (o.amount > 0) afterIn += o.amount; else afterOut += o.amount;
+    return { date: o.date, desc: o.desc, amount: o.amount, counted };
+  });
+  let run = opening;
+  for (const w of W) {
+    w.net = w.receipts + w.newIn + w.recurringIn + w.otherIn + w.bills + w.newOut + w.recurringOut + w.otherOut;
+    if (run != null) { run += w.net; w.closing = run; }
+  }
+  const totalNet = sum(W, (w) => w.net);
+  let low = null, lowWeek = null, shortNow = false, shortWeek = null, belowWeek = null, gap = 0, spendsMore = false;
+  if (opening != null) {
+    W.forEach((w, i) => { if (low == null || w.closing < low) { low = w.closing; lowWeek = i + 1; } });
+    shortNow = opening < 0;
+    if (shortNow) shortWeek = 1; else { const i = W.findIndex((w) => w.closing < 0); shortWeek = i >= 0 ? i + 1 : null; }
+    if (opening < cushion) belowWeek = 1; else { const i = W.findIndex((w) => w.closing < cushion); belowWeek = i >= 0 ? i + 1 : null; }
+    if (belowWeek != null) {
+      const c = W[belowWeek - 1].closing;
+      gap = cushion - (belowWeek === 1 ? Math.min(c, opening) : c);
+      spendsMore = totalNet < 0;
+    }
+  } else gap = null;
+  // levers
+  let chase = [], wait = [];
+  if (belowWeek != null) {
+    const ch = receipts.filter((x) => x.week > belowWeek).slice().sort((a, b) => b.amount - a.amount || a.expected - b.expected);
+    let s = 0; for (const x of ch) { if (s >= gap || chase.length >= 5) break; chase.push(x); s += x.amount; }
+    const wt = payments.filter((x) => x.week <= belowWeek).slice().sort((a, b) => b.amount - a.amount || a.expected - b.expected);
+    s = 0; for (const x of wt) { if (s >= gap || wait.length >= 5) break; wait.push(x); s += x.amount; }
+  }
+  // payroll in the crunch week
+  const crunchPayroll = [];
+  if (belowWeek != null && (shortNow || shortWeek != null)) {
+    const w = W[belowWeek - 1]; const byDate = new Map();
+    for (const r of rec) {
+      if (!r.included || r.inflow) continue;
+      const isPay = PAYROLL_RE.test(r.key), isTax = /tax|eftps|irs|internal revenue/.test(r.key);
+      if (!isPay && !isTax) continue;
+      for (const d of r.dates) {
+        const dd = Math.max(d, start);
+        if (dd < w.start || dd > w.end) continue;
+        if (!byDate.has(dd)) byDate.set(dd, { date: dd, amount: 0, labels: [], pay: false });
+        const e = byDate.get(dd); e.amount += -r.amount; e.labels.push(r.label); if (isPay) e.pay = true;
+      }
+    }
+    for (const e of [...byDate.values()].sort((a, b) => a.date - b.date)) if (e.pay) crunchPayroll.push({ date: e.date, amount: e.amount, label: e.labels.join(" + ") });
+  }
+  // concentration
+  let concentration = null;
+  const in13 = receipts.filter((x) => x.week <= 13);
+  const byCust = new Map(); in13.forEach((x) => byCust.set(x.party, (byCust.get(x.party) || 0) + x.amount));
+  if (byCust.size >= 3) {
+    const allIn = sum(W, (w) => w.receipts + w.newIn + w.recurringIn + w.otherIn);
+    let best = null;
+    for (const [n, a] of byCust) if (a * 100 > 40 * allIn && (!best || a > best[1])) best = [n, a];
+    if (best) concentration = best[0];
+  }
+  const doubtful = sum(AR.parties, (p) => p.doubtful);
+  return {
+    start, end, today, startFrom, bankEnd, balanceFrom, uncleared, inTransit, cushion, otherCash, opening,
+    customers: AR.parties, vendors: AP.parties, receipts, payments, rec, weeks: W, afterIn, afterOut, others,
+    low, lowWeek, shortNow, shortWeek, belowWeek, gap, chase, wait, spendsMore, totalNet, crunchPayroll, concentration, doubtful,
+    rates: { historyDays: hist, receivedIn: A.recvIn, paidOut: A.paidOut, daysToCollect: dtc, daysToPay: dtp, typedIn: I.newIn, typedOut: I.newOut,
+      weeklyIn: I.newIn != null ? I.newIn : roundDiv(A.recvIn * 7, hist), weeklyOut: I.newOut != null ? I.newOut : roundDiv(A.paidOut * 7, hist) },
+    arCounted, apCounted,
+  };
+}
+
+/* ====================== messages ====================== */
+function messages(S, F) {
+  const B = S.bank, A = S.an, ex = [];
+  const add = (code, level, message) => ex.push({ code, level, message });
+  if (B.unread.length) add("UNREAD_ROWS", "stop", "Stop. " + B.unread.length + " line" + (B.unread.length === 1 ? "" : "s") + " of the bank's download could not be read (row" + (B.unread.length === 1 ? " " : "s ") + B.unread.slice(0, 10).join(", ") + (B.unread.length > 10 ? ", ..." : "") + "). The download cannot be trusted: download it again from the bank.");
+  if (B.gap) add("BANK_FILE_GAPS", "stop", "Stop. The running balance in the bank's download does not follow from the lines on " + fd(B.gap.date) + " (row " + B.gap.row + "): lines are missing. The download cannot be trusted: download it again from the bank.");
+  if (B.disagree) add("BALANCES_DISAGREE", "stop", "Stop. The beginning balance plus the lines does not come to the ending balance in the bank's download. The download cannot be trusted: download it again from the bank.");
+  if (ex.length) return ex;
+  if (S.swapped) add("AGINGS_SWAPPED", "info", "The A/R and A/P agings were in each other's boxes; they were read the right way round.");
+  if (B.pending) add("PENDING_LEFT_OUT", "info", B.pending + " pending bank line" + (B.pending === 1 ? "" : "s") + " left out: they have not posted yet.");
+  if (B.ending == null && ST.inputs.bankEnd == null) add("NEED_BALANCES", "care", "The bank's download has no balances. Type the bank's ending balance in step 2.");
+  if (B.to - B.from < 60) add("SHORT_HISTORY", "care", "The bank's download covers only " + (B.to - B.from) + " days. The recent rates and what recurs are less sure; three months or more is better.");
+  const off = [["A/R", S.ar.asOf], ["A/P", S.ap.asOf]].filter(([, d]) => d != null && Math.abs(d - F.today) > 2);
+  if (off.length) add("AGING_DATE_DIFFERS", "care", off.map(([n, d]) => "The " + n + " aging is as of " + fd(d)).join("; ") + ", not " + fd(F.today) + ", the day before week 1. Export the agings as of the bank's last day.");
+  if (F.opening != null) {
+    if (F.shortNow) add("SHORT_NOW", "care", "The cash to start from is below zero: " + money(F.opening) + ".");
+    else if (F.shortWeek != null) add("RUNS_SHORT", "care", "The cash runs out in week " + F.shortWeek + " (week ending " + fd(F.weeks[F.shortWeek - 1].end) + ").");
+    if (F.belowWeek != null && F.belowWeek !== F.shortWeek) add("BELOW_CUSHION", "care", "The cash falls below the " + money(F.cushion) + " cushion in week " + F.belowWeek + ".");
+    if (F.spendsMore) add("SPENDS_MORE", "care", "Over the 13 weeks more goes out than comes in (" + money(F.totalNet) + "). Moving dates only delays the gap.");
+  }
+  if (!F.rec.some((r) => r.included && !r.inflow && PAYROLL_RE.test(r.key))) add("NO_PAYROLL_FOUND", "care", "No payroll was found recurring in the bank. If the client has payroll, add it in step 3d or check step 3c.");
+  if (A.repeating.length) add("REPEATING_NOT_FORECAST", "care", "Payees repeat without a pattern and are not forecast: " + A.repeating.map((x) => x.key + " (" + x.count + " times, " + money(x.total) + ")").join(", ") + ". Add them in step 3d if they will come again.");
+  const st = F.rec.filter((r) => r.stopped);
+  if (st.length) add("STOPPED", "info", st.length + " recurring item" + (st.length === 1 ? " seems" : "s seem") + " to have stopped and " + (st.length === 1 ? "is" : "are") + " left out: " + st.map((r) => r.label).join(", ") + ".");
+  const cu = F.rec.filter((r) => r.customer);
+  if (cu.length) add("CUSTOMER_DEPOSITS", "info", "Deposits from customers whose invoices are already counted are left out: " + cu.map((r) => r.label).join(", ") + ".");
+  if (A.fin.count) add("FINANCING_SEEN", "info", A.fin.count + " financing and transfer line" + (A.fin.count === 1 ? "" : "s") + " in the bank's history (" + money(A.fin.in) + " in, " + money(A.fin.out) + " out): listed, not forecast.");
+  if (F.doubtful > 0) add("DOUBTFUL_LEFT_OUT", "care", money(F.doubtful) + " of invoices more than 90 days past due is not counted.");
+  const cc = F.customers.filter((p) => p.unusedCredit > 0);
+  if (cc.length) add("CUSTOMER_CREDITS", "info", "Customer credits left over, not forecast: " + cc.map((p) => p.name + " " + money(p.unusedCredit)).join(", ") + ".");
+  const vc = F.vendors.filter((p) => p.unusedCredit > 0);
+  if (vc.length) add("VENDOR_CREDITS", "info", "Vendor credits left over, not forecast: " + vc.map((p) => p.name + " " + money(p.unusedCredit)).join(", ") + ".");
+  if (F.concentration) add("CONCENTRATION", "care", F.concentration + " is more than 40% of everything expected in over the 13 weeks.");
+  if (F.rec.length) add("RECURRING_FOUND", "info", F.rec.length + " recurring item" + (F.rec.length === 1 ? "" : "s") + " found in the bank's history.");
+  if (F.rec.some((r) => r.inBills > 0)) add("ALREADY_IN_BILLS", "info", "Some recurring payments are already bills in the A/P aging and are counted once.");
+  const afterR = F.receipts.filter((x) => x.week > 13).length + F.payments.filter((x) => x.week > 13).length + F.others.filter((o) => !o.counted).length;
+  if (afterR) add("AFTER_HORIZON", "info", "Expected after week 13 and not in the weeks: " + money(F.afterIn) + " in, " + money(F.afterOut) + " out.");
+  return ex;
+}
+
+/* ====================== report ====================== */
+function buildReport(S, F, ex) {
+  const B = S.bank;
+  const P = (p) => ({ name: p.name, owed: dol(p.owed), open: dol(p.open), lateness: p.lateness, estimated: p.estimated, typed: p.typed, doubtful: dol(p.doubtful), unusedCredit: dol(p.unusedCredit), oldest: iso(p.oldest), overdue: dol(p.overdue), included: p.included });
+  const FL = (x) => ({ party: x.party, num: x.num, due: iso(x.due), amount: dol(x.amount), expected: iso(x.expected), week: x.week });
+  const known = F.opening != null;
+  return {
+    version: VERSION, files: { bank: S.names.bank, ar: S.names.ar, ap: S.names.ap }, status: "COMPUTED",
+    exceptions: ex.map((e) => ({ code: e.code, level: e.level, message: e.message })),
+    company: S.company, bankLayout: B.layout, bankLines: B.lines.length, bankFrom: iso(B.from), bankTo: iso(B.to),
+    arLayout: S.ar.layout, apLayout: S.ap.layout, arAsOf: iso(S.ar.asOf), apAsOf: iso(S.ap.asOf),
+    start: iso(F.start), end: iso(F.end), startFrom: F.startFrom, bankEnding: dol(F.bankEnd), balanceFrom: F.balanceFrom,
+    uncleared: dol(F.uncleared), inTransit: dol(F.inTransit), cushion: dol(F.cushion), otherCash: dol(F.otherCash), opening: dol(F.opening),
+    weeks: F.weeks.map((w) => ({ start: iso(w.start), end: iso(w.end), receipts: dol(w.receipts), newIn: dol(w.newIn), recurringIn: dol(w.recurringIn), otherIn: dol(w.otherIn), bills: dol(w.bills), newOut: dol(w.newOut), recurringOut: dol(w.recurringOut), otherOut: dol(w.otherOut), net: dol(w.net), closing: known ? dol(w.closing) : null })),
+    low: known ? dol(F.low) : null, lowWeek: F.lowWeek, shortNow: known ? F.shortNow : null, shortWeek: F.shortWeek, belowWeek: F.belowWeek, gap: known ? dol(F.gap) : null,
+    chase: F.chase.map((x) => ({ party: x.party, num: x.num, amount: dol(x.amount), week: x.week, expected: iso(x.expected) })),
+    wait: F.wait.map((x) => ({ party: x.party, num: x.num, amount: dol(x.amount), week: x.week, due: iso(x.due) })),
+    spendsMore: F.spendsMore, crunchPayroll: F.crunchPayroll.map((c) => ({ date: iso(c.date), amount: dol(c.amount), label: c.label })),
+    customers: F.customers.map(P), vendors: F.vendors.map(P), receipts: F.receipts.map(FL), payments: F.payments.map(FL),
+    recurring: F.rec.map((r) => ({ id: r.id, key: r.key, desc: r.desc, label: r.label, inflow: r.inflow, cadence: r.cadence, amount: dol(r.amount), count: r.count, last: iso(r.last), dates: r.dates.map(iso), inBills: r.inBills, included: r.included, stopped: r.stopped, customer: r.customer })),
+    repeating: S.an.repeating.map((x) => ({ key: x.key, desc: x.desc, count: x.count, total: dol(x.total), last: iso(x.last) })),
+    rates: { historyDays: F.rates.historyDays, receivedIn: dol(F.rates.receivedIn), paidOut: dol(F.rates.paidOut), daysToCollect: F.rates.daysToCollect, daysToPay: F.rates.daysToPay, typedIn: dol(F.rates.typedIn), typedOut: dol(F.rates.typedOut), weeklyIn: dol(F.rates.weeklyIn), weeklyOut: dol(F.rates.weeklyOut) },
+    doubtful: dol(F.doubtful), afterIn: dol(F.afterIn), afterOut: dol(F.afterOut),
+    others: F.others.map((o) => ({ date: iso(o.date), desc: o.desc, amount: dol(o.amount), counted: o.counted })),
+    concentration: F.concentration, financing: { count: S.an.fin.count, in: dol(S.an.fin.in), out: dol(S.an.fin.out) },
+  };
+}
+function stripUnderscore(o) {
+  if (Array.isArray(o)) return o.map(stripUnderscore);
+  if (o && typeof o === "object") { const r = {}; for (const k of Object.keys(o)) if (!k.startsWith("_")) r[k] = stripUnderscore(o[k]); return r; }
+  return o;
+}
+
+/* ====================== state ====================== */
+const BOXES = { bank: { input: "bank-file", got: "bank-got" }, ar: { input: "ar-file", got: "ar-got" }, ap: { input: "ap-file", got: "ap-got" } };
+let ST = freshState();
+function freshState() {
+  return {
+    files: { bank: null, ar: null, ap: null }, // {name, status:'loading'|'ok'|'bad', data, problem, code}
+    inputs: { bankEnd: null, uncleared: null, inTransit: null, cushion: null, otherCash: null, startDate: null, newIn: null, newOut: null, late: { ar: {}, ap: {} }, countDoubt: new Set(), recOverride: {}, others: [] },
+    S: null, F: null, built: false, readOk: false, step3Done: false, gen: 0,
+  };
+}
+
+/* ====================== loading ====================== */
+function setGot(box, ok, html) { const el = $(BOXES[box].got); el.className = "got " + (ok ? "good" : "bad"); el.innerHTML = html; }
+async function handleFile(box, file) {
+  if (!file) return;
+  window.__report = undefined;
+  const slot = { name: file.name, status: "loading" };
+  ST.files[box] = slot;
+  const stale = () => ST.files[box] !== slot && !(ST.files[box] && ST.files[box]._from === slot);
+  setGot(box, true, "Reading " + esc(file.name) + " ...");
+  try {
+    const rows = await readRows(file);
+    if (stale()) return;
+    if (box === "bank") {
+      const b = readBank(rows);
+      if (!b.ok) {
+        const msg = esc(file.name) + ": " + (b.books ? "this looks like a report from the books (a ledger or register), not the bank's download. " : NOT_BANK + " ") + "Put the bank's download in box 1.";
+        ST.files.bank = { name: file.name, status: "bad", code: "NOT_RECOGNIZED", problem: msg };
+        setGot(box, false, "✗ " + msg);
+      } else {
+        ST.files.bank = { name: file.name, status: "ok", data: b };
+        setGot(box, true, "✓ " + esc(file.name) + ": a bank download, " + b.lines.length + " lines");
+      }
+    } else {
+      const a = readAging(rows);
+      if (!a.ok) {
+        const msg = esc(file.name) + ": " + esc(a.problem);
+        ST.files[box] = { name: file.name, status: "bad", code: a.code, problem: msg };
+        setGot(box, false, "✗ " + msg + " This box needs " + (box === "ar" ? "the A/R aging detail (what customers owe)." : "the A/P aging detail (what the client owes)."));
+      } else {
+        ST.files[box] = { name: file.name, status: "ok", data: a };
+        const what = a.side === "ar" ? "an A/R aging (what customers owe)" : "an A/P aging (what the client owes)";
+        const fits = a.side === box;
+        setGot(box, true, "✓ " + esc(file.name) + ": " + what + ", " + a.items.length + " items" + (fits ? "" : " (it belongs in box " + (a.side === "ar" ? 2 : 3) + ")"));
+      }
+    }
+  } catch (e) {
+    if (e && e.user) {
+      ST.files[box] = { name: file.name, status: "bad", code: "NOT_RECOGNIZED", problem: esc(e.message) };
+      setGot(box, false, "✗ " + esc(e.message) + " This box needs " + (box === "bank" ? "the bank's download." : box === "ar" ? "the A/R aging detail." : "the A/P aging detail."));
+    } else { showError(e); return; }
+  }
+  afterLoad();
+}
+function afterLoad() {
+  try {
+    const f = ST.files;
+    let prob = null;
+    for (const b of ["bank", "ar", "ap"]) if (f[b] && f[b].status === "bad") { prob = { code: f[b].code, message: f[b].problem }; break; }
+    if (!prob && f.ar && f.ap && f.ar.status === "ok" && f.ap.status === "ok" && f.ar.data.side === f.ap.data.side) {
+      prob = { code: "NOT_RECOGNIZED", message: f.ar.data.side === "ar"
+        ? "Both agings are A/R agings (what customers owe). I need one of each: the A/R aging detail in box 2 and the A/P aging detail in box 3."
+        : "Both agings are A/P agings (what the client owes). I need one of each: the A/R aging detail in box 2 and the A/P aging detail in box 3." };
+    }
+    const pb = $("problem");
+    if (prob) {
+      pb.hidden = false; pb.innerHTML = "Stop. " + prob.message;
+      window.__report = { version: VERSION, files: { bank: f.bank && f.bank.name, ar: f.ar && f.ar.name, ap: f.ap && f.ap.name }, status: "NOT_RECOGNIZED",
+        exceptions: [{ code: prob.code, level: "stop", message: "Stop. " + prob.message.replace(/<[^>]+>/g, "") }], message: prob.message.replace(/<[^>]+>/g, "") };
+      return;
+    }
+    pb.hidden = true; pb.innerHTML = "";
+    if (!(f.bank && f.ar && f.ap) || [f.bank, f.ar, f.ap].some((x) => x.status !== "ok")) return;
+    let ar = f.ar.data, ap = f.ap.data, swapped = false;
+    if (ar.side === "ap" && ap.side === "ar") { const t = ar; ar = ap; ap = t; swapped = true; }
+    const names = { bank: f.bank.name, ar: swapped ? f.ap.name : f.ar.name, ap: swapped ? f.ar.name : f.ap.name };
+    ST.S = { bank: f.bank.data, ar, ap, swapped, names, an: analyseBank(f.bank.data), company: ar.company || ap.company || "" };
+    ST.inputs = freshState().inputs;
+    ST.readOk = false; ST.step3Done = false; ST.built = false;
+    buildView();
+    recompute({ rebuild: true });
+    $("fview").scrollIntoView ? window.scrollTo(0, 0) : null;
+  } catch (e) { showError(e); }
+}
+function showError(e) {
+  const msg = (e && e.message) || String(e);
+  const pb = $("problem"); pb.hidden = false; pb.textContent = "Something went wrong: " + msg;
+  if (!$("fview").hidden) { const sb = $("stop-banner"); sb.hidden = false; sb.textContent = "Something went wrong: " + msg; }
+  window.__report = { status: "ERROR", message: msg };
+}
+
+/* ====================== reading the boxes ====================== */
+function readMoneyBox(id, key, errs) {
+  const el = $(id); const v = el.value.trim(); const errEl = document.querySelector('[data-err="' + id + '"]');
+  if (errEl) errEl.textContent = "";
+  if (v === "") { ST.inputs[key] = null; return; }
+  const c = parseAmount(v);
+  if (!isAmt(c)) { if (errEl) errEl.textContent = "Not a number. Type digits, like 12,345.67."; el.value = ST.inputs[key] == null ? "" : (ST.inputs[key] / 100).toFixed(2); errs.push(id); return; }
+  ST.inputs[key] = c;
+}
+function readDateBox(id, key, errs) {
+  const el = $(id); const v = el.value.trim(); const errEl = document.querySelector('[data-err="' + id + '"]');
+  if (errEl) errEl.textContent = "";
+  if (v === "") { ST.inputs[key] = null; return; }
+  const d = parseDate(v);
+  if (d == null) { if (errEl) errEl.textContent = "Not a date. Type it like 12/1/2026."; el.value = ST.inputs[key] == null ? "" : fd(ST.inputs[key]); errs.push(id); return; }
+  ST.inputs[key] = d;
+}
+function currentStart() { return ST.inputs.startDate != null ? ST.inputs.startDate : ST.S.bank.to + 1; }
+function parseOtherDate(v) {
+  const m = /^(\d{1,2})\/(\d{1,2})$/.exec(v.trim());
+  if (m) {
+    const mo = +m[1], d = +m[2]; const st = currentStart(); let y = ymd(st).y;
+    for (let k = 0; k < 3; k++) { if (validYMD(y + k, mo, d)) { const x = dayOf(y + k, mo, d); if (x >= st) return x; } }
+    return null;
+  }
+  return parseDate(v);
+}
+function readAllBoxes() {
+  const errs = [];
+  readMoneyBox("bank-end", "bankEnd", errs); readMoneyBox("uncleared", "uncleared", errs); readMoneyBox("in-transit", "inTransit", errs);
+  readMoneyBox("cushion", "cushion", errs); readMoneyBox("other-cash", "otherCash", errs); readDateBox("start-date", "startDate", errs);
+  readMoneyBox("new-in", "newIn", errs); readMoneyBox("new-out", "newOut", errs);
+  if (ST.inputs.newIn != null && ST.inputs.newIn < 0) ST.inputs.newIn = -ST.inputs.newIn;
+  if (ST.inputs.newOut != null && ST.inputs.newOut < 0) ST.inputs.newOut = -ST.inputs.newOut;
+  // days late
+  const F = ST.F;
+  document.querySelectorAll("input.late").forEach((el) => {
+    const side = el.dataset.side, party = el.dataset.party; const v = el.value.trim();
+    const note = el.parentNode.querySelector(".lerr"); if (note) note.textContent = "";
+    const list = F ? (side === "ar" ? F.customers : F.vendors) : [];
+    const p = list.find((x) => x.name === party); const est = p ? p.estimated : null;
+    const had = Object.prototype.hasOwnProperty.call(ST.inputs.late[side], party);
+    if (v === "") { delete ST.inputs.late[side][party]; return; }
+    if (!/^-?\d+$/.test(v)) { if (note) note.textContent = "Not a number of days."; return; }
+    const n = parseInt(v, 10);
+    if (had || n !== est) ST.inputs.late[side][party] = n;
+  });
+  // other items
+  const others = [], msgs = [];
+  for (let i = 0; i < 4; i++) {
+    const d = document.querySelector('.oth-date[data-i="' + i + '"]').value.trim();
+    const t = document.querySelector('.oth-desc[data-i="' + i + '"]').value.trim();
+    const a = document.querySelector('.oth-amt[data-i="' + i + '"]').value.trim();
+    if (!d && !t && !a) continue;
+    const day = d ? parseOtherDate(d) : null; const amt = a ? parseAmount(a) : null;
+    if (!d) { msgs.push("Line " + (i + 1) + ": no date. Type it like 12/1/2026."); continue; }
+    if (day == null) { msgs.push("Line " + (i + 1) + ": \"" + d + "\" is not a date. Type it like 12/1/2026."); continue; }
+    if (!a) { msgs.push("Line " + (i + 1) + ": no amount."); continue; }
+    if (!isAmt(amt)) { msgs.push("Line " + (i + 1) + ": \"" + a + "\" is not a number. Type digits, like 12,345.67."); continue; }
+    if (amt === 0) { msgs.push("Line " + (i + 1) + ": the amount is zero."); continue; }
+    others.push({ date: day, desc: t || "Other item", amount: amt, line: i + 1 });
+  }
+  ST.inputs.others = others; ST.othMsgs = msgs;
+  return errs;
+}
+
+/* ====================== compute + render ====================== */
+function recompute(opts) {
+  opts = opts || {};
+  try {
+    const S = ST.S; if (!S) return;
+    const F = forecast(Object.assign({}, S, { inputs: ST.inputs }));
+    const ex = messages(S, F);
+    ST.F = F; ST.ex = ex;
+    const y = window.scrollY;
+    render(opts);
+    if (!opts.rebuild || ST.built) window.scrollTo(0, y);
+    ST.built = true;
+    window.__report = stripUnderscore(buildReport(S, F, ex));
+  } catch (e) { showError(e); }
+}
+function buildView() {
+  const S = ST.S;
+  $("start").hidden = true; $("fview").hidden = false;
+  $("h-client").value = S.company || "";
+  const t = new Date(); $("h-prepon").value = (t.getMonth() + 1) + "/" + t.getDate() + "/" + t.getFullYear();
+  ["h-ref", "h-prep", "h-rev", "h-revon"].forEach((id) => ($(id).value = ""));
+  ["bank-end", "uncleared", "in-transit", "cushion", "other-cash", "start-date", "new-in", "new-out"].forEach((id) => ($(id).value = ""));
+  document.querySelectorAll("[data-err]").forEach((e) => (e.textContent = ""));
+  let h = "";
+  for (let i = 0; i < 4; i++) h += '<div class="oth"><input type="text" class="oth-date" data-i="' + i + '" placeholder="Date, like 12/15/2026" aria-label="Line ' + (i + 1) + ' date"><input type="text" class="oth-desc" data-i="' + i + '" placeholder="What it is" aria-label="Line ' + (i + 1) + ' description"><input type="text" class="oth-amt" data-i="' + i + '" placeholder="Amount (in +, out -)" aria-label="Line ' + (i + 1) + ' amount"></div>';
+  $("oth-rows").innerHTML = h; $("oth-msgs").innerHTML = ""; ST.othMsgs = [];
+  $("cust-wrap").innerHTML = ""; $("vend-wrap").innerHTML = ""; $("rec-wrap").innerHTML = "";
+}
+function td(label, html, cls) { return '<td data-label="' + esc(label) + '"' + (cls ? ' class="' + cls + '"' : "") + ">" + html + "</td>"; }
+function weekEnd(F, n) { return n == null ? "" : fd(F.weeks[n - 1].end); }
+
+function render(opts) {
+  const S = ST.S, F = ST.F, ex = ST.ex;
+  const known = F.opening != null;
+  const company = S.company || "The client";
+  $("print-title").textContent = "13-week cash forecast, " + (S.company || "");
+  $("weeks-from").textContent = "Weeks from " + fd(F.start) + " to " + fd(F.end);
+  $("file-names").textContent = "Files: " + S.names.bank + " (bank), " + S.names.ar + " (A/R aging), " + S.names.ap + " (A/P aging)";
+
+  // verdict
+  const W = F.weeks;
+  let v = esc(company) + ": ";
+  if (!known) v += "Not known yet: type the bank's ending balance in step 2.";
+  else {
+    if (F.shortNow) v += "the account is overdrawn now, " + money(-F.opening) + " below zero.";
+    else if (F.shortWeek != null) {
+      const sw = F.shortWeek;
+      if (F.belowWeek != null && F.belowWeek < sw) v += "the cash falls below your cushion in week " + F.belowWeek + " and runs out in week " + sw + " (week ending " + weekEnd(F, sw) + "), " + money(-W[sw - 1].closing) + " short.";
+      else v += "the cash runs out in week " + sw + " (week ending " + weekEnd(F, sw) + "), " + money(-W[sw - 1].closing) + " short.";
+    } else if (F.belowWeek != null) v += "the cash falls below your " + money(F.cushion) + " cushion in week " + F.belowWeek + " (week ending " + weekEnd(F, F.belowWeek) + "), " + money(F.gap) + " under it.";
+    else {
+      v += "the cash lasts all 13 weeks. Lowest: " + money(F.low) + " in week " + F.lowWeek + " (week ending " + weekEnd(F, F.lowWeek) + ").";
+      if (ex.some((e) => e.code === "NO_PAYROLL_FOUND")) v += " No payroll was found in the bank: check step 3c.";
+    }
+    if ((F.shortNow || F.shortWeek != null) && F.crunchPayroll.length) {
+      v += " " + F.crunchPayroll.map((c) => "That week's payroll (" + money(c.amount) + " with taxes on " + fd(c.date) + ") cannot be paid in full as things stand.").join(" ");
+    }
+  }
+  const tin = sum(W, (w) => w.receipts + w.newIn + w.recurringIn + w.otherIn), tout = sum(W, (w) => w.bills + w.newOut + w.recurringOut + w.otherOut);
+  let sub = "";
+  if (known) sub = "Cash now " + money(F.opening) + ". Lowest " + money(F.low) + " in week " + F.lowWeek + ". Over 13 weeks: " + money(tin) + " in, " + money(-tout) + " out, with new sales and purchases at the recent rate.";
+  else sub = "Over 13 weeks: " + money(tin) + " in, " + money(-tout) + " out, with new sales and purchases at the recent rate.";
+  $("verdict").innerHTML = v + '<div class="sub">' + sub + "</div>";
+
+  // stop banner and check-first
+  const stops = ex.filter((e) => e.level === "stop");
+  const sb = $("stop-banner");
+  if (stops.length) { sb.hidden = false; sb.innerHTML = stops.map((e) => "<p>" + esc(e.message) + "</p>").join(""); }
+  else { sb.hidden = true; sb.innerHTML = ""; }
+  const cf = ex.filter((e) => e.level !== "stop").sort((a, b) => (a.level === b.level ? 0 : a.level === "care" ? -1 : 1));
+  $("checkfirst").innerHTML = "<h2>Check these first</h2>" + (cf.length ? "<ul>" + cf.map((e) => '<li><span class="lvl-' + e.level + '">' + (e.level === "care" ? "Look." : "For your file.") + "</span> " + esc(e.message) + "</li>").join("") + "</ul>" : "<p>Nothing unusual.</p>");
+
+  renderStep2();
+  renderStep3(opts);
+  renderStep4();
+  updateBar();
+}
+
+function renderStep2() {
+  const S = ST.S, F = ST.F, B = S.bank;
+  const rows = [];
+  rows.push(["The bank's download", esc(S.names.bank) + ": " + esc(B.layout) + "; " + B.lines.length + " lines from " + fd(B.from) + " to " + fd(B.to) + (B.pending ? "; " + B.pending + " pending left out" : "")]);
+  rows.push(["Bank ending balance", B.ending != null ? money(B.ending) + " (from the file)" + (ST.inputs.bankEnd != null ? "; typed " + money(ST.inputs.bankEnd) + " is used" : "") : (ST.inputs.bankEnd != null ? "not in the file; typed " + money(ST.inputs.bankEnd) : "<strong>not in the file: required, type it below</strong>")]);
+  const ag = (a, n, label) => esc(n) + ": " + label + ", " + { qbo: "QuickBooks Online", desktop: "QuickBooks Desktop", xero: "Xero" }[a.layout] + "; as of " + (a.asOf != null ? fd(a.asOf) : "not stated") + "; " + a.items.length + " items, total " + money(a.total);
+  rows.push(["What customers owe", ag(S.ar, S.names.ar, "A/R aging detail") + (S.swapped ? " (it was in box 3)" : "")]);
+  rows.push(["What the client owes", ag(S.ap, S.names.ap, "A/P aging detail") + (S.swapped ? " (it was in box 2)" : "")]);
+  rows.push(["Week 1 starts", fd(F.start) + (F.startFrom === "typed" ? " (typed)" : " (the day after the bank's last line)")]);
+  rows.push(["The cash to start from", F.opening != null ? money(F.opening) + " = bank " + money(F.bankEnd) + " - checks not cleared " + money(F.uncleared) + " + deposits in transit " + money(F.inTransit) : "not known yet: type the bank's ending balance"]);
+  $("readtable").innerHTML = "<thead><tr><th>What</th><th>What was read</th></tr></thead><tbody>" + rows.map((r) => "<tr>" + td("What", r[0]) + td("What was read", r[1]) + "</tr>").join("") + "</tbody>";
+  const ok = $("read-ok");
+  ok.disabled = F.opening == null;
+  if (F.opening == null) ST.readOk = false;
+  ok.textContent = ST.readOk ? "✓ Checked: go to step 3" : "This is right: go to step 3";
+}
+
+function step3Html() {
+  const S = ST.S, F = ST.F;
+  // customers
+  const hasDoubt = F.customers.some((p) => p.doubtGross > 0);
+  let h = '<table class="cards" id="customers"><thead><tr><th>Customer</th><th class="num">Owes</th><th>Days late</th>' + (hasDoubt ? "<th>Over 90 days, not counted</th>" : "") + '<th class="num">Credit not used</th></tr></thead><tbody>';
+  for (const p of F.customers) {
+    h += "<tr>" + td("Customer", esc(p.name)) + td("Owes", money(p.owed), "num") +
+      td("Days late", '<input type="text" class="late" data-side="ar" data-party="' + esc(p.name) + '" value="' + p.lateness + '" size="4" aria-label="Days late for ' + esc(p.name) + '"> <span class="note">' + esc(p.note) + '</span> <span class="lerr err"></span>');
+    if (hasDoubt) h += td("Over 90 days, not counted", p.doubtGross > 0 ? '<span class="note">' + money(p.doubtGross) + (p.included ? " (counted)" : "") + '</span> <label><input type="checkbox" class="doubt" data-party="' + esc(p.name) + '"' + (p.included ? " checked" : "") + "> count it</label>" : "");
+    h += td("Credit not used", p.unusedCredit ? money(p.unusedCredit) : "", "num") + "</tr>";
+  }
+  h += "</tbody></table>";
+  let v = '<table class="cards" id="vendors"><thead><tr><th>Vendor</th><th class="num">Owed</th><th>Days late</th><th class="num">Credit not used</th></tr></thead><tbody>';
+  for (const p of F.vendors) {
+    v += "<tr>" + td("Vendor", esc(p.name)) + td("Owed", money(p.owed), "num") +
+      td("Days late", '<input type="text" class="late" data-side="ap" data-party="' + esc(p.name) + '" value="' + p.lateness + '" size="4" aria-label="Days late for ' + esc(p.name) + '"> <span class="note">' + esc(p.note.replace("invoices", "bills")) + '</span> <span class="lerr err"></span>') +
+      td("Credit not used", p.unusedCredit ? money(p.unusedCredit) : "", "num") + "</tr>";
+  }
+  v += "</tbody></table>";
+  let r = "";
+  if (F.rec.length) {
+    r = '<table class="cards" id="recurring"><thead><tr><th>Count it</th><th>What</th><th>How often</th><th class="num">Amount</th><th>Next date</th></tr></thead><tbody>';
+    for (const x of F.rec) {
+      const notes = [];
+      if (x.stopped) notes.push("seems to have stopped");
+      if (x.customer) notes.push("from a customer whose invoices are counted");
+      if (x.inBills) notes.push(x.inBills + " date" + (x.inBills === 1 ? " is" : "s are") + " already a bill in the A/P aging");
+      r += "<tr>" + td("Count it", '<input type="checkbox" class="rec" data-id="' + x.id + '"' + (x.included ? " checked" : "") + ' aria-label="Count ' + esc(x.label) + '">') +
+        td("What", "<strong>" + esc(x.label) + '</strong><br><span class="note">' + esc(x.desc) + ", " + x.count + " times, last " + fd(x.last) + (notes.length ? "; " + esc(notes.join("; ")) : "") + "</span>") +
+        td("How often", esc(x.cadence)) + td("Amount", money(x.amount), "num") + td("Next date", x.dates.length ? fd(x.dates[0]) : "none in the 13 weeks") + "</tr>";
+    }
+    r += "</tbody></table>";
+  } else r = "<p>Nothing recurring was found in the bank's history.</p>";
+  return { h, v, r };
+}
+function patchTable(wrap, html) {
+  const old = wrap.querySelector("table");
+  const tmp = document.createElement("div"); tmp.innerHTML = html;
+  const nu = tmp.querySelector("table");
+  if (!old || !nu || old.id !== nu.id || old.rows.length !== nu.rows.length || [...old.rows].some((row, i) => row.cells.length !== nu.rows[i].cells.length)) { wrap.innerHTML = html; return; }
+  [...nu.rows].forEach((row, i) => {
+    [...row.cells].forEach((cell, j) => {
+      const oc = old.rows[i].cells[j];
+      const ni = cell.querySelectorAll("input"), oi = oc.querySelectorAll("input");
+      if (!ni.length && !oi.length) { if (oc.innerHTML !== cell.innerHTML) oc.innerHTML = cell.innerHTML; return; }
+      if (ni.length !== oi.length) { oc.innerHTML = cell.innerHTML; return; }
+      ni.forEach((n, k) => {
+        const o = oi[k];
+        if (o.className !== n.className || o.dataset.party !== n.dataset.party || o.dataset.id !== n.dataset.id) { oc.innerHTML = cell.innerHTML; return; }
+        if (n.type === "checkbox") { if (o.checked !== n.checked) o.checked = n.checked; }
+        else if (document.activeElement !== o) o.value = n.getAttribute("value");
+      });
+      const nn = cell.querySelectorAll(".note"), on = oc.querySelectorAll(".note");
+      nn.forEach((n, k) => { if (on[k] && on[k].innerHTML !== n.innerHTML) on[k].innerHTML = n.innerHTML; });
+    });
+  });
+}
+function renderStep3(opts) {
+  const F = ST.F, A = ST.S.an;
+  const t = step3Html();
+  patchTable($("cust-wrap"), t.h); patchTable($("vend-wrap"), t.v);
+  if ($("rec-wrap").querySelector("table") || !F.rec.length) patchTable($("rec-wrap"), t.r); else $("rec-wrap").innerHTML = t.r;
+  // repeating
+  let rp = "";
+  if (A.repeating.length) {
+    rp = "<h4>Payees repeating without a pattern (not forecast; add them in 3d if they will come again)</h4><ul>" +
+      A.repeating.map((x) => "<li>" + esc(x.desc) + ": " + x.count + " times, " + money(x.total) + " in all, last " + fd(x.last) + "</li>").join("") + "</ul>";
+  }
+  $("repeat-wrap").innerHTML = rp;
+  $("fin-line").textContent = A.fin.count ? "Financing and transfers seen in the bank's history, not forecast: " + A.fin.count + " lines, " + money(A.fin.in) + " in and " + money(-A.fin.out) + " out." : "No financing or transfers were seen in the bank's history.";
+  // 3d messages
+  const om = (ST.othMsgs || []).slice();
+  for (const o of F.others) if (!o.counted) om.push("\"" + o.desc + "\" on " + fd(o.date) + " is after week 13: kept, listed as after the horizon.");
+  $("oth-msgs").innerHTML = om.length ? "<ul>" + om.map((m) => '<li class="err">' + esc(m) + "</li>").join("") + "</ul>" : "";
+  // 3e
+  const R = F.rates;
+  $("rates-words").textContent = "The bank's history covers " + R.historyDays + " days. In that time ordinary money in from customers (not recurring, not financing) came to " + money(R.receivedIn) + " and ordinary payments to " + money(R.paidOut) + ". " +
+    "At that rate new sales bring in " + money(R.weeklyIn) + " a week" + (R.typedIn != null ? " (typed)" : "") + ", collected from " + R.daysToCollect + " days out (what customers owe now takes that long to come in), and new purchases cost " + money(R.weeklyOut) + " a week" + (R.typedOut != null ? " (typed)" : "") + ", paid from " + R.daysToPay + " days out.";
+}
+
+function niceStep(range) {
+  const raw = range / 6; const p = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= raw) return m * p;
+  return 10 * p;
+}
+function renderChart() {
+  const F = ST.F; if (F.opening == null) { $("chart").innerHTML = "<p>The chart appears once the bank's ending balance is known.</p>"; return; }
+  const vals = F.weeks.map((w) => w.closing / 100); const cush = F.cushion / 100;
+  let lo = Math.min(0, cush, ...vals), hi = Math.max(0, cush, ...vals);
+  if (hi === lo) hi = lo + 1;
+  const step = niceStep(hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  const Wd = 960, H = 340, L = 90, R = 10, T = 15, Bm = 45;
+  const y = (v) => T + (hi - v) / (hi - lo) * (H - T - Bm);
+  const bw = (Wd - L - R) / 13;
+  let s = '<svg viewBox="0 0 ' + Wd + " " + H + '" role="img" aria-label="Cash at the end of each week">';
+  for (let v = lo; v <= hi + step / 2; v += step) {
+    s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#e1e4e8"/>';
+    s += '<text x="' + (L - 8) + '" y="' + (y(v) + 5) + '" text-anchor="end" font-size="14" fill="#3d4650">' + esc(money(Math.round(v * 100)).replace(/\.00$/, "")) + "</text>";
+  }
+  F.weeks.forEach((w, i) => {
+    const v = w.closing / 100; const x = L + i * bw + bw * 0.15; const y0 = y(0), y1 = y(v);
+    let col = v < 0 ? "#c0242f" : v < cush ? "#d48a00" : "#3b77b0";
+    if (i + 1 === F.lowWeek) col = v < 0 ? "#7d0f17" : v < cush ? "#8a5a00" : "#1c4670";
+    s += '<rect x="' + x + '" y="' + Math.min(y0, y1) + '" width="' + bw * 0.7 + '" height="' + Math.max(1, Math.abs(y1 - y0)) + '" fill="' + col + '"><title>Week ' + (i + 1) + ": " + money(w.closing) + "</title></rect>";
+    s += '<text x="' + (L + i * bw + bw / 2) + '" y="' + (H - Bm + 20) + '" text-anchor="middle" font-size="14" fill="#3d4650">' + (i + 1) + "</text>";
+  });
+  s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#111418" stroke-width="2"/>';
+  if (cush) s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + y(cush) + '" y2="' + y(cush) + '" stroke="#d48a00" stroke-width="2" stroke-dasharray="8 6"/><text x="' + (Wd - R) + '" y="' + (y(cush) - 6) + '" text-anchor="end" font-size="14" fill="#7a4a00">cushion ' + esc(money(F.cushion)) + "</text>";
+  s += '<text x="' + (L + (Wd - L - R) / 2) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="14" fill="#3d4650">Week</text></svg>';
+  $("chart").innerHTML = "<h3>Cash at the end of each week</h3>" + s;
+}
+function renderStep4() {
+  const F = ST.F, W = F.weeks, known = F.opening != null;
+  renderChart();
+  const rowsDef = [["Customer invoices", "receipts"], ["New sales", "newIn"], ["Recurring receipts", "recurringIn"], ["Other receipts", "otherIn"], ["Bills", "bills"], ["New purchases", "newOut"], ["Recurring payments", "recurringOut"], ["Other payments", "otherOut"]];
+  let h = "<thead><tr><th>Week</th>" + W.map((w, i) => "<th>" + (i + 1) + "<br>" + fd(w.end) + "</th>").join("") + "<th>13 weeks</th></tr></thead><tbody>";
+  const cell = (c) => "<td" + (c < 0 ? ' class="neg"' : "") + ">" + (c == null ? "" : money(c)) + "</td>";
+  h += '<tr class="strong"><td>Cash at the start</td>' + W.map((w, i) => cell(known ? (i === 0 ? F.opening : W[i - 1].closing) : null)).join("") + cell(known ? F.opening : null) + "</tr>";
+  for (const [lab, f] of rowsDef) {
+    if (!W.some((w) => w[f] !== 0)) continue;
+    h += "<tr><td>" + lab + "</td>" + W.map((w) => cell(w[f])).join("") + cell(sum(W, (w) => w[f])) + "</tr>";
+  }
+  h += '<tr class="strong"><td>Net</td>' + W.map((w) => cell(w.net)).join("") + cell(F.totalNet) + "</tr>";
+  h += '<tr class="strong"><td>Cash at the end</td>' + W.map((w) => cell(known ? w.closing : null)).join("") + cell(known ? W[12].closing : null) + "</tr></tbody>";
+  $("weeks").innerHTML = h;
+  $("weeks-list").innerHTML = W.map((w, i) => {
+    const inn = w.receipts + w.newIn + w.recurringIn + w.otherIn, out = w.bills + w.newOut + w.recurringOut + w.otherOut;
+    return "<li><strong>Week " + (i + 1) + ", ending " + fd(w.end) + "</strong><br>In " + money(inn) + "<br>Out " + money(-out) + "<br>Cash at the end " + (known ? money(w.closing) : "not known") + "</li>";
+  }).join("");
+  // levers
+  let L = "";
+  if (known && F.belowWeek != null) {
+    const bw = F.belowWeek; const cs = sum(F.chase, (x) => x.amount), ws = sum(F.wait, (x) => x.amount);
+    L += "<h3>What would close the gap in week " + bw + " (" + money(F.gap) + ")</h3><div class=\"levers\">";
+    L += '<div><h4>Collect sooner</h4><ul id="chase">' + (F.chase.length ? F.chase.map((x) => "<li>" + esc(x.party) + " " + esc(x.num) + ": " + money(x.amount) + ", expected in week " + (x.week > 13 ? "after 13" : x.week) + " (" + fd(x.expected) + ")</li>").join("") : "<li>No invoices are expected after week " + bw + ".</li>") +
+      "</ul><p>Together " + money(cs) + " against the gap of " + money(F.gap) + " " + (cs >= F.gap ? "(enough)" : "(not enough on its own)") + ".</p></div>";
+    L += '<div><h4>Pay later, if the vendor agrees</h4><ul id="wait">' + (F.wait.length ? F.wait.map((x) => "<li>" + esc(x.party) + " " + esc(x.num) + ": " + money(x.amount) + ", due " + fd(x.due) + ", now in week " + x.week + "</li>").join("") : "<li>No bills are expected in or before week " + bw + ".</li>") +
+      "</ul><p>Together " + money(ws) + " against the gap of " + money(F.gap) + " " + (ws >= F.gap ? "(enough)" : "(not enough on its own)") + ".</p></div></div>";
+    if (F.otherCash) L += "<p>Other money the owner can use: " + money(F.otherCash) + " against the gap of " + money(F.gap) + " " + (F.otherCash >= F.gap ? "(enough)" : "(not enough on its own)") + ".</p>";
+    if (F.lowWeek > bw && F.low < W[bw - 1].closing) L += "<p><strong>Later weeks go lower:</strong> the lowest is " + money(F.low) + " in week " + F.lowWeek + ".</p>";
+    if (F.spendsMore) L += "<p><strong>More goes out than comes in over the 13 weeks (" + money(F.totalNet) + ").</strong> Moving dates only delays the gap: the owner needs more coming in, less going out, or financing.</p>";
+  }
+  $("levers").innerHTML = L;
+  // questions
+  const Q = [];
+  for (const x of F.chase) Q.push("Can " + x.party + " pay " + (x.num ? "invoice " + x.num + " " : "") + "(" + money(x.amount) + ") sooner than " + fd(x.expected) + "?");
+  for (const p of F.customers) if (p.typed == null && p.estimated >= 30 && p.lateness >= 30) Q.push(p.name + " is running " + p.estimated + " days late. Is that still how it pays?");
+  for (const p of F.customers) if (p.doubtful > 0) Q.push(p.name + " has " + money(p.doubtful) + " more than 90 days past due, not counted. Will any of it come in?");
+  const cr = F.rec.filter((r) => r.included);
+  if (cr.length) Q.push("Are these still right: " + cr.map((r) => r.label + " " + money(Math.abs(r.amount)) + " " + r.cadence).join("; ") + "?");
+  Q.push("Will sales over the next three months be like the last three?");
+  Q.push("Is anything else coming in or going out: taxes, a loan, equipment, a large order, a bonus?");
+  $("questions").innerHTML = Q.map((q) => "<li>" + esc(q) + "</li>").join("");
+  // assumptions
+  const As = [];
+  As.push("Cash to start: " + (known ? money(F.opening) + ", the bank's ending balance " + money(F.bankEnd) + (F.balanceFrom === "typed" ? " (typed)" : " (from the file)") + " less checks not yet cleared " + money(F.uncleared) + " plus deposits in transit " + money(F.inTransit) + "." : "not known: the bank's ending balance has not been typed."));
+  As.push("Week 1 starts " + fd(F.start) + (F.startFrom === "typed" ? " (typed)." : ", the day after the bank's last line."));
+  As.push("Customers' days late: " + (F.customers.map((p) => p.name + " " + p.lateness + (p.typed != null ? " (typed)" : "")).join("; ") || "none") + ".");
+  As.push("Vendors' days late: " + (F.vendors.map((p) => p.name + " " + p.lateness + (p.typed != null ? " (typed)" : "")).join("; ") || "none") + ".");
+  As.push("Recurring items counted: " + (cr.map((r) => r.label + " " + money(r.amount) + " " + r.cadence).join("; ") || "none") + ".");
+  const R = F.rates;
+  As.push("New sales: " + money(R.weeklyIn) + " a week" + (R.typedIn != null ? " (typed), every week" : " at the recent rate, from " + R.daysToCollect + " days out") + ". New purchases: " + money(R.weeklyOut) + " a week" + (R.typedOut != null ? " (typed), every week" : " at the recent rate, from " + R.daysToPay + " days out") + ".");
+  As.push("Items typed: " + (F.others.map((o) => o.desc + " " + money(o.amount) + " on " + fd(o.date)).join("; ") || "none") + ".");
+  const nc = [];
+  if (F.doubtful) nc.push("invoices over 90 days past due, " + money(F.doubtful));
+  F.customers.filter((p) => p.unusedCredit > 0).forEach((p) => nc.push("credit of " + p.name + ", " + money(p.unusedCredit)));
+  F.vendors.filter((p) => p.unusedCredit > 0).forEach((p) => nc.push("credit from " + p.name + ", " + money(p.unusedCredit)));
+  F.rec.filter((r) => !r.included).forEach((r) => nc.push(r.label + " (left out)"));
+  if (ST.S.an.fin.count) nc.push("financing and transfers (" + ST.S.an.fin.count + " lines)");
+  if (ST.S.an.repeating.length) nc.push("payees repeating without a pattern: " + ST.S.an.repeating.map((x) => x.key).join(", "));
+  if (F.otherCash) nc.push("other money the owner can use, " + money(F.otherCash));
+  As.push("Not counted: " + (nc.join("; ") || "nothing") + ".");
+  As.push("After week 13: " + money(F.afterIn) + " in and " + money(-F.afterOut) + " out.");
+  $("assumed").innerHTML = As.map((a) => "<li>" + esc(a) + "</li>").join("");
+}
+
+/* ====================== step bar ====================== */
+let curStep = 1;
+function updateBar() {
+  const built = !!ST.S && !$("fview").hidden;
+  const done = { 1: built, 2: ST.readOk && ST.F && ST.F.opening != null, 3: ST.step3Done, 4: false };
+  for (let n = 1; n <= 4; n++) {
+    const li = document.querySelector('#stepbar li[data-step="' + n + '"]');
+    let el = $("st" + n);
+    if (n > 1 && built && el.tagName !== "A") {
+      const a = document.createElement("a"); a.className = el.className; a.id = el.id; a.href = "#step" + n; a.innerHTML = el.innerHTML; el.replaceWith(a); el = a;
+    }
+    el.classList.toggle("active", n === curStep); el.classList.toggle("done", !!done[n] && n > 1);
+    li.classList.toggle("cur", n === curStep);
+  }
+  let txt = "You are looking at step " + curStep + " of 4.";
+  if (built) {
+    const todo = [];
+    if (ST.F.opening == null) todo.push("type the bank's ending balance (step 2)");
+    if (!done[2]) todo.push('press "This is right" (step 2)');
+    if (!ST.step3Done) todo.push('check the timing and press "Update forecast" (step 3)');
+    txt += todo.length ? " Still to do: " + todo.join("; ") + "." : " Print the forecast in step 4.";
+  } else txt += " Still to do: give the three files.";
+  $("where").textContent = txt;
+}
+function onScroll() {
+  if ($("fview").hidden) { if (curStep !== 1) { curStep = 1; updateBar(); } return; }
+  let s = 1; const mid = window.innerHeight * 0.35;
+  for (const n of [2, 3, 4]) { const r = $("step" + n).getBoundingClientRect(); if (r.top <= mid) s = n; }
+  if (s !== curStep) { curStep = s; updateBar(); }
+}
+
+/* ====================== events ====================== */
+function doApply(fromStep3) {
+  if (!ST.S) return;
+  readAllBoxes();
+  if (fromStep3) ST.step3Done = true;
+  recompute({ rebuild: true });
+}
+function startOver(ask) {
+  if (ask && !window.confirm("Start over? What you typed and decided will be cleared.")) return;
+  ST = freshState(); window.__report = undefined;
+  ["bank", "ar", "ap"].forEach((b) => { $(BOXES[b].input).value = ""; $(BOXES[b].got).innerHTML = ""; });
+  $("problem").hidden = true; $("problem").innerHTML = "";
+  $("fview").hidden = true; $("start").hidden = false; curStep = 1; window.scrollTo(0, 0);
+  for (let n = 2; n <= 4; n++) { const el = $("st" + n); if (el.tagName === "A") { const s = document.createElement("span"); s.className = "st"; s.id = el.id; s.innerHTML = el.innerHTML; el.replaceWith(s); } }
+  updateBar();
+}
+function wire() {
+  for (const b of ["bank", "ar", "ap"]) {
+    const inp = $(BOXES[b].input), drop = $("drop-" + b);
+    inp.addEventListener("change", () => { if (inp.files && inp.files[0]) handleFile(b, inp.files[0]); });
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) handleFile(b, f); });
+  }
+  $("apply").addEventListener("click", () => doApply(false));
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.matches && t.matches("button.apply")) doApply(true);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    const t = e.target;
+    if (t && t.tagName === "INPUT" && t.type === "text" && $("fview").contains(t) && !t.closest("#head")) { e.preventDefault(); doApply(!!t.closest("#step3")); }
+  });
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (!t || !t.matches) return;
+    if (t.matches("input.doubt")) {
+      readAllBoxes();
+      if (t.checked) ST.inputs.countDoubt.add(t.dataset.party); else ST.inputs.countDoubt.delete(t.dataset.party);
+      recompute({});
+    } else if (t.matches("input.rec")) {
+      readAllBoxes();
+      ST.inputs.recOverride[t.dataset.id] = t.checked;
+      recompute({});
+    }
+  });
+  $("read-ok").addEventListener("click", () => {
+    if (!ST.F || ST.F.opening == null) return;
+    ST.readOk = true; $("read-ok").textContent = "✓ Checked: go to step 3"; updateBar();
+    $("step3").scrollIntoView({ behavior: "smooth" });
+  });
+  $("print").addEventListener("click", () => window.print());
+  $("startover-link").addEventListener("click", (e) => { e.preventDefault(); startOver(true); });
+  $("stepbar").addEventListener("click", (e) => {
+    const a = e.target.closest("a"); if (!a) return;
+    e.preventDefault();
+    if (a.id === "st1") { if (ST.S && !$("fview").hidden) startOver(true); else window.scrollTo(0, 0); return; }
+    const n = a.id.slice(2); const sec = $("step" + n); if (sec) sec.scrollIntoView({ behavior: "smooth" });
+  });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("error", (e) => { if (ST.S || ST.files.bank) showError(e.error || e); });
+  updateBar();
+}
+wire();
+})();
+</script>
+</body>
+</html>
