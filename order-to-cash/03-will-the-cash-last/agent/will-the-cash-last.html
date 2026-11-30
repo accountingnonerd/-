@@ -207,14 +207,14 @@ table.proof tr.big td{font-weight:700;border-top:2px solid var(--ink)}
 @media (max-width:760px){.drops{grid-template-columns:1fr!important}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;margin:12px 0}.grid2 label{display:flex;flex-direction:column;font-size:.95rem;gap:4px}
 .grid2 input{font:inherit;padding:6px 8px;border:2px solid var(--ink);border-radius:6px}
-@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}.steps li{flex:1 1 14%!important}.steps li.now{flex:3 1 46%!important}}
 input.late{width:4.2em;font:inherit;padding:4px 6px;border:2px solid var(--ink);border-radius:6px;text-align:right}
 .others .orow{display:grid;grid-template-columns:9em 1fr 9em;gap:8px;margin:6px 0}.others input{font:inherit;padding:6px 8px;border:2px solid var(--rule);border-radius:6px}
 @media (max-width:760px){.others .orow{grid-template-columns:1fr 1fr}.others .oth-desc{grid-column:1 / -1}}
 .chartbox{margin:16px 0 6px;padding:14px 14px 4px;border:1px solid var(--rule);border-radius:14px;background:#fbfcfb}
 #chart{width:100%;height:auto;display:block}#chart .ax{font:500 13px var(--sans);fill:var(--soft)}
 #chart rect.ok{fill:#9cc9b4}#chart rect.low{fill:#e8b75c}#chart rect.neg{fill:#c0473f}#chart rect.lowest{fill:var(--ledger)}#chart rect.low.lowest{fill:#b9801a}#chart rect.neg.lowest{fill:#8f2019}
-#chart .zero{stroke:var(--ink);stroke-width:1.5}#chart .cushion{stroke:var(--care);stroke-width:2;stroke-dasharray:6 5}
+#chart .zero{stroke:var(--ink);stroke-width:1.5}#chart .tick{stroke:#e3e8e6;stroke-width:1}#chart .cushion{stroke:var(--care);stroke-width:2;stroke-dasharray:6 5}
 .scroll.wide table{min-width:1100px}table.grid td,table.grid th{padding:6px 7px;font-size:.88rem;white-space:nowrap}table.grid tr.big td{font-weight:700;border-top:2px solid var(--ink)}
 table.grid tr.sum td{border-top:1px solid var(--ink)}td.neg{color:var(--stop);font-weight:700}td.lowv{color:var(--care);font-weight:700}.lowcol{background:var(--ledger-tint)}
 ul.assume li{font-size:.95rem;margin:4px 0}
@@ -643,9 +643,11 @@ var LAYOUT = { qbo: "QuickBooks Online", desktop: "QuickBooks Desktop", xero: "X
 function chart(rep){       // closing cash by week, with the cushion and zero
   var w = 900, h = 260, l = 70, r = 16, t = 18, b = 34, vals = rep.weeks.map(function(x){ return x.closing; });
   var hi = Math.max(0, rep.cushion, Math.max.apply(null, vals)), lo = Math.min(0, Math.min.apply(null, vals)); if (hi === lo) hi = lo + 1;
+  var span = hi - lo, mag = Math.pow(10, Math.floor(Math.log10(span / 4))), step = [1, 2, 2.5, 5, 10].map(function(m){ return m * mag; }).filter(function(st){ return span / st <= 5; })[0] || 10 * mag;
+  hi = Math.ceil(hi / step) * step; lo = Math.floor(lo / step) * step; var ticks = []; for (var tv = lo; tv <= hi + 1e-9; tv += step) ticks.push(tv);
   var y = function(v){ return t + (hi - v) / (hi - lo) * (h - t - b); }, bw = (w - l - r) / 13;
   var o = ['<svg id="chart" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Closing cash by week">'];
-  [hi, (hi + lo) / 2, lo].forEach(function(v){ o.push('<text x="' + (l - 8) + '" y="' + (y(v) + 5) + '" text-anchor="end" class="ax">' + c0(v) + '</text>'); });
+  ticks.forEach(function(v){ o.push('<line x1="' + l + '" x2="' + (w - r) + '" y1="' + y(v) + '" y2="' + y(v) + '" class="tick"></line><text x="' + (l - 8) + '" y="' + (y(v) + 5) + '" text-anchor="end" class="ax">' + c0(v) + '</text>'); });
   vals.forEach(function(v, i){ var x = l + i * bw + bw * 0.16, top = Math.min(y(v), y(0)), hh = Math.max(2, Math.abs(y(v) - y(0)));
     var cls = v < 0 ? "neg" : v < rep.cushion ? "low" : "ok";
     o.push('<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + (bw * 0.68).toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="5" class="' + cls + (i + 1 === rep.lowWeek ? " lowest" : "") + '"></rect>');
@@ -691,7 +693,7 @@ function render(rep){
   o.push('<p class="no-print"><button class="sec-btn" id="read-ok" type="button">' + (state.readOk ? "✓ Checked: go to step 3" : "This is right: go to step 3") + '</button></p></div>');
 
   // STEP 3
-  o.push('<h2 id="step-3"><span class="stepno">Step 3</span> Decide what was found ' + tag("you") + '</h2><div id="step-3-body">');
+  o.push('<h2 id="step-3"><span class="stepno">Step 3</span> Decide the timing ' + tag("you") + '</h2><div id="step-3-body">');
   o.push('<p class="purpose"><b>What this is for:</b> when each amount will move. The page proposes; every number here is yours to change. <b>What to do:</b> work through 3a to 3d, then press “Use these”. Step 4 updates.</p>');
   o.push('<h3>3a. Customers: when will they pay? ' + tag("you") + '</h3><p>Each customer is expected to pay its invoices in order, as late as it is running now (its oldest invoice up to 90 days past due). Type another number of days if you know better. Invoices more than 90 days past due are not counted unless you tick “count it”.</p>');
   o.push('<div class="scroll"><table id="customers" class="cards"><thead><tr><th>Customer</th><th class="num">Owes</th><th>Days late it pays</th><th class="num">Over 90 days, not counted</th><th class="num">Credit not used</th></tr></thead><tbody>' +
