@@ -1,0 +1,30 @@
+Series 2 · Agent 2 | Will the cash last?
+
+"Winter's coming. Will we make payroll until spring?"
+
+The answer is already in three reports you have: the bank's download, the A/R aging and the A/P aging. What's missing is the calendar: which week each dollar actually moves.
+
+Agent 2 of One Painful Problem is a free tool that builds the 13-week cash forecast from those three files. Watch it in the video: under a minute, on a sample client.
+
+→ Each customer's invoices land in the week it's likely to pay, based on how late it's running now
+→ Payroll, rent and loan payments are found in the bank's history and carried forward
+→ New sales continue at the recent rate, so the forecast doesn't fall off a cliff in week 6
+→ You add what only you know: the owner's cushion, the January tax payment
+→ You get the low week, what would close the gap, and the questions to ask the owner
+
+Every assumption is on the screen, and you can change any of them. Nothing is uploaded.
+
+Before release: 30 test files, 4,550 checks. A skeptical-CPA review found the first version assumed no new sales and could lose payroll paid on the 15th and the last day. Both are fixed.
+
+Get it in three steps:
+1. Open the link below.
+2. Download the tool, or copy the prompt and rebuild it yourself with an AI assistant in about 15 minutes.
+3. Try the sample client first. It shows the numbers you should see.
+
+https://github.com/accountingnonerd/-/tree/main/order-to-cash/03-will-the-cash-last
+
+Next in Series 2: the loan schedule, tied to the lender's statement.
+
+What's the first question your clients ask when cash gets tight?
+
+#Accounting #CPA #CashFlow
