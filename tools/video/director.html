@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- The stage for the tutorial videos. make-video.js loads it, puts the real tool in the window, and sets
+     every element's state frame by frame through window.stage(state). 1080 x 1350 (4:5, LinkedIn's feed). -->
+<style>
+:root{--ink:#1d1d1f;--soft:#6e6e73;--paper:#fbfbfd;--accent:#15614a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden;background:var(--paper);font-family:"Inter",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#bg{position:absolute;inset:0;background:radial-gradient(1200px 700px at 50% 108%,#e3efe9 0%,rgba(227,239,233,0) 70%),var(--paper)}
+#top{position:absolute;left:0;right:0;top:78px;text-align:center;padding:0 70px}
+#kicker{font:600 22px/1 "Inter",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+#headline{font:700 66px/1.06 "Inter Display","Inter",sans-serif;letter-spacing:-.025em;margin-top:22px;min-height:140px;text-wrap:balance}
+#win{position:absolute;left:60px;top:330px;width:960px;height:864px;border-radius:22px;background:#fff;overflow:hidden;
+  box-shadow:0 2px 6px rgba(0,0,0,.06),0 30px 80px rgba(20,40,30,.18);border:1px solid rgba(0,0,0,.06)}
+#bar{height:44px;background:#f3f3f5;border-bottom:1px solid #e2e2e6;display:flex;align-items:center;padding:0 18px;gap:9px}
+#bar i{width:13px;height:13px;border-radius:50%;display:block}
+#bar .url{margin-left:22px;flex:1;height:26px;border-radius:7px;background:#e6e6ea;font:500 15px/26px "Inter";color:#6e6e73;text-align:center;letter-spacing:.01em}
+#view{position:absolute;left:0;top:44px;width:960px;height:820px;overflow:hidden;background:#eef1f0}
+#cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#tool{border:0;width:1180px;display:block;background:#fff}
+#sub{position:absolute;left:90px;right:90px;top:1222px;text-align:center;font:500 30px/1.32 "Inter",sans-serif;color:#3a3a3c;text-wrap:balance}
+#cursor{position:absolute;left:0;top:0;width:34px;height:34px;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));z-index:20}
+#ripple{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:4px solid var(--accent);opacity:0;z-index:19}
+.chip{position:absolute;display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:14px 22px 14px 14px;
+  box-shadow:0 12px 34px rgba(0,0,0,.18);font:600 24px/1.2 "Inter";white-space:nowrap;z-index:18;opacity:0}
+.chip b{display:block;width:50px;height:60px;border-radius:7px;color:#fff;font:800 15px/60px "Inter";text-align:center}
+#card{position:absolute;inset:0;background:var(--paper);z-index:30;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 90px;opacity:0}
+#card .k{font:600 24px/1 "Inter";letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+#card h1{font:800 104px/1.02 "Inter Display","Inter";letter-spacing:-.035em;margin-top:34px;text-wrap:balance}
+#card p{font:500 36px/1.4 "Inter";color:var(--soft);margin-top:34px;text-wrap:balance}
+#card .steps{margin-top:46px;text-align:left;display:inline-block}
+#card .steps div{font:500 34px/1.35 "Inter";color:var(--ink);margin:16px 0;display:flex;gap:20px;align-items:baseline}
+#card .steps span{flex:0 0 52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;font:700 28px/52px "Inter";text-align:center}
+#card .path{margin-top:40px;font:600 27px/1.5 "Inter";color:var(--accent);background:#e7f1ec;border-radius:16px;padding:18px 28px}
+</style></head><body>
+<div id="bg"></div>
+<div id="top"><div id="kicker"></div><div id="headline"></div></div>
+<div id="win"><div id="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><div class="url" id="url"></div></div>
+  <div id="view"><div id="cam"><iframe id="tool"></iframe></div></div></div>
+<div id="sub"></div>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.4 3 6.6 3-1.3-3-6.5h6.4z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<div id="card"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+let last = {};
+// state: {kicker, headline, hOp, hY, sub, sOp, cam:{s,tx,ty}, cursor:{x,y,op}, ripple:{x,y,p}, chips:[{id,html,x,y,op,s}], card:{html,op}}
+window.stage = (st) => {
+  try { $("tool").contentWindow.scrollTo(0, 0); } catch (e) {}
+  const v = $("view"); v.scrollTop = 0; v.scrollLeft = 0; $("win").scrollTop = 0; document.scrollingElement.scrollTop = 0;
+  if (st.kicker !== last.kicker) $("kicker").textContent = st.kicker || "";
+  if (st.headline !== last.headline) $("headline").textContent = st.headline || "";
+  $("top").style.opacity = st.hOp; $("top").style.transform = `translateY(${st.hY}px)`;
+  if (st.sub !== last.sub) $("sub").textContent = st.sub || "";
+  $("sub").style.opacity = st.sOp;
+  $("cam").style.transform = `translate(${st.cam.tx}px,${st.cam.ty}px) scale(${st.cam.s})`;
+  $("cursor").style.transform = `translate(${st.cursor.x - 6}px,${st.cursor.y - 3}px)`; $("cursor").style.opacity = st.cursor.op;
+  const r = $("ripple"); r.style.left = st.ripple.x + "px"; r.style.top = st.ripple.y + "px";
+  r.style.opacity = st.ripple.p > 0 && st.ripple.p < 1 ? 1 - st.ripple.p : 0; r.style.transform = `scale(${0.3 + st.ripple.p})`;
+  for (const c of st.chips) {
+    let el = $(c.id); if (!el) { el = document.createElement("div"); el.id = c.id; el.className = "chip"; el.innerHTML = c.html; document.body.appendChild(el); }
+    el.style.left = c.x + "px"; el.style.top = c.y + "px"; el.style.opacity = c.op; el.style.transform = `translate(-50%,-50%) scale(${c.s})`;
+  }
+  if (st.card.html !== last.cardHtml) { $("card").innerHTML = st.card.html || ""; last.cardHtml = st.card.html; }
+  $("card").style.opacity = st.card.op;
+  last.kicker = st.kicker; last.headline = st.headline; last.sub = st.sub;
+};
+window.setToolWidth = (w) => { $("tool").style.width = w + "px"; };
+window.fitTool = () => { const d = $("tool").contentDocument; const h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight); $("tool").style.height = h + "px"; return h; };
+</script></body></html>

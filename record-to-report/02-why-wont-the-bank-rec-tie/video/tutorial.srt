@@ -1,0 +1,35 @@
+1
+00:00:00,450 --> 00:00:04,674
+Your bank rec won't tie. The answer is buried somewhere in two long lists.
+
+2
+00:00:05,674 --> 00:00:09,855
+Drop in the bank's download, and the books' ledger, from QuickBooks or Xero.
+
+3
+00:00:10,855 --> 00:00:14,972
+In a second, every line is matched, and it tells you exactly what's left.
+
+4
+00:00:15,972 --> 00:00:19,897
+You check what it read. The dates, and the balances from the statement.
+
+5
+00:00:20,897 --> 00:00:27,446
+It finds the check entered for the wrong amount, and the deposit entered twice. Nothing is decided for you.
+
+6
+00:00:28,446 --> 00:00:30,921
+It flags the old check nobody ever cashed.
+
+7
+00:00:31,921 --> 00:00:36,124
+Then it proves it. Bank and books, to the penny. Ready to print for the file.
+
+8
+00:00:37,124 --> 00:00:40,943
+It's free. It runs in your browser, and nothing is ever uploaded.
+
+9
+00:00:41,943 --> 00:00:48,706
+Open the link in the post. Download the tool, or copy the prompt to build your own. Then try the sample first.

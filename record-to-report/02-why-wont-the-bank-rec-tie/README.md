@@ -40,6 +40,11 @@ works in four steps, and each screen says which step you are on and what is your
 
 The files are read on your computer. Nothing is uploaded, stored or sent.
 
+## Watch it first
+
+[`video/tutorial.mp4`](video/tutorial.mp4): 50 seconds, the tool on the sample client from the two files
+to the proof, and where to get it. Captions are in [`video/tutorial.srt`](video/tutorial.srt).
+
 ## Use it
 
 Download [`agent/why-wont-the-bank-rec-tie.html`](agent/why-wont-the-bank-rec-tie.html) (on GitHub:
@@ -116,6 +121,7 @@ It does not:
 | `tests/RESULTS.md` | Results case by case, what the reviews changed, and the broken copies the tests caught. |
 | `tests/MANUAL-BASELINE.md` | The same work by hand, with estimated minutes. |
 | `ACCOUNTANT-TEST-SCRIPT.md` | A 25-minute script for testing with a real accountant. |
+| `video/` | The tutorial video, its captions and the storyboard it is made from (`tools/video/`). |
 | `rebuild-check/` | A build made from the prompt by a fresh AI session, and its test results. |
 
 ## Run the tests

@@ -25,6 +25,11 @@ AI sessions, one rebuilding from the prompt and one following the post as a non-
 The screens follow the four-step pattern: each step says where you are, what it is for, and
 whether the page or you acts.
 
+From 2026-11-30 each agent also ships a 30 to 60 second tutorial video (`video/tutorial.mp4`), made
+with `tools/video/` from a storyboard: the real tool on the sample client, one idea per scene, narration
+with on-screen captions, and an end card that says how to get the tool and where the prompt is. Readers
+had said they could not see how the tools work or where to find the prompt. See `tools/video/README.md`.
+
 | Series 2 | Process | Agent | Status |
 |---|---|---|---|
 | Agent 1 | Record-to-Report | [Bank reconciliation](record-to-report/02-why-wont-the-bank-rec-tie/) | published 2026-11-28 ([post](https://www.linkedin.com/feed/update/urn:li:ugcPost:7532513131529674752)) |
