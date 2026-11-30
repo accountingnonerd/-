@@ -265,11 +265,12 @@ case("04", "Same files as 03; the accountant counts the old invoices: they fall 
 b = biz_a(5)
 b.ar.append(dict(party="Birch Dental Group", type="Payment", num="", date=D(2026, 11, 20), due=D(2026, 11, 20), amount=-150_000, open=-150_000, terms=0))
 b.ar.append(dict(party="Juniper Bakery", type="Credit Memo", num="CM-12", date=D(2026, 11, 3), due=D(2026, 11, 3), amount=-42_500, open=-42_500, terms=0))
+b.ar.append(dict(party="Cedar Apartments:Building B", type="Invoice", num="4990", date=D(2026, 11, 20), due=D(2026, 12, 20), amount=330_000, open=330_000, terms=30))   # a job: pays like Cedar
 b.ap.append(dict(party="Harbor Supply Co", type="Vendor Credit", num="VC-88", date=D(2026, 11, 18), due=D(2026, 11, 18), amount=-38_000, open=-38_000, terms=0))
 files, bank, end = write_all("05", b)
 k, r = key_for(bank, end, b.ar, b.ap)
 assert r["customers"]["Juniper Bakery"]["unusedCredit"] == 42_500 and r["customers"]["Birch Dental Group"]["unusedCredit"] == 0
-case("05", "Planted: an unapplied payment and a credit memo from customers, and a vendor credit: each reduces what is collected or paid", "planted", files, k)
+case("05", "Planted: an unapplied payment and a credit memo from customers, and a vendor credit; a job under Cedar Apartments that pays like Cedar", "planted", files, k)
 
 # ---- 06 December rent is already in the A/P aging: not counted twice
 b = biz_a(6)
@@ -280,21 +281,29 @@ assert any(x["inBills"] == 1 for x in r["recurring"] if "oakridge" in x["key"]),
 case("06", "Planted: December's rent is already a bill in the A/P aging: the rent the bank shows recurring is not counted twice", "planted", files, k)
 
 # ---- 07 the accountant types lateness: a customer that now pays on time, a vendor the client pays 15 days late
-b = biz_a(7); files, bank, end = write_all("07", b)
+b = biz_a(7)
+for x in b.bank:
+    if x["desc"] == "ACH DEBIT OAKRIDGE PROPERTIES" and x["date"] == D(2026, 11, 1): x["amount"] = -441_000      # rent went up 5% in November
+files, bank, end = write_all("07", b)
 k, r = key_for(bank, end, b.ar, b.ap, ar_late={"Cedar Apartments": 10}, ap_late={"Harbor Supply Co": 15})
 assert r["customers"]["Cedar Apartments"]["lateness"] == 10 and r["vendors"]["Harbor Supply Co"]["lateness"] == 15
-case("07", "The accountant types how late a customer and a vendor run: 10 days for Cedar Apartments, 15 for Harbor Supply Co", "ugly", files, k,
+case("07", "The accountant types how late a customer and a vendor run: 10 days for Cedar Apartments, 15 for Harbor Supply Co; rent went up in November", "ugly", files, k,
      {"late": [["ar", "Cedar Apartments", 10], ["ap", "Harbor Supply Co", 15]]})
 
 # ---- 08 QuickBooks Desktop agings; the bank's download newest first
-b = biz_a(8); files, bank, end = write_all("08", b, layout="desktop", bank_layout="newest-first")
+b = biz_a(8); b.bank = [x for x in b.bank if not (x["desc"] == "HARTWELL INSURANCE" and x["date"] == D(2026, 11, 20))]
+files, bank, end = write_all("08", b, layout="desktop", bank_layout="newest-first")
 k, r = key_for(bank, end, b.ar, b.ap)
-case("08", "QuickBooks Desktop agings (no title or date in the cells); the bank's download newest first", "ugly", files, k)
+case("08", "QuickBooks Desktop agings (no title or date in the cells); the bank's download newest first; November's insurance not yet paid, so it falls in week 1", "ugly", files, k)
 
 # ---- 09 Xero agings; withdrawals and deposits columns
-b = biz_a(9); files, bank, end = write_all("09", b, layout="xero", bank_layout="debit-credit")
+b = biz_a(9)
+for d, a in ((D(2026, 9, 8), 28_000), (D(2026, 10, 8), 34_500), (D(2026, 11, 9), 30_100)): b.debit(d, a, "CITY OF HARBORVIEW UTILITIES")   # varies 15-20%: not forecast
+for x in b.bank:
+    if x["desc"] == "MERCHANT BANKCARD DEPOSIT" and x["date"] == D(2026, 11, 23): x["date"] = D(2026, 11, 21)        # Thanksgiving week: 5 and 9 days apart
+files, bank, end = write_all("09", b, layout="xero", bank_layout="debit-credit")
 k, r = key_for(bank, end, b.ar, b.ap)
-case("09", "Xero's Aged Receivables and Aged Payables Detail; the bank's download with withdrawals and deposits columns", "ugly", files, k)
+case("09", "Xero's Aged Receivables and Aged Payables Detail; withdrawals and deposits columns; utilities that vary too much to forecast; card deposits moved around Thanksgiving", "ugly", files, k)
 
 # ---- 10 typed: checks not yet cleared, a cushion, and two items she knows about
 b = biz_a(10); files, bank, end = write_all("10", b)
@@ -305,11 +314,14 @@ case("10", "Typed: $12,650 of checks not yet cleared, a $60,000 cushion, a tax p
      {"typed": {"uncleared": 12_650.00, "cushion": 60_000.00}, "others": [[o["date"].isoformat(), o["desc"], o["amount"] / 100] for o in others]})
 
 # ---- 11 the loan was paid off last month: the accountant leaves it out
-b = biz_a(11); files, bank, end = write_all("11", b)
+b = biz_a(11)
+for i, d in enumerate([D(2026, 10, 27) + timedelta(days=7 * j) for j in range(5)]): b.deposit(d, 250_000 + 20_000 * (i % 3), "MOBILE DEPOSIT")
+b.ap.append(dict(party="Hartwell Insurance", type="Bill", num="RENEW-27", date=D(2026, 11, 25), due=D(2027, 1, 5), amount=74_250, open=74_250, terms=41))   # 15 days from the next payment: both count
+files, bank, end = write_all("11", b)
 k0, r0 = key_for(bank, end, b.ar, b.ap)
 loan = next(x["id"] for x in r0["recurring"] if "sba" in x["key"])
 k, r = key_for(bank, end, b.ar, b.ap, leave_out={loan})
-case("11", "The loan was paid off: the accountant leaves the recurring loan payment out", "ugly", files, k, {"leaveOut": [loan]})
+case("11", "The loan was paid off: the accountant leaves it out; weekly mobile deposits of customer checks (already in the aging); an insurance renewal bill", "ugly", files, k, {"leaveOut": [loan]})
 
 # ---- 12 the A/R aging summary instead of the detail: stop
 b = biz_a(12); files, bank, end = write_all("12", b)
@@ -345,6 +357,17 @@ b = biz_a(18); files, bank, end = write_all("18", b)
 for f_, side in ((files[1], "ar"), (files[2], "ap")): write_qbo(P(f_), "Copperline Plumbing Supply", b.ar if side == "ar" else b.ap, D(2026, 11, 16), side)
 k, r = key_for(bank, end, b.ar, b.ap); k["exceptions"] = sorted(k["exceptions"] + ["AGING_DATE_DIFFERS"])
 case("18", "The agings say as of November 16 while the bank runs to November 30: the page warns that they should be the same day", "ugly", files, k)
+
+# ---- 19 a big receipt expected in the crunch week itself is not a lever; later ones are
+b = biz_a(19, payroll=1_950_000, begin=3_200_000); b.customer("Falcon Contracting", 40, every=30, lo=900_000, hi=1_400_000, first=D(2026, 9, 1))
+b.ar.append(dict(party="Alder Builders", type="Invoice", num="4995", date=D(2026, 11, 9), due=D(2026, 12, 9), amount=2_400_000, open=2_400_000, terms=30))
+files, bank, end = write_all("19", b)
+others19 = [{"date": D(2026, 12, 10), "desc": "Truck down payment", "amount": -4_000_000}]
+k, r = key_for(bank, end, b.ar, b.ap, others=others19)
+cw = r["belowWeek"]; big = [c for c in r["receipts"] if c["week"] == cw and c["amount"] == 2_400_000]
+assert cw and big and all(c["week"] > cw for c in r["chase"]), (cw, [(c["party"], c["week"]) for c in r["chase"]])
+case("19", "Planted: a $24,000 invoice due in the week cash runs short does not close that week's gap; later receipts do", "planted", files, k,
+     {"others": [[o["date"].isoformat(), o["desc"], o["amount"] / 100] for o in others19]})
 
 json.dump(KEY, open(os.path.join(HERE, "answer-key.json"), "w"), indent=1, default=str)
 print(len(KEY), "cases;", {c: (v["exceptions"], v.get("lowWeek"), v.get("low")) for c, v in KEY.items()})

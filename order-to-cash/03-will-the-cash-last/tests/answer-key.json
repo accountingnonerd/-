@@ -1364,7 +1364,7 @@
   ]
  },
  "05": {
-  "title": "Planted: an unapplied payment and a credit memo from customers, and a vendor credit: each reduces what is collected or paid",
+  "title": "Planted: an unapplied payment and a credit memo from customers, and a vendor credit; a job under Cedar Apartments that pays like Cedar",
   "kind": "planted",
   "bankFile": "05-bank.csv",
   "arFile": "05-ar-aging.xlsx",
@@ -1442,14 +1442,14 @@
    },
    {
     "start": "2027-01-12",
-    "receipts": 0.0,
+    "receipts": 3300.0,
     "recurringIn": 3350.62,
     "otherIn": 0.0,
     "bills": 0.0,
     "recurringOut": -1864.0,
     "otherOut": 0.0,
-    "net": 1486.62,
-    "closing": 105381.07
+    "net": 4786.62,
+    "closing": 108681.07
    },
    {
     "start": "2027-01-19",
@@ -1460,7 +1460,7 @@
     "recurringOut": -15502.5,
     "otherOut": 0.0,
     "net": -4873.89,
-    "closing": 100507.18
+    "closing": 103807.18
    },
    {
     "start": "2027-01-26",
@@ -1471,7 +1471,7 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": -849.38,
-    "closing": 99657.8
+    "closing": 102957.8
    },
    {
     "start": "2027-02-02",
@@ -1482,7 +1482,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -11409.38,
-    "closing": 88248.42
+    "closing": 91548.42
    },
    {
     "start": "2027-02-09",
@@ -1493,7 +1493,7 @@
     "recurringOut": -1864.0,
     "otherOut": 0.0,
     "net": 1486.62,
-    "closing": 89735.04
+    "closing": 93035.04
    },
    {
     "start": "2027-02-16",
@@ -1504,7 +1504,7 @@
     "recurringOut": -15502.5,
     "otherOut": 0.0,
     "net": -12151.88,
-    "closing": 77583.16
+    "closing": 80883.16
    },
    {
     "start": "2027-02-23",
@@ -1515,10 +1515,10 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": -849.38,
-    "closing": 76733.78
+    "closing": 80033.78
    }
   ],
-  "low": 76733.78,
+  "low": 80033.78,
   "lowWeek": 13,
   "shortWeek": null,
   "belowWeek": null,
@@ -2035,7 +2035,7 @@
   ]
  },
  "07": {
-  "title": "The accountant types how late a customer and a vendor run: 10 days for Cedar Apartments, 15 for Harbor Supply Co",
+  "title": "The accountant types how late a customer and a vendor run: 10 days for Cedar Apartments, 15 for Harbor Supply Co; rent went up in November",
   "kind": "ugly",
   "bankFile": "07-bank.csv",
   "arFile": "07-ar-aging.xlsx",
@@ -2043,7 +2043,7 @@
   "status": "COMPUTED",
   "start": "2026-12-01",
   "end": "2027-03-01",
-  "opening": 82420.54,
+  "opening": 82210.54,
   "weeks": [
    {
     "start": "2026-12-01",
@@ -2051,10 +2051,10 @@
     "recurringIn": 2924.45,
     "otherIn": 0.0,
     "bills": -827.4,
-    "recurringOut": -4200.0,
+    "recurringOut": -4410.0,
     "otherOut": 0.0,
-    "net": 29481.06,
-    "closing": 111901.6
+    "net": 29271.06,
+    "closing": 111481.6
    },
    {
     "start": "2026-12-08",
@@ -2065,7 +2065,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -11243.24,
-    "closing": 100658.36
+    "closing": 100238.36
    },
    {
     "start": "2026-12-15",
@@ -2076,7 +2076,7 @@
     "recurringOut": -2606.5,
     "otherOut": 0.0,
     "net": 12676.6,
-    "closing": 113334.96
+    "closing": 112914.96
    },
    {
     "start": "2026-12-22",
@@ -2087,7 +2087,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -9760.48,
-    "closing": 103574.48
+    "closing": 103154.48
    },
    {
     "start": "2026-12-29",
@@ -2095,10 +2095,10 @@
     "recurringIn": 2924.45,
     "otherIn": 0.0,
     "bills": 0.0,
-    "recurringOut": -4200.0,
+    "recurringOut": -4410.0,
     "otherOut": 0.0,
-    "net": 8560.04,
-    "closing": 112134.52
+    "net": 8350.04,
+    "closing": 111504.52
    },
    {
     "start": "2027-01-05",
@@ -2109,7 +2109,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -13063.09,
-    "closing": 99071.43
+    "closing": 98441.43
    },
    {
     "start": "2027-01-12",
@@ -2120,7 +2120,7 @@
     "recurringOut": -1864.0,
     "otherOut": 0.0,
     "net": 1060.45,
-    "closing": 100131.88
+    "closing": 99501.88
    },
    {
     "start": "2027-01-19",
@@ -2131,7 +2131,7 @@
     "recurringOut": -15502.5,
     "otherOut": 0.0,
     "net": -12578.05,
-    "closing": 87553.83
+    "closing": 86923.83
    },
    {
     "start": "2027-01-26",
@@ -2139,10 +2139,10 @@
     "recurringIn": 2924.45,
     "otherIn": 0.0,
     "bills": 0.0,
-    "recurringOut": -4200.0,
+    "recurringOut": -4410.0,
     "otherOut": 0.0,
-    "net": -1275.55,
-    "closing": 86278.28
+    "net": -1485.55,
+    "closing": 85438.28
    },
    {
     "start": "2027-02-02",
@@ -2153,7 +2153,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -11835.55,
-    "closing": 74442.73
+    "closing": 73602.73
    },
    {
     "start": "2027-02-09",
@@ -2164,7 +2164,7 @@
     "recurringOut": -1864.0,
     "otherOut": 0.0,
     "net": 1060.45,
-    "closing": 75503.18
+    "closing": 74663.18
    },
    {
     "start": "2027-02-16",
@@ -2175,7 +2175,7 @@
     "recurringOut": -15502.5,
     "otherOut": 0.0,
     "net": -12578.05,
-    "closing": 62925.13
+    "closing": 62085.13
    },
    {
     "start": "2027-02-23",
@@ -2183,13 +2183,13 @@
     "recurringIn": 2924.45,
     "otherIn": 0.0,
     "bills": 0.0,
-    "recurringOut": -4200.0,
+    "recurringOut": -4410.0,
     "otherOut": 0.0,
-    "net": -1275.55,
-    "closing": 61649.58
+    "net": -1485.55,
+    "closing": 60599.58
    }
   ],
-  "low": 61649.58,
+  "low": 60599.58,
   "lowWeek": 13,
   "shortWeek": null,
   "belowWeek": null,
@@ -2305,7 +2305,7 @@
     "key": "oakridge properties",
     "inflow": false,
     "cadence": "monthly",
-    "amount": -4200.0,
+    "amount": -4410.0,
     "count": 3,
     "dates": [
      "2026-12-01",
@@ -2379,7 +2379,7 @@
   ]
  },
  "08": {
-  "title": "QuickBooks Desktop agings (no title or date in the cells); the bank's download newest first",
+  "title": "QuickBooks Desktop agings (no title or date in the cells); the bank's download newest first; November's insurance not yet paid, so it falls in week 1",
   "kind": "ugly",
   "bankFile": "08-bank.csv",
   "arFile": "08-ar-aging.xlsx",
@@ -2387,7 +2387,7 @@
   "status": "COMPUTED",
   "start": "2026-12-01",
   "end": "2027-03-01",
-  "opening": 77417.88,
+  "opening": 78160.38,
   "weeks": [
    {
     "start": "2026-12-01",
@@ -2395,9 +2395,9 @@
     "recurringIn": 2824.32,
     "otherIn": 0.0,
     "bills": -1565.28,
-    "recurringOut": -4200.0,
+    "recurringOut": -4942.5,
     "otherOut": 0.0,
-    "net": 13841.58,
+    "net": 13099.08,
     "closing": 91259.46
    },
    {
@@ -2630,8 +2630,9 @@
     "inflow": false,
     "cadence": "monthly",
     "amount": -742.5,
-    "count": 4,
+    "count": 3,
     "dates": [
+     "2026-12-01",
      "2026-12-20",
      "2027-01-20",
      "2027-02-20"
@@ -2706,7 +2707,7 @@
   ]
  },
  "09": {
-  "title": "Xero's Aged Receivables and Aged Payables Detail; the bank's download with withdrawals and deposits columns",
+  "title": "Xero's Aged Receivables and Aged Payables Detail; withdrawals and deposits columns; utilities that vary too much to forecast; card deposits moved around Thanksgiving",
   "kind": "ugly",
   "bankFile": "09-bank.xlsx",
   "arFile": "09-ar-aging.xlsx",
@@ -2714,7 +2715,7 @@
   "status": "COMPUTED",
   "start": "2026-12-01",
   "end": "2027-03-01",
-  "opening": 82148.46,
+  "opening": 81222.46,
   "weeks": [
    {
     "start": "2026-12-01",
@@ -2725,7 +2726,7 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": 11914.59,
-    "closing": 94063.05
+    "closing": 93137.05
    },
    {
     "start": "2026-12-08",
@@ -2736,7 +2737,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -11719.15,
-    "closing": 82343.9
+    "closing": 81417.9
    },
    {
     "start": "2026-12-15",
@@ -2747,7 +2748,7 @@
     "recurringOut": -2606.5,
     "otherOut": 0.0,
     "net": 15844.94,
-    "closing": 98188.84
+    "closing": 97262.84
    },
    {
     "start": "2026-12-22",
@@ -2758,7 +2759,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -9369.79,
-    "closing": 88819.05
+    "closing": 87893.05
    },
    {
     "start": "2026-12-29",
@@ -2769,7 +2770,7 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": 9476.31,
-    "closing": 98295.36
+    "closing": 97369.36
    },
    {
     "start": "2027-01-05",
@@ -2780,7 +2781,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -8852.78,
-    "closing": 89442.58
+    "closing": 88516.58
    },
    {
     "start": "2027-01-12",
@@ -2791,7 +2792,7 @@
     "recurringOut": -1864.0,
     "otherOut": 0.0,
     "net": 5608.41,
-    "closing": 95050.99
+    "closing": 94124.99
    },
    {
     "start": "2027-01-19",
@@ -2802,7 +2803,7 @@
     "recurringOut": -15502.5,
     "otherOut": 0.0,
     "net": -12395.63,
-    "closing": 82655.36
+    "closing": 81729.36
    },
    {
     "start": "2027-01-26",
@@ -2813,7 +2814,7 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": -1093.13,
-    "closing": 81562.23
+    "closing": 80636.23
    },
    {
     "start": "2027-02-02",
@@ -2824,7 +2825,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -11653.13,
-    "closing": 69909.1
+    "closing": 68983.1
    },
    {
     "start": "2027-02-09",
@@ -2835,7 +2836,7 @@
     "recurringOut": -1864.0,
     "otherOut": 0.0,
     "net": 1242.87,
-    "closing": 71151.97
+    "closing": 70225.97
    },
    {
     "start": "2027-02-16",
@@ -2846,7 +2847,7 @@
     "recurringOut": -15502.5,
     "otherOut": 0.0,
     "net": -12395.63,
-    "closing": 58756.34
+    "closing": 57830.34
    },
    {
     "start": "2027-02-23",
@@ -2857,10 +2858,10 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": -1093.13,
-    "closing": 57663.21
+    "closing": 56737.21
    }
   ],
-  "low": 57663.21,
+  "low": 56737.21,
   "lowWeek": 13,
   "shortWeek": null,
   "belowWeek": null,
@@ -3419,7 +3420,7 @@
   ]
  },
  "11": {
-  "title": "The loan was paid off: the accountant leaves the recurring loan payment out",
+  "title": "The loan was paid off: the accountant leaves it out; weekly mobile deposits of customer checks (already in the aging); an insurance renewal bill",
   "kind": "ugly",
   "bankFile": "11-bank.csv",
   "arFile": "11-ar-aging.xlsx",
@@ -3427,7 +3428,7 @@
   "status": "COMPUTED",
   "start": "2026-12-01",
   "end": "2027-03-01",
-  "opening": 90079.94,
+  "opening": 103379.94,
   "weeks": [
    {
     "start": "2026-12-01",
@@ -3438,7 +3439,7 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": 11945.1,
-    "closing": 102025.04
+    "closing": 115325.04
    },
    {
     "start": "2026-12-08",
@@ -3449,7 +3450,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -7734.15,
-    "closing": 94290.89
+    "closing": 107590.89
    },
    {
     "start": "2026-12-15",
@@ -3460,7 +3461,7 @@
     "recurringOut": -742.5,
     "otherOut": 0.0,
     "net": 5644.75,
-    "closing": 99935.64
+    "closing": 113235.64
    },
    {
     "start": "2026-12-22",
@@ -3471,7 +3472,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -7662.51,
-    "closing": 92273.13
+    "closing": 105573.13
    },
    {
     "start": "2026-12-29",
@@ -3482,18 +3483,18 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": 11045.19,
-    "closing": 103318.32
+    "closing": 116618.32
    },
    {
     "start": "2027-01-05",
     "receipts": 1258.1,
     "recurringIn": 3233.7,
     "otherIn": 0.0,
-    "bills": 0.0,
+    "bills": -742.5,
     "recurringOut": -14760.0,
     "otherOut": 0.0,
-    "net": -10268.2,
-    "closing": 93050.12
+    "net": -11010.7,
+    "closing": 105607.62
    },
    {
     "start": "2027-01-12",
@@ -3504,7 +3505,7 @@
     "recurringOut": 0.0,
     "otherOut": 0.0,
     "net": 8591.08,
-    "closing": 101641.2
+    "closing": 114198.7
    },
    {
     "start": "2027-01-19",
@@ -3515,7 +3516,7 @@
     "recurringOut": -15502.5,
     "otherOut": 0.0,
     "net": -12268.8,
-    "closing": 89372.4
+    "closing": 101929.9
    },
    {
     "start": "2027-01-26",
@@ -3526,7 +3527,7 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": 3722.42,
-    "closing": 93094.82
+    "closing": 105652.32
    },
    {
     "start": "2027-02-02",
@@ -3537,7 +3538,7 @@
     "recurringOut": -14760.0,
     "otherOut": 0.0,
     "net": -11526.3,
-    "closing": 81568.52
+    "closing": 94126.02
    },
    {
     "start": "2027-02-09",
@@ -3548,7 +3549,7 @@
     "recurringOut": 0.0,
     "otherOut": 0.0,
     "net": 3233.7,
-    "closing": 84802.22
+    "closing": 97359.72
    },
    {
     "start": "2027-02-16",
@@ -3559,7 +3560,7 @@
     "recurringOut": -15502.5,
     "otherOut": 0.0,
     "net": -12268.8,
-    "closing": 72533.42
+    "closing": 85090.92
    },
    {
     "start": "2027-02-23",
@@ -3570,10 +3571,10 @@
     "recurringOut": -4200.0,
     "otherOut": 0.0,
     "net": -966.3,
-    "closing": 71567.12
+    "closing": 84124.62
    }
   ],
-  "low": 71567.12,
+  "low": 84124.62,
   "lowWeek": 13,
   "shortWeek": null,
   "belowWeek": null,
@@ -3613,6 +3614,11 @@
   "vendors": [
    {
     "name": "Harbor Supply Co",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Hartwell Insurance",
     "lateness": 0,
     "unusedCredit": 0.0
    },
@@ -5067,6 +5073,386 @@
   "exceptions": [
    "AGING_DATE_DIFFERS",
    "RECURRING_FOUND"
+  ]
+ },
+ "19": {
+  "title": "Planted: a $24,000 invoice due in the week cash runs short does not close that week's gap; later receipts do",
+  "kind": "planted",
+  "bankFile": "19-bank.csv",
+  "arFile": "19-ar-aging.xlsx",
+  "apFile": "19-ap-aging.xlsx",
+  "status": "COMPUTED",
+  "start": "2026-12-01",
+  "end": "2027-03-01",
+  "opening": -21328.19,
+  "weeks": [
+   {
+    "start": "2026-12-01",
+    "receipts": 28500.59,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": -1881.58,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 25374.05,
+    "closing": 4045.86
+   },
+   {
+    "start": "2026-12-08",
+    "receipts": 25657.94,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": -612.91,
+    "recurringOut": -23985.0,
+    "otherOut": -40000.0,
+    "net": -35984.93,
+    "closing": -31939.07
+   },
+   {
+    "start": "2026-12-15",
+    "receipts": 13217.76,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": -3450.07,
+    "recurringOut": -2606.5,
+    "otherOut": 0.0,
+    "net": 10116.23,
+    "closing": -21822.84
+   },
+   {
+    "start": "2026-12-22",
+    "receipts": 11006.93,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "recurringOut": -23985.0,
+    "otherOut": 0.0,
+    "net": -10023.03,
+    "closing": -31845.87
+   },
+   {
+    "start": "2026-12-29",
+    "receipts": 15607.56,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 14362.6,
+    "closing": -17483.27
+   },
+   {
+    "start": "2027-01-05",
+    "receipts": 6901.11,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "recurringOut": -23985.0,
+    "otherOut": 0.0,
+    "net": -14128.85,
+    "closing": -31612.12
+   },
+   {
+    "start": "2027-01-12",
+    "receipts": 0.0,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 1091.04,
+    "closing": -30521.08
+   },
+   {
+    "start": "2027-01-19",
+    "receipts": 0.0,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "recurringOut": -24727.5,
+    "otherOut": 0.0,
+    "net": -21772.46,
+    "closing": -52293.54
+   },
+   {
+    "start": "2027-01-26",
+    "receipts": 11436.84,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": 10191.88,
+    "closing": -42101.66
+   },
+   {
+    "start": "2027-02-02",
+    "receipts": 0.0,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "recurringOut": -23985.0,
+    "otherOut": 0.0,
+    "net": -21029.96,
+    "closing": -63131.62
+   },
+   {
+    "start": "2027-02-09",
+    "receipts": 0.0,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "recurringOut": -1864.0,
+    "otherOut": 0.0,
+    "net": 1091.04,
+    "closing": -62040.58
+   },
+   {
+    "start": "2027-02-16",
+    "receipts": 0.0,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "recurringOut": -24727.5,
+    "otherOut": 0.0,
+    "net": -21772.46,
+    "closing": -83813.04
+   },
+   {
+    "start": "2027-02-23",
+    "receipts": 0.0,
+    "recurringIn": 2955.04,
+    "otherIn": 0.0,
+    "bills": 0.0,
+    "recurringOut": -4200.0,
+    "otherOut": 0.0,
+    "net": -1244.96,
+    "closing": -85058.0
+   }
+  ],
+  "low": -85058.0,
+  "lowWeek": 13,
+  "shortWeek": 2,
+  "belowWeek": 2,
+  "gap": 31939.07,
+  "customers": [
+   {
+    "name": "Alder Builders",
+    "lateness": 1,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Birch Dental Group",
+    "lateness": 5,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Cedar Apartments",
+    "lateness": 24,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Delta Fitness",
+    "lateness": 1,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Ember Hotel",
+    "lateness": 12,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Falcon Contracting",
+    "lateness": 30,
+    "doubtful": 0.0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "vendors": [
+   {
+    "name": "Harbor Supply Co",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Riverside Electric",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   },
+   {
+    "name": "Valley Fuel",
+    "lateness": 0,
+    "unusedCredit": 0.0
+   }
+  ],
+  "recurring": [
+   {
+    "id": "r0",
+    "key": "gusto payroll",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -19500.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true
+   },
+   {
+    "id": "r1",
+    "key": "gusto tax",
+    "inflow": false,
+    "cadence": "every two weeks",
+    "amount": -4485.0,
+    "count": 9,
+    "dates": [
+     "2026-12-11",
+     "2026-12-25",
+     "2027-01-08",
+     "2027-01-22",
+     "2027-02-05",
+     "2027-02-19"
+    ],
+    "inBills": 0,
+    "included": true
+   },
+   {
+    "id": "r2",
+    "key": "hartwell insurance",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -742.5,
+    "count": 4,
+    "dates": [
+     "2026-12-20",
+     "2027-01-20",
+     "2027-02-20"
+    ],
+    "inBills": 0,
+    "included": true
+   },
+   {
+    "id": "r3",
+    "key": "oakridge properties",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -4200.0,
+    "count": 3,
+    "dates": [
+     "2026-12-01",
+     "2027-01-01",
+     "2027-02-01",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true
+   },
+   {
+    "id": "r4",
+    "key": "sba loan",
+    "inflow": false,
+    "cadence": "monthly",
+    "amount": -1864.0,
+    "count": 4,
+    "dates": [
+     "2026-12-15",
+     "2027-01-15",
+     "2027-02-15"
+    ],
+    "inBills": 0,
+    "included": true
+   },
+   {
+    "id": "r5",
+    "key": "merchant bankcard deposit",
+    "inflow": true,
+    "cadence": "weekly",
+    "amount": 2955.04,
+    "count": 18,
+    "dates": [
+     "2026-12-07",
+     "2026-12-14",
+     "2026-12-21",
+     "2026-12-28",
+     "2027-01-04",
+     "2027-01-11",
+     "2027-01-18",
+     "2027-01-25",
+     "2027-02-01",
+     "2027-02-08",
+     "2027-02-15",
+     "2027-02-22",
+     "2027-03-01"
+    ],
+    "inBills": 0,
+    "included": true
+   }
+  ],
+  "doubtful": 0.0,
+  "afterIn": 0.0,
+  "afterOut": 0.0,
+  "chase": [
+   {
+    "party": "Falcon Contracting",
+    "num": "4070",
+    "amount": 12886.18,
+    "week": 5
+   },
+   {
+    "party": "Falcon Contracting",
+    "num": "4071",
+    "amount": 11436.84,
+    "week": 9
+   },
+   {
+    "party": "Cedar Apartments",
+    "num": "4036",
+    "amount": 5828.56,
+    "week": 3
+   },
+   {
+    "party": "Delta Fitness",
+    "num": "4046",
+    "amount": 5561.35,
+    "week": 4
+   }
+  ],
+  "wait": [
+   {
+    "party": "Riverside Electric",
+    "num": "B-0014",
+    "amount": 1881.58,
+    "week": 1
+   },
+   {
+    "party": "Valley Fuel",
+    "num": "B-0027",
+    "amount": 612.91,
+    "week": 2
+   }
+  ],
+  "exceptions": [
+   "RECURRING_FOUND",
+   "RUNS_SHORT",
+   "SPENDS_MORE"
+  ],
+  "others": [
+   [
+    "2026-12-10",
+    "Truck down payment",
+    -40000.0
+   ]
   ]
  }
 }
