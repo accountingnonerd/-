@@ -1,5 +1,5 @@
 <!--
-DRAFT FOR APPROVAL. Not published.
+Published 2026-11-30 as a regular LinkedIn post with the tutorial video (https://www.linkedin.com/feed/update/urn:li:ugcPost:7533271500846600193); this article is the PDF in the repository.
 One Painful Problem, Series 2, Agent 2 (Order-to-Cash). For a regular LinkedIn post with the tutorial video (LINKEDIN-POST.txt);
 this article is the long version, as a PDF (build_pdf.js) in the repository. LinkedIn's editor has no tables: lists are used instead.
 SEO title (max 60): Will the cash last? A free 13-week cash forecast

@@ -27,7 +27,7 @@ Every tool in this repository:
 | Series 2 agent | Process | Folder no. | Tool | What it does | Date | Version |
 |---|---|---|---|---|---|---|
 | 1 | [Record-to-Report (close)](record-to-report/) | 02 | [Why won't the bank rec tie?](record-to-report/02-why-wont-the-bank-rec-tie/) | Matches the bank's download to the books' ledger for any span of months: checks by number, card batches, outstanding items and their age, bank items not in the books, the entries that look wrong (wrong amount, digits swapped, sign reversed, entered twice, paid twice), and the reconciliation that proves it, with the entries and the client questions. | 2026-11-28 | 1.0.0 |
-| 2 | [Order-to-Cash](order-to-cash/) | 03 | [Will the cash last?](order-to-cash/03-will-the-cash-last/) | Turns the bank's download and the A/R and A/P agings into a 13-week cash forecast: each customer's invoices in the week it is likely to pay, payroll, rent and loans found in the bank's history, new sales at the recent rate, the low week, what would close a gap, and the questions for the owner. The first agent with a tutorial video. | not yet published | 1.0.0 |
+| 2 | [Order-to-Cash](order-to-cash/) | 03 | [Will the cash last?](order-to-cash/03-will-the-cash-last/) | Turns the bank's download and the A/R and A/P agings into a 13-week cash forecast: each customer's invoices in the week it is likely to pay, payroll, rent and loans found in the bank's history, new sales at the recent rate, the low week, what would close a gap, and the questions for the owner. The first agent with a tutorial video. | 2026-11-30 | 1.0.0 |
 
 ## Parked tools
 
@@ -43,6 +43,7 @@ Each release is recorded by its commit:
 
 | Episode | Version | Commit |
 |---|---|---|
+| Order-to-Cash 03, Will the cash last? | 1.0.0 | `5953a09defd6b697a099efeb9358ea4e5dfa2df7` |
 | Record-to-Report 02, Why won't the bank rec tie? | 1.0.0 | `aa6f9ec84f9f5f23f1baf0b83b329509e47c26aa` |
 | Record-to-Report 01, Did last year change? | 1.0.0 | `56f31c977a7c288989d9ac18d69bd822335be03a` |
 | Order-to-Cash 02, What's really collectible? | 1.0.0 | `79f2bc17f10628e1640a0d771d34e4f021f20b14` |
