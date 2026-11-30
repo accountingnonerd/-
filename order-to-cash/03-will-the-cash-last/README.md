@@ -40,7 +40,7 @@ The files are read on your computer. Nothing is uploaded, stored or sent.
 
 ## Watch it first
 
-[`video/tutorial.mp4`](video/tutorial.mp4): under a minute, the tool on the sample client from the
+[`video/tutorial.mp4`](video/tutorial.mp4): about a minute, the tool on the sample client from the
 three files to the forecast, and where to get it. Captions are in
 [`video/tutorial.srt`](video/tutorial.srt).
 

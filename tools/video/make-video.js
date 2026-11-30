@@ -79,7 +79,7 @@ const server = http.createServer((req, res) => { const f = path.join(ROOT, decod
         if (n !== a._n) { a._n = n; await tool.$eval(a.sel, (e, v) => { e.value = v; }, a.text.slice(0, n)); if (n === 1) ripple = { ...cur, t }; }
         if (n === a.text.length) done.add(key); }
       if (a.type === "drop" && !done.has(key + "m") && t >= a.at - 1.1) { done.add(key + "m"); const r = await rectOf(a.box);
-        chips.push({ id: "chip" + key, html: `<b style="background:${a.color}">${a.ext}</b>${a.label}`, from: { x: 540, y: 1420 }, to: { x: r.x + r.w / 2, y: r.y + r.h / 2 }, t: t, land: a.at }); }
+        chips.push({ id: "chip" + key, html: `<b style="background:${a.color}">${a.ext}</b>${a.label}`, from: { x: 540, y: 1420 }, to: { x: r.x + r.w / 2, y: r.y + r.h * (a.landAt ?? 0.5) }, t: t, land: a.at }); }
       if (a.type === "camera" && !done.has(key) && t >= a.at) { done.add(key); await retarget(t, a.target, a.maxScale, a.pad, a.dur, a.fit); }
       if (a.type === "click" && !done.has(key) && t >= a.at) { done.add(key); ripple = { ...cur, t }; const before = await report();
         await tool.$eval(a.sel, (e) => e.click());
@@ -98,7 +98,7 @@ const server = http.createServer((req, res) => { const f = path.join(ROOT, decod
     const sOp = Math.min(fadeIn(0.3), fadeOut(0.2));
     const cardOp = sc.card ? (prev && prev.card === sc.card ? 1 : fadeIn(0.45)) * (next && next.card === sc.card ? 1 : (next ? fadeOut(0.35) : 1)) : 0;
     const cursorOp = sc.cursor ? Math.min(fadeIn(0.3), next && next.cursor ? 1 : fadeOut(0.3)) : 0;
-    const chipState = chips.map((c) => { const p = ease((t - c.t) / (c.land - c.t)), op = t < c.land ? clamp((t - c.t) / 0.25, 0, 1) : clamp(1 - (t - c.land) / 0.3, 0, 1);
+    const chipState = chips.map((c) => { const p = ease((t - c.t) / (c.land - c.t)), op = t < c.land ? clamp((t - c.t) / 0.25, 0, 1) : clamp(1 - (t - c.land) / 0.12, 0, 1);
       const to = toScreen(cam, c.to.x, c.to.y); return { id: c.id, html: c.html, x: mix(c.from.x, to.x, p), y: mix(c.from.y, to.y, p) - Math.sin(Math.PI * p) * 120, op, s: t < c.land ? 1 : 1 - 0.2 * clamp((t - c.land) / 0.3, 0, 1) }; });
     await page.evaluate((st) => window.stage(st), { kicker: SB.kicker, headline: sc.headline, hOp, hY: (1 - hOp) * 16, sub: sc.vo, sOp, cam,
       cursor: { ...cur, op: cursorOp }, ripple: { x: ripple.x, y: ripple.y, p: (t - ripple.t) / 0.5 }, chips: chipState, card: { html: sc.card || "", op: cardOp } });
@@ -111,7 +111,7 @@ const server = http.createServer((req, res) => { const f = path.join(ROOT, decod
   // 4. sound and encoding
   const ins = [], filt = [];
   scenes.forEach((s, i) => { ins.push("-i", path.join(VO, `vo-${String(i).padStart(2, "0")}.wav`)); const ms = Math.round(s.voAt * 1000); filt.push(`[${i + 1}:a]adelay=${ms}|${ms},aresample=48000[a${i}]`); });
-  const amix = filt.join(";") + ";" + scenes.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${scenes.length}:normalize=0,apad[aout]`;
+  const amix = filt.join(";") + ";" + scenes.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${scenes.length}:normalize=0,volume=0.85,alimiter=limit=0.7:level=false,apad[aout]`;
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", path.join(FRAMES, "%05d.jpg"), ...ins, "-filter_complex", amix, "-map", "0:v", "-map", "[aout]",
     "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-t", TOTAL.toFixed(2), "-movflags", "+faststart", path.join(OUT, "tutorial.mp4")]);
   const ts = (x) => { const ms = Math.round(x * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;

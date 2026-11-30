@@ -22,7 +22,7 @@ const GH = "https://github.com/accountingnonerd/-/blob/main/order-to-cash/03-wil
       if (/^<b>The prompt\.<\/b> Copy it from the master copy/.test(el.innerHTML)) el.remove();
     }
     const s = document.createElement("style");
-    s.textContent = `@page{size:Letter;margin:12mm 12mm 14mm} body{background:#fff} article{box-shadow:none;margin:0;max-width:none;border-radius:0}
+    s.textContent = `@page{size:Letter;margin:12mm 12mm 14mm} *{font-feature-settings:"calt" 0, "liga" 0!important;font-variant-ligatures:none!important} ol{list-style:none;counter-reset:n;padding-left:1.6em} ol>li{counter-increment:n;position:relative} ol>li::before{content:counter(n) ".";position:absolute;left:-1.6em} body{background:#fff} article{box-shadow:none;margin:0;max-width:none;border-radius:0}
       .inner{padding:18px 6px 0} h2{break-after:avoid} figure{break-inside:avoid} li,p{orphans:3;widows:3}`;
     document.head.appendChild(s);
   }, GH);

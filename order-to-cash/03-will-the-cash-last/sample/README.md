@@ -24,7 +24,7 @@ and under it: "Cash now $35,585.56."
 
 **Step 2. Check what was read.** Ending balance $35,585.56 (from the file); both agings as of
 11/30/2026; week 1 starts 12/1/2026. Type the owner's cushion, **25000**, in "Cushion: the least cash
-the owner wants to keep". Press "Update forecast", then "This is right".
+the owner wants to keep". Press "Update forecast" (any of these buttons reads every box), then "This is right".
 
 **Step 3. Decide the timing.**
 - *3a. Customers.* City of Maple Falls is running 13 days late, Riverbend Apartments 19, Lakeview
@@ -35,7 +35,7 @@ the owner wants to keep". Press "Update forecast", then "This is right".
   weeks; the yard lease $2,850.00, the Ford loan $968.50 and Hartwell Insurance $614.00 monthly; card
   deposits about $2,558.18 a week.
 - *3d. Anything else.* The owner pays the fourth-quarter estimated tax in January. Type **1/15/2027**,
-  **Q4 estimated tax**, **-9500**.
+  **Q4 estimated tax**, **-9500** (minus: money out is negative).
 - *3e. New sales and purchases.* At the recent rate: about $7,234.95 a week of new sales from about
   59 days out, and $1,156.84 a week of new purchases from about 22 days out. Leave them.
 
