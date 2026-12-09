@@ -7,7 +7,7 @@
  * Opens the agent in a real browser with the network blocked, gives it each case's general ledger through
  * input#books-file and the lender's file through input#lender-file (or presses button#no-lender), and where
  * the case says so chooses the loan in select#account, types into input#year-end, input#lender-end,
- * input#lender-interest, input#rate, input#t-start, input#t-payment and input#t-day, presses button#apply,
+ * input#lender-interest, input#rate, input#maturity, input#t-start, input#t-payment and input#t-day, presses button#apply,
  * and makes the decisions in input.dec[data-id][value]. It then reads window.__report and compares it with
  * answer-key.json (worked out in make_cases.py with rules.py). Any build that passes is "the same agent".
  */
@@ -32,10 +32,10 @@ function compare(key, rep) {
   const extra = codes.filter((c) => !key.exceptions.includes(c));
   check("raises nothing else", "none", extra.length ? extra.join(",") : "none");
   if (key.stopOnly) return out;
-  for (const f of ["loan", "yearEnd", "computed", "toRecord", "undecided", "ties", "afterFile"]) check(f, key[f], rep[f]);
+  for (const f of ["loan", "yearEnd", "yearEndFrom", "computed", "verdict", "toRecord", "undecided", "left", "ties", "afterFile", "returned", "otherRows", "interestAccount", "payFrom"]) check(f, key[f], rep[f]);
   check("loan accounts", (key.loanAccounts || []).join(","), (rep.loanAccounts || []).join(","));
   check("interest accounts", (key.interestAccounts || []).join(","), (rep.interestAccounts || []).join(","));
-  for (const f of ["booksEnd", "adjBooks", "lenderEnd", "adjLender", "difference", "transit", "lenderOpen", "booksOpen", "lenderInterest", "booksInterest", "rate", "current", "accrued", "advancesLender", "advancesBooks"])
+  for (const f of ["booksEnd", "adjBooks", "lenderEnd", "adjLender", "difference", "transit", "lenderOpen", "booksOpen", "lenderInterest", "booksInterest", "booksInterestNow", "unexplained", "rate", "current", "accrued", "advancesLender", "advancesBooks"])
     check(f, key[f], rep[f], near(key[f], rep[f]));
   const pk = (p) => `${p.id} ${p.kind} ${p.lenderDate} ${m2(p.total)} = ${m2(p.principal)}+${m2(p.interest)}+${m2(p.other)} books ${p.booksDate} ${m2(p.booksPrincipal)}/${m2(p.booksInterest)}${p.transit ? " transit" : ""}${p.decision ? " " + p.decision : ""}`;
   (key.payments || []).forEach((p, i) => check(`payment ${p.id}`, pk(p), (rep.payments || [])[i] ? pk(rep.payments[i]) : "missing"));
@@ -61,14 +61,16 @@ function compare(key, rep) {
       if (key.lenderFile) await page.setInputFiles("input#lender-file", path.join(HERE, "cases", key.lenderFile)); else await page.click("button#no-lender");
       await page.waitForFunction(() => window.__report !== undefined && window.__report !== null, null, { timeout: 20000 });
       if (key.chooseAccount) { const b = await snap(); await page.selectOption("select#account", key.chooseAccount); await wait(b); }
-      const t = key.typed || {}, tm = key.terms;
-      if (key.typed || tm) {
+      const t = key.typed || {}, tm = key.terms, v = {};
+      if (t.yearEnd) { const [y, m, d] = t.yearEnd.split("-"); v["year-end"] = `${+m}/${+d}/${y}`; }
+      if (t.maturity) { const [y, m, d] = t.maturity.split("-"); v["maturity"] = `${+m}/${+d}/${y}`; }
+      if (t.lenderEnd != null) v["lender-end"] = t.lenderEnd.toFixed(2);
+      if (t.lenderInterest != null) v["lender-interest"] = t.lenderInterest.toFixed(2);
+      if (t.rate != null) v["rate"] = String(t.rate);
+      if (tm) { v["rate"] = String(tm.rate); if (tm.start != null) v["t-start"] = tm.start.toFixed(2); v["t-payment"] = tm.payment.toFixed(2); v["t-day"] = String(tm.day); }
+      if (Object.keys(v).length) {
         const b = await snap();
-        if (t.yearEnd) { const [y, m, d] = t.yearEnd.split("-"); await page.fill("#year-end", `${+m}/${+d}/${y}`); }
-        if (t.lenderEnd != null) await page.fill("#lender-end", t.lenderEnd.toFixed(2));
-        if (t.lenderInterest != null) await page.fill("#lender-interest", t.lenderInterest.toFixed(2));
-        if (t.rate != null) await page.fill("#rate", String(t.rate));
-        if (tm) { await page.fill("#rate", String(tm.rate)); if (tm.start != null) await page.fill("#t-start", tm.start.toFixed(2)); await page.fill("#t-payment", tm.payment.toFixed(2)); await page.fill("#t-day", String(tm.day)); }
+        await page.evaluate((v) => { for (const id in v) document.getElementById(id).value = v[id]; }, v);   // the boxes, as a person types them
         await page.click("button#apply"); await wait(b);
       }
       for (const [pid, choice] of key.decide || []) { const b = await snap(); await page.check(`input.dec[data-id="${pid}"][value="${choice}"]`); await wait(b); }

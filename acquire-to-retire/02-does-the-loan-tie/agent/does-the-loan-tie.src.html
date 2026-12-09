@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Does the Loan Tie to the Lender?</title>
-<!-- One Painful Problem, Acquire-to-Retire episode 02. Version 1.0.0. One file. Open it in any browser. -->
+<!-- One Painful Problem, Acquire-to-Retire episode 02. Version 2.0.0. One file. Open it in any browser. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><!--XLSX: build.py replaces this line with the library itself-->
 <style>
 :root{
@@ -119,6 +119,25 @@ input.cap{width:22px;height:22px}
 .next-hint{font-weight:600}
 table.example{font-size:.9rem}
 @media (max-width:760px){.grid3{grid-template-columns:1fr}.steps li{flex-basis:45%}}
+.wp-head{grid-template-columns:1fr}
+.sign{max-width:760px;grid-template-columns:repeat(3,1fr)!important}.sign label:first-child{grid-column:auto!important}
+.verdict.good{background:var(--ledger-tint);border-color:var(--ledger)}
+.verdict.fix{background:var(--care-tint);border-color:var(--care)}
+.verdict.wait{background:#f1f2f1;border-color:#8a8f8c}
+.draft{display:inline-block;border:3px solid var(--stop);color:var(--stop);padding:0 10px;margin-left:10px;letter-spacing:.1em;font-size:.8em}
+.typed.grid2 label,.typed label{display:block}
+.typed input,.typed select,#account,.sign input,.grid2 input{font-size:16px}
+#account{display:block;width:100%;max-width:32em;font:inherit;font-size:16px;padding:8px;border:2px solid var(--ink);border-radius:6px}
+label.badbox input{border-color:var(--stop);background:var(--stop-tint)}
+table.src td:first-child{white-space:nowrap;color:var(--soft);padding-right:14px}
+details#agreeing{margin:12px 0}details#agreeing summary{cursor:pointer;font-weight:700;padding:8px 0}
+#entries .cr{padding-left:2em;display:inline-block}
+.signlines p{margin:28px 0 0}
+.typed.grid2 input{display:block;width:100%;max-width:16em;margin:6px 0 0}.typed.grid2 label{margin-bottom:8px}
+ul.why{margin:4px 0 0;padding-left:1.2em;font-size:.85rem;color:var(--soft)}ul.why li{margin:1px 0}
+@media (max-width:760px){.sign{grid-template-columns:1fr 1fr!important}}
+@media (max-width:760px){.verdict{font-size:1.15rem}.wp-head + .verdict{margin-top:0}}
+@media print{details#agreeing{display:block}details#agreeing>summary{display:none}details#agreeing>*{display:block}}
 </style>
 <style>
 .steps{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;margin:-8px 0 18px;border-bottom:1px solid var(--rule)}
@@ -202,7 +221,7 @@ table.grid .lab{position:sticky;left:0;background:#fff;z-index:1;text-align:left
 #weeks-list tr.lowrow{border-color:var(--ledger)!important}
 .got.wrong{color:var(--stop);font-weight:700}
 button[disabled]{opacity:.5;cursor:not-allowed}
-@media print{@page{size:letter landscape;margin:10mm}#notes,.phone-only,.scrollcue{display:none!important}#weeks{display:table!important}
+@media print{@page{size:letter portrait;margin:12mm}.phone-only,.scrollcue{display:none!important}#weeks{display:table!important}
   table.grid td,table.grid th{font-size:.72rem!important;padding:3px 4px!important}.scroll.wide table{min-width:0!important}.chartbox{max-width:780px}}
 #payments tr.flag td{background:#fdf6e6}
 #interest{max-width:560px}
@@ -249,7 +268,7 @@ button[disabled]{opacity:.5;cursor:not-allowed}
     <p><b>Where your data goes: nowhere.</b> This page reads the files on this computer. Nothing is uploaded, stored or sent.</p>
     <p><b>The lender's figures are the authority; you decide.</b> The page proposes the entry; posting it is yours.</p>
   </div>
-  <p class="made">Version 1.0.0.</p>
+  <p class="made">Version 2.0.0.</p>
 </section>
 
 <section id="report" hidden>
@@ -387,41 +406,52 @@ function readLedger(rows){
 var L_DATE = ["date", "payment date", "due date", "transaction date", "effective date", "posted date", "posting date"];
 var L_PRIN = ["principal", "principal paid", "principal amount", "principal portion"];
 var L_INT = ["interest", "interest paid", "interest amount", "interest portion"];
-var L_TOT = ["payment amount", "payment", "total payment", "amount", "total", "transaction amount"];
-var L_ESC = ["escrow", "escrow amount"];
-var L_FEE = ["fees", "fee", "late fee", "late charges", "other"];
-var L_BAL = ["principal balance", "balance", "ending balance", "remaining balance", "loan balance", "outstanding principal"];
-var L_DESC = ["description", "transaction type", "type", "transaction"];
-var ADV_RE = /advance|disbursement|draw|funding/i;
+var L_TOT = ["payment amount", "payment", "total payment", "amount", "total", "transaction amount", "total amount"];
+var L_BAL = ["principal balance", "balance", "ending balance", "remaining balance", "loan balance", "outstanding principal", "unpaid principal balance"];
+var L_DESC = ["description", "transaction type", "type", "transaction", "activity"];
+var ESC_RE = /escrow|impound|tax|insur/i, FEE_RE = /fee|charge|other|misc/i;
+var ADV_RE = /advance|disbursement|draw|funding/i, RET_RE = /revers|return|nsf|bounced|insufficient/i;
+function rowKind(r){
+  var P = r.principal, I = r.interest;
+  if (((P || I) && RET_RE.test(r.desc || "")) || (P < 0 && I < 0)) return "returned";
+  if (P === 0 && I === 0) return "other";
+  if (ADV_RE.test(r.desc || "") || P < 0) return "advance";
+  if (r.total < 0) return "other";
+  return "payment";
+}
 function readLender(rows){
   var hr = -1, h = null;
   for (var r = 0; r < Math.min(rows.length, 15) && hr < 0; r++) {
     var x = (rows[r] || []).map(function(v){ return txt(v).toLowerCase(); }), any = function(l){ return l.some(function(t){ return x.indexOf(t) >= 0; }); };
     if (any(L_DATE) && any(L_PRIN) && any(L_INT)) { hr = r; h = x; }
   }
-  if (hr < 0) return { problem: "This is not a lender’s file I can read. It needs a date, a principal and an interest column for each payment: the lender’s payment history, or the amortization schedule from the loan papers. Or press “No lender file? Type the loan terms”." };
+  if (hr < 0) return { problem: "This is not a lender’s file I can read. It needs a date, a principal and an interest column for each payment: the lender’s payment history, or the amortization schedule from the loan papers. (Or press “No lender file? Type the loan terms”.)" };
   var col = function(l){ for (var i = 0; i < l.length; i++) { var j = h.indexOf(l[i]); if (j >= 0) return j; } return -1; };
-  var C = { date: col(L_DATE), prin: col(L_PRIN), int: col(L_INT), tot: col(L_TOT), esc: col(L_ESC), fee: col(L_FEE), bal: col(L_BAL), desc: col(L_DESC) };
+  var C = { date: col(L_DATE), prin: col(L_PRIN), int: col(L_INT), tot: col(L_TOT), bal: col(L_BAL), desc: col(L_DESC) }, taken = [C.date, C.prin, C.int, C.tot, C.bal, C.desc];
+  var escCols = [], feeCols = [];
+  h.forEach(function(t, j){ if (!t || taken.indexOf(j) >= 0) return; if (ESC_RE.test(t)) escCols.push(j); else if (FEE_RE.test(t)) feeCols.push(j); });
   var out = [], unread = [], g = function(row, k){ return C[k] < 0 ? null : row[C[k]]; };
   for (r = hr + 1; r < rows.length; r++) {
-    var row = rows[r] || [], cells = row.map(txt);
-    if (!cells.some(Boolean)) continue;
+    var row = rows[r] || [];
+    if (!row.map(txt).some(Boolean)) continue;
     var d = parseDay(g(row, "date")); if (d == null) continue;
-    var pr = parseAmount(g(row, "prin")), it = parseAmount(g(row, "int"));
-    if ((pr == null || isNaN(pr)) && (it == null || isNaN(it))) continue;
-    if ((pr != null && isNaN(pr)) || (it != null && isNaN(it))) { unread.push(r + 1); continue; }
+    var pr = parseAmount(g(row, "prin")), it = parseAmount(g(row, "int")), tt = parseAmount(g(row, "tot"));
+    if (pr == null && it == null && tt == null) continue;
+    if ((pr != null && isNaN(pr)) || (it != null && isNaN(it)) || (tt != null && isNaN(tt))) { unread.push(r + 1); continue; }
     pr = pr || 0; it = it || 0;
-    var esc = amt(g(row, "esc")) + amt(g(row, "fee")), bal = hasAmt(g(row, "bal")) ? amt(g(row, "bal")) : null, desc = txt(g(row, "desc"));
-    var adv = pr < 0 || ADV_RE.test(desc), tot = hasAmt(g(row, "tot")) && !adv ? amt(g(row, "tot")) : pr + it + esc;
-    out.push({ row: r + 1, date: d, desc: desc, total: adv ? 0 : tot, principal: adv ? -Math.abs(pr) : pr, interest: it, other: esc, balance: bal, advance: adv });
+    var desc = txt(g(row, "desc")), bal = hasAmt(g(row, "bal")) ? amt(g(row, "bal")) : null;
+    var other = tt != null ? tt - pr - it : sum(escCols.concat(feeCols), function(j){ return amt(row[j]); });
+    var x0 = { row: r + 1, date: d, desc: desc, total: tt != null ? tt : pr + it + other, principal: pr, interest: it, other: other, balance: bal };
+    if (rowKind(x0) === "advance") { x0.total = 0; x0.other = 0; x0.principal = -Math.abs(pr); }
+    out.push(x0);
   }
-  if (!out.length) return { problem: "The lender’s file has no payment rows I can read (a date and a principal or interest amount on each)." };
+  if (!out.length) return { problem: "The lender’s file has no rows I can read (a date and a principal, interest or payment amount on each)." };
   out.sort(function(a, b){ return a.date - b.date || a.row - b.row; });
   return { rows: out, unread: unread, hasBalance: C.bal >= 0, layout: C.bal >= 0 ? "with balances" : "no balance column" };
 }
 
 /* =====================================================================================
-   PART 2 - THE TIE (the rules; see tests/rules.py)
+   PART 2 - THE TIE (the rules; see tests/rules.py, version 2)
    ===================================================================================== */
 function money(c){ var s = Math.abs(c), d = Math.floor(s / 100), r = String(s % 100).padStart(2, "0"); return (c < 0 ? "-" : "") + "$" + d.toLocaleString("en-US") + "." + r; }
 function dollars(c){ return c == null ? null : Math.round(c) / 100; }
@@ -433,300 +463,581 @@ function rhu(n, d){ return Math.floor((2 * n + d) / (2 * d)); }      // n / d ro
 function ymd(d){ var t = new Date(d * 86400000); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
 function lastDayOf(y, m){ return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
 function days360(a, b){ var A = ymd(a), B = ymd(b), d1 = Math.min(A.d, 30), d2 = B.d; if (d2 === 31 && d1 === 30) d2 = 30; return (B.y - A.y) * 360 + (B.m - A.m) * 30 + (d2 - d1); }
-var LOAN_RE = /loan|notes? payable|mortgage|\bsba\b|financing/i, NOT_LOAN_RE = /receivable|due from|officer|shareholder|fee|escrow|interest|expense/i;
-var INT_RE = /interest/i, NOT_INT_RE = /income|receivable|earned/i;
-function guessLoans(names){ return names.filter(function(a){ return a.indexOf(":") < 0 && LOAN_RE.test(a) && !NOT_LOAN_RE.test(a); }); }
+function addMonth(d){ var t = ymd(d), y = t.m === 12 ? t.y + 1 : t.y, m = t.m === 12 ? 1 : t.m + 1; return dayNum(y, m, Math.min(t.d, lastDayOf(y, m))); }
+function addYear(d, n){ var t = ymd(d); n = n == null ? 1 : n; return t.m === 2 && t.d === 29 ? dayNum(t.y + n, 3, 1) : dayNum(t.y + n, t.m, t.d); }
+var LOAN_RE = /loan|notes? payable|\bn\/p\b|mortgage|\bsba\b|financing|line of credit|\bloc\b|credit line/i;
+var NOT_LOAN_RE = /receivable|due from|officer|shareholder|owner|member|partner|related|fee|escrow|interest|expense|cost|origination|deferred|discount|prepaid/i;
+var NOT_DEBT_RE = /receivable|due from|fee|escrow|interest|expense|cost|origination|deferred|discount|prepaid/i;
+var INT_RE = /interest/i, NOT_INT_RE = /income|receivable|earned|payable|accrued|prepaid|deferred|capitalized/i;
+function loanLike(a){ return LOAN_RE.test(a) && !NOT_DEBT_RE.test(a); }
+function candidateNames(names){ return names.filter(function(a){ return a.indexOf(":") < 0 && LOAN_RE.test(a) && !NOT_LOAN_RE.test(a); }); }
 function scheduleFromTerms(start, mp, payment, day, ys, months){
   var rows = [], bal = start, t = ymd(ys), y = t.y, m = t.m;
   for (var k = 0; k < months; k++) {
     var d = dayNum(y, m, Math.min(day, lastDayOf(y, m)));
     if (d >= ys) { var i = rhu(bal * mp, 1200000), p = Math.min(payment - i, bal); bal -= p;
-      rows.push({ date: d, desc: "Scheduled payment", total: p + i, principal: p, interest: i, other: 0, balance: bal, advance: false }); }
+      rows.push({ date: d, desc: "Scheduled payment", total: p + i, principal: p, interest: i, other: 0, balance: bal, kind: "payment" }); }
     m++; if (m > 12) { y++; m = 1; }
   }
   return rows;
 }
-function tie(booksRows, lenderRows, files, opts){
-  opts = opts || {};
-  var rep = { version: "1.0.0", files: files, status: null, exceptions: [] };
-  function ex(code, level, message){ rep.exceptions.push({ code: code, level: level, message: message }); }
-  var G = readLedger(booksRows);
-  if (G.notGL || !G.accounts.length) { rep.status = "NOT_RECOGNIZED"; ex("NOT_RECOGNIZED", "stop", G.notGL ? G.notGL.replace("I need the general ledger for the year", "I need the general ledger for the year, with the loan account and the interest account in it") : "I found no accounts in the ledger."); return rep; }
-  var Lf = null;
-  if (lenderRows) { Lf = readLender(lenderRows); if (Lf.problem) { rep.status = "NOT_RECOGNIZED"; ex("NOT_RECOGNIZED", "stop", Lf.problem); return rep; } }
-  var names = G.accounts.map(function(a){ return a.name; }), byName = {}; G.accounts.forEach(function(a){ byName[a.name] = a; });
-  names.slice().forEach(function(n){ var parts = n.split(":"); for (var j = 1; j < parts.length; j++) { var par = parts.slice(0, j).join(":"); if (!byName[par]) { byName[par] = { name: par, opening: 0, lines: [] }; names.push(par); } } });
-  var guesses = guessLoans(names);
-  rep.accounts = names; rep.company = G.company; rep.booksLayout = { qbo: "QuickBooks Online", qbd: "QuickBooks Desktop", xero: "Xero" }[G.layout];
-  var loan = opts.account && names.indexOf(opts.account) >= 0 ? opts.account : guesses[0] || null;
-  rep.loan = loan;
-  if (!loan) { rep.status = "COMPUTED"; ex("NO_LOAN_ACCOUNT", "care", "I did not find a loan account by its name. Choose the loan account in step 2."); rep.needAccount = true; return finish(rep, null); }
-  var loanAccts = names.filter(function(a){ return a === loan || a.indexOf(loan + ":") === 0; }), intAccts = names.filter(function(a){ return INT_RE.test(a) && !NOT_INT_RE.test(a); });
-  rep.loanAccounts = loanAccts; rep.interestAccounts = intAccts;
-  var allLines = []; G.accounts.forEach(function(a){ a.lines.forEach(function(l){ allLines.push({ acct: a.name, l: l }); }); });
-  var lastLine = Math.max.apply(null, allLines.map(function(x){ return x.l.date; }));
-  var ye = opts.yearEnd != null ? opts.yearEnd : dayNum(ymd(lastLine).y, 12, 31), Y = ymd(ye);
-  var ys = Y.m === 2 && Y.d === 29 ? dayNum(Y.y - 1, 3, 1) : dayNum(Y.y - 1, Y.m, Y.d) + 1;
-  rep.yearEnd = isoOf(ye); rep.yearStart = isoOf(ys); rep.yearEndFrom = opts.yearEnd != null ? "typed" : "ledger";
-  var openOwed = -sum(loanAccts, function(a){ return byName[a].opening + sum(byName[a].lines.filter(function(l){ return l.date < ys; }), function(l){ return l.amount; }); });
-  var computed = !Lf, lender;
-  if (computed) {
-    var T = opts.terms || {};
-    if (T.mp == null || T.payment == null || T.day == null) { rep.status = "COMPUTED"; rep.computed = true; rep.needTerms = true; rep.booksOpen = dollars(openOwed);
-      ex("NEED_TERMS", "care", "No lender’s file: type the loan’s terms in step 2 (the rate, the monthly payment and its day; the balance at the start of the year if not the books’)."); return finish(rep, null); }
-    lender = scheduleFromTerms(T.start != null ? T.start : openOwed, T.mp, T.payment, T.day, ys, 24);
-    rep.terms = { start: dollars(T.start != null ? T.start : openOwed), rate: T.mp / 1000, payment: dollars(T.payment), day: T.day };
-  } else lender = Lf.rows;
-  rep.computed = computed; rep.lenderLayout = computed ? "computed from the terms" : Lf.layout; rep.lenderRows = lender.length;
-  var pays = lender.filter(function(r){ return !r.advance; }).sort(function(a, b){ return a.date - b.date; });
-  // transactions: lines grouped by date, type, number and name
+function within(d, p){ return d - p >= -21 && d - p <= 21; }
+function buildTxs(byName, names, loanAccts, intAccts, lendPays){
   var tx = {}, keys = [];
-  allLines.forEach(function(x){ var k = [x.l.date, x.l.type, x.l.num, x.l.name]; var ks = JSON.stringify(k);
-    if (!tx[ks]) { tx[ks] = { k: k, date: x.l.date, lines: [] }; keys.push(ks); } tx[ks].lines.push({ acct: x.acct, amount: x.l.amount, line: x.l }); });
-  var txs = keys.map(function(k){ return tx[k]; }).sort(function(a, b){ return a.k[0] - b.k[0] || cmp(a.k[1], b.k[1]) || cmp(a.k[2], b.k[2]) || cmp(a.k[3], b.k[3]); });
-  txs.forEach(function(t, i){ t.i = i; var pos = t.lines.filter(function(x){ return x.amount > 0; });
-    t.total = sum(pos, function(x){ return x.amount; });
+  names.forEach(function(a){ byName[a].lines.forEach(function(l){ var k = [l.date, l.type || "", l.num || "", l.name || ""], ks = JSON.stringify(k);
+    if (!tx[ks]) { tx[ks] = { k: k, ls: [] }; keys.push(ks); } tx[ks].ls.push({ acct: a, amount: l.amount, line: l }); }); });
+  keys.sort(function(a, b){ var A = tx[a].k, B = tx[b].k; return A[0] - B[0] || cmp(A[1], B[1]) || cmp(A[2], B[2]) || cmp(A[3], B[3]); });
+  var out = [], noref = false, isLoan = function(x){ return loanAccts.indexOf(x.acct) >= 0 && x.amount > 0; }, isInt = function(x){ return intAccts.indexOf(x.acct) >= 0 && x.amount > 0; };
+  keys.forEach(function(ks){
+    var g = tx[ks], ls = g.ls, per = {}, mx = 0;
+    ls.forEach(function(x){ per[x.acct] = (per[x.acct] || 0) + 1; mx = Math.max(mx, per[x.acct]); });
+    var loanJ = []; ls.forEach(function(x, j){ if (isLoan(x)) loanJ.push(j); });
+    if (g.k[2] === "" && mx >= 2 && loanJ.length) {
+      noref = true;
+      var ints = []; ls.forEach(function(x, j){ if (isInt(x)) ints.push(j); });
+      var usedJ = {}; loanJ.forEach(function(j){ usedJ[j] = 1; });
+      loanJ.forEach(function(j){
+        var v = ls[j].amount, pick = null;
+        for (var q = 0; q < ints.length && pick == null; q++) if (!usedJ[ints[q]] && lendPays.some(function(p){ return within(g.k[0], p.date) && v + ls[ints[q]].amount === p.total; })) pick = ints[q];
+        for (q = 0; q < ints.length && pick == null; q++) if (!usedJ[ints[q]]) pick = ints[q];
+        if (pick != null) usedJ[pick] = 1;
+        out.push({ date: g.k[0], k: g.k, lines: [ls[j]].concat(pick != null ? [ls[pick]] : []) });
+      });
+      var rest = ls.filter(function(x, j){ return !usedJ[j]; });
+      if (rest.length) out.push({ date: g.k[0], k: g.k, lines: rest });
+    } else out.push({ date: g.k[0], k: g.k, lines: ls });
+  });
+  out.forEach(function(t, i){ var pos = t.lines.filter(function(x){ return x.amount > 0; }), neg = t.lines.filter(function(x){ return x.amount < 0; });
+    t.i = i; t.total = sum(pos, function(x){ return x.amount; });
     t.P = sum(pos.filter(function(x){ return loanAccts.indexOf(x.acct) >= 0; }), function(x){ return x.amount; });
     t.I = sum(pos.filter(function(x){ return intAccts.indexOf(x.acct) >= 0; }), function(x){ return x.amount; });
-    t.O = pos.filter(function(x){ return loanAccts.indexOf(x.acct) < 0 && intAccts.indexOf(x.acct) < 0; }); });
-  var noOther = pays.every(function(r){ return !r.other; }), esc = null;
-  if (noOther) { var cnt = {};
-    pays.filter(function(p){ return p.date >= ys && p.date <= ye; }).forEach(function(p){ var xs = {};
-      txs.forEach(function(t){ var dd = t.date - p.date; if (dd >= -21 && dd <= 21 && t.P > 0 && t.total > p.total) xs[t.total - p.total] = 1; });
-      Object.keys(xs).forEach(function(x){ cnt[x] = (cnt[x] || 0) + 1; }); });
-    var best = Object.keys(cnt).map(Number).sort(function(a, b){ return cnt[b] - cnt[a] || a - b; });
-    esc = best.length && cnt[best[0]] >= 3 ? best[0] : null; }
-  var used = {}, items = [];
-  pays.filter(function(p){ return p.date >= ys && p.date <= ye + 10; }).forEach(function(p){
-    var win = function(t){ var dd = t.date - p.date; return dd >= -21 && dd <= 21 && !used[t.i]; };
-    var order = function(a, b){ return Math.abs(a.date - p.date) - Math.abs(b.date - p.date) || a.date - b.date || a.i - b.i; };
-    var c = txs.filter(function(t){ return win(t) && t.total === p.total; }), kind = null;
-    if (!c.length && esc) { c = txs.filter(function(t){ return win(t) && t.P > 0 && t.total - p.total === esc; }); kind = c.length ? "escrow" : null; }
-    if (!c.length) { c = txs.filter(function(t){ return win(t) && t.P > 0; }); kind = "amount differs"; }
-    c.sort(order); var t = c[0] || null; if (t) used[t.i] = 1;
-    if (kind === "escrow") { p = Object.assign({}, p, { other: t.total - p.principal - p.interest, total: t.total }); kind = null; }
-    items.push({ p: p, t: t, kind: kind });
-  });
-  var decide = opts.decide || {}, out = [];
-  items.forEach(function(it, n){
-    var p = it.p, t = it.t, inYear = p.date <= ye, k;
+    t.O = pos.filter(function(x){ return loanAccts.indexOf(x.acct) < 0 && intAccts.indexOf(x.acct) < 0; });
+    t.Pc = -sum(neg.filter(function(x){ return loanAccts.indexOf(x.acct) >= 0; }), function(x){ return x.amount; });
+    t.Ic = -sum(neg.filter(function(x){ return intAccts.indexOf(x.acct) >= 0; }), function(x){ return x.amount; });
+    t.num = t.k[2]; t.name = t.k[3]; t.type = t.k[1]; });
+  return { txs: out, noref: noref };
+}
+function tie(booksRows, lenderRows, files, opts){
+  opts = opts || {};
+  var rep = { version: "2.0.0", files: files, status: null, exceptions: [] }, ex = {};
+  function stop(code, message){ rep.status = "NOT_RECOGNIZED"; rep.exceptions.push({ code: code, level: "stop", message: message }); return rep; }
+  var G = readLedger(booksRows);
+  if (G.notGL || !G.accounts.length) return stop("NOT_RECOGNIZED", G.notGL ? G.notGL.replace("I need the general ledger for the year", "I need the general ledger for the year, with the loan account and the interest account in it") : "I found no accounts in the ledger.");
+  var Lf = null;
+  if (lenderRows) { Lf = readLender(lenderRows); if (Lf.problem) return stop("NOT_RECOGNIZED", Lf.problem); }
+  if (G.unread.length) return stop("UNREAD_ROWS", "I could not read the date or amount on " + plural(G.unread.length, "row") + " of the ledger (" + G.unread.slice(0, 5).map(function(n){ return "row " + n; }).join(", ") + "). Export it again and do not edit it.");
+  if (G.notAddUp.length) return stop("BOOKS_DO_NOT_ADD_UP", "These accounts in the ledger do not add up to the report’s own totals: " + G.notAddUp.join(", ") + ". Export the ledger again and do not edit it.");
+  if (Lf && Lf.unread.length) return stop("UNREAD_ROWS", "I could not read the amounts on " + plural(Lf.unread.length, "row") + " of the lender’s file (" + Lf.unread.slice(0, 5).map(function(n){ return "row " + n; }).join(", ") + ").");
+  var byName = {}, names = G.accounts.map(function(a){ byName[a.name] = a; return a.name; });
+  names.slice().forEach(function(n){ var parts = n.split(":"); for (var j = 1; j < parts.length; j++) { var par = parts.slice(0, j).join(":"); if (!byName[par]) { byName[par] = { name: par, opening: 0, lines: [] }; names.push(par); } } });
+  rep.accounts = names; rep.company = G.company; rep.booksLayout = { qbo: "QuickBooks Online", qbd: "QuickBooks Desktop", xero: "Xero" }[G.layout];
+  // 1. the year
+  var ye, yeFrom, P = G.period;
+  if (opts.yearEnd != null) { ye = opts.yearEnd; yeFrom = "typed"; }
+  else if (P && P.from != null && P.to != null) { if (P.to <= addYear(P.from) - 1) ye = P.to; else { ye = addYear(P.from) - 1; ex.LEDGER_PAST_YEAR_END = 1; rep.ledgerTo = isoOf(P.to); } yeFrom = "heading"; }
+  else { var cnt = {}; G.accounts.forEach(function(a){ a.lines.forEach(function(l){ var y = ymd(l.date).y; cnt[y] = (cnt[y] || 0) + 1; }); });
+    var yrs = Object.keys(cnt).map(Number).sort(function(a, b){ return cnt[b] - cnt[a] || a - b; }); ye = dayNum(yrs[0], 12, 31); yeFrom = "assumed"; ex.YEAR_END_ASSUMED = 1; }
+  var ys = addYear(ye, -1) + 1;
+  rep.yearEnd = isoOf(ye); rep.yearStart = isoOf(ys); rep.yearEndFrom = yeFrom;
+  var owed = function(accts, test){ return -sum(accts, function(a){ return byName[a].opening + sum(byName[a].lines.filter(function(l){ return test(l.date); }), function(l){ return l.amount; }); }); };
+  var subs = function(L){ return names.filter(function(a){ return a === L || a.indexOf(L + ":") === 0; }); };
+  var intAccts = names.filter(function(a){ return INT_RE.test(a) && !NOT_INT_RE.test(a); });
+  var computed = !Lf, T = opts.terms || {}, splitOnly = computed && T.start == null;
+  // 3. the lender's rows
+  var rows = computed ? [] : Lf.rows.map(function(r){ var x = Object.assign({}, r); x.kind = rowKind(x); return x; }), retL = [];
+  rows.forEach(function(r){ if (r.kind !== "returned") return;
+    var prev = rows.filter(function(q){ return q.kind === "payment" && q.date <= r.date && q.principal === -r.principal && q.interest === -r.interest && !q.cancelled; });
+    if (prev.length) { prev[prev.length - 1].cancelled = true; retL.push([prev[prev.length - 1], r]); } else retL.push([null, r]); });
+  var lendPays = rows.filter(function(r){ return r.kind === "payment" && !r.cancelled; });
+  // 2. the loan account
+  var cands = candidateNames(names).filter(function(a){ return owed(subs(a), function(d){ return d < ys; }) > 0 || owed(subs(a), function(d){ return d <= ye; }) > 0; });
+  var loan = opts.account && names.indexOf(opts.account) >= 0 ? opts.account : null, loanFrom = loan ? "chosen" : null, score = {};
+  if (!loan) {
+    if (cands.length > 1 && !computed) {
+      cands.forEach(function(a){ var B = buildTxs(byName, names, subs(a), intAccts, lendPays).txs;
+        score[a] = lendPays.filter(function(p){ return p.date >= ys && p.date <= ye && B.some(function(t){ return t.total === p.total && within(t.date, p.date) && t.P > 0; }); }).length; });
+      loan = cands.slice().sort(function(a, b){ return score[b] - score[a] || cands.indexOf(a) - cands.indexOf(b); })[0];
+    } else if (cands.length) loan = cands[0];
+    if (loan) loanFrom = "guessed";
+  }
+  rep.loan = loan; rep.loanFrom = loanFrom; rep.candidates = cands; rep.score = score;
+  rep.computed = computed; rep.lenderLayout = computed ? "computed from the terms" : Lf.layout; rep.lenderRows = computed ? 0 : Lf.rows.length;
+  if (!loan) { rep.status = "COMPUTED"; rep.needAccount = true; ex.NO_LOAN_ACCOUNT = 1; return finish(rep, ex); }
+  if (computed && (T.mp == null || T.payment == null || T.day == null)) { rep.status = "COMPUTED"; rep.needTerms = true; rep.booksOpen = dollars(owed(subs(loan), function(d){ return d < ys; })); ex.NEED_TERMS = 1; return finish(rep, ex); }
+  if (cands.length > 1) ex.LOAN_ACCOUNT_CHOSEN = 1;
+  var loanAccts = subs(loan), booksOpen = owed(loanAccts, function(d){ return d < ys; });
+  if (computed) { rows = scheduleFromTerms(splitOnly ? booksOpen : T.start, T.mp, T.payment, T.day, ys, 24); lendPays = rows;
+    rep.terms = { start: splitOnly ? null : dollars(T.start), rate: T.mp / 1000, payment: dollars(T.payment), day: T.day }; }
+  var BT = buildTxs(byName, names, loanAccts, intAccts, lendPays), txs = BT.txs;
+  if (BT.noref) ex.NO_REFERENCE = 1;
+  // returned payments in the books
+  var used = {}, retB = [];
+  txs.forEach(function(t){ if (!(t.Pc > 0 && t.Ic > 0 && t.date >= ys && t.date <= ye)) return; used[t.i] = 1;
+    var prev = txs.filter(function(u){ return !used[u.i] && t.date - u.date >= 0 && t.date - u.date <= 60 && u.P > 0 && u.P + u.I === t.Pc + t.Ic; });
+    if (prev.length) { var u = prev.sort(function(a, b){ return b.date - a.date || b.i - a.i; })[0]; used[u.i] = 1; retB.push([u, t]); } else retB.push([null, t]); });
+  if (retL.length || retB.length) ex.RETURNED_PAYMENT = 1;
+  var otherRows = rows.filter(function(r){ return r.kind === "other" && r.date >= ys && r.date <= ye; });
+  if (otherRows.length) ex.LENDER_OTHER_ACTIVITY = 1;
+  // 5. matching
+  var scope = lendPays.filter(function(p){ return p.date >= ys && p.date <= ye + 21; }), match = new Map(), adjP = new Map();
+  var free = function(t){ return !used[t.i]; };
+  var take = function(p, c, kind){ var t = c.sort(function(a, b){ return Math.abs(a.date - p.date) - Math.abs(b.date - p.date) || a.date - b.date || a.i - b.i; })[0]; used[t.i] = 1; match.set(p, [t, kind]); };
+  scope.forEach(function(p){ var c = txs.filter(function(t){ return free(t) && within(t.date, p.date) && t.total === p.total; }); if (c.length) take(p, c, null); });
+  var oneAcct = function(t){ if (!t.O.length) return false; var a = t.O[0].acct; return t.O.every(function(x){ return x.acct === a; }) && !loanLike(a); };
+  var esc = null;
+  if (lendPays.every(function(r){ return !r.other; })) { var ec = {};
+    scope.filter(function(p){ return p.date <= ye; }).forEach(function(p){ var xs = {};
+      txs.forEach(function(t){ if (within(t.date, p.date) && t.P > 0 && oneAcct(t) && t.total > p.total) xs[t.total - p.total] = 1; });
+      Object.keys(xs).forEach(function(x){ ec[x] = (ec[x] || 0) + 1; }); });
+    var best = Object.keys(ec).map(Number).sort(function(a, b){ return ec[b] - ec[a] || a - b; });
+    esc = best.length && ec[best[0]] >= 3 ? best[0] : null; }
+  if (esc) scope.forEach(function(p){ if (match.has(p)) return;
+    var c = txs.filter(function(t){ return free(t) && within(t.date, p.date) && t.P > 0 && (!t.O.length || oneAcct(t)) && t.total - p.total === esc; });
+    if (c.length) { take(p, c, null); adjP.set(p, Object.assign({}, p, { other: esc, total: p.total + esc })); } });
+  var exact = match.size, groups = [];
+  txs.filter(function(t){ return free(t) && t.P > 0 && t.date >= ys && t.date <= ye; }).forEach(function(t){
+    var openp = scope.filter(function(p){ return !match.has(p); }), g = null;
+    [2, 3].forEach(function(n){ for (var s = 0; s + n <= openp.length && !g; s++) { var gg = openp.slice(s, s + n);
+      if (gg.every(function(p){ return Math.abs(p.date - t.date) <= 45; }) && sum(gg, function(p){ return p.total; }) === t.total) g = gg; } });
+    if (g) { used[t.i] = 1; groups.push([g, t]); g.forEach(function(p){ match.set(p, [t, "paid together"]); }); } });
+  scope.forEach(function(p){ if (match.has(p)) return;
+    var c = txs.filter(function(t){ return free(t) && within(t.date, p.date) && t.P > 0 && Math.abs(t.total - p.total) <= Math.max(10000, Math.floor(p.total / 10)); });
+    if (c.length) take(p, c, "amount differs"); });
+  // 6. what each payment is
+  var decide = opts.decide || {}, items = [];
+  scope.forEach(function(p0){
+    var p = adjP.get(p0) || p0, m = match.get(p0) || [null, null], t = m[0], inYear = p.date <= ye, k;
     if (!t) { if (!inYear) return; k = "not in the books"; }
     else if (t.date > ye) { if (!inYear) return; k = "recorded after year end"; }
-    else { var o = sum(t.O, function(x){ return x.amount; });
-      if (it.kind) k = it.kind;
+    else if (t.date < ys) return;
+    else { var o = sum(t.O, function(x){ return x.amount; }), others = t.O.map(function(x){ return x.acct; }).filter(function(a, i, s){ return loanLike(a) && s.indexOf(a) === i; }).sort(cmp);
+      if (m[1]) k = m[1];
       else if (t.P === p.principal && t.I === p.interest && o === p.other) k = "agrees";
+      else if (others.length) k = "booked to another loan: " + others.join(", ");
       else if (t.P === 0 && t.I === 0) k = "booked all to " + t.O.map(function(x){ return x.acct; }).filter(function(a, i, s){ return s.indexOf(a) === i; }).sort(cmp).join(", ");
       else if (t.I === 0 && t.P === p.total) k = "all to the loan";
       else if (t.P === 0 && t.I === p.total) k = "all to interest";
       else k = "split differs"; }
-    var x = { id: "p" + n, kind: k, p: p, t: t, transit: !!t && !inYear && t.date <= ye };
-    x.decision = k === "not in the books" || k === "recorded after year end" ? (decide[x.id] || "undecided") : null;
-    out.push(x);
+    var it = { id: "p" + items.length, kind: k, p: p, p0: p0, t: t, transit: !!t && !inYear && t.date <= ye };
+    it.decision = k === "not in the books" || k === "recorded after year end" ? (decide[it.id] || "undecided") : null;
+    items.push(it);
   });
-  var fileLast = Math.max.apply(null, lender.map(function(r){ return r.date; }));
-  var loose = txs.filter(function(t){ return t.date >= ys && t.date <= ye && t.P > 0 && !used[t.i]; });
-  var loanOnly = loose.filter(function(t){ return t.date <= fileLast + 5; }), afterFile = loose.filter(function(t){ return t.date > fileLast + 5; });
-  // corrections
+  var fileLast = rows.length ? Math.max.apply(null, rows.map(function(r){ return r.date; })) : ye;
+  var loose = txs.filter(function(t){ return t.date >= ys && t.date <= ye && t.P > 0 && free(t); });
+  var booksOnly = loose.filter(function(t){ return t.date <= fileLast + 5; }), afterFile = loose.filter(function(t){ return t.date > fileLast + 5; });
+  // 7. corrections
   var corr = {}, corrOrder = [], add = function(a, v){ if (!v) return; if (corr[a] == null) { corr[a] = 0; corrOrder.push(a); } corr[a] += v; };
-  var intMain = intAccts[0] || "Interest expense", dPtot = 0, record = [];
-  out.forEach(function(it){ var p = it.p, t = it.t;
-    if (it.kind === "not in the books" || it.kind === "recorded after year end") { if (it.decision === "record") record.push(p); return; }
-    if (it.kind === "amount differs" || !t || t.date > ye) return;
-    var dP = p.principal - t.P, dI = p.interest - t.I; add(loan, dP); add(intMain, dI); dPtot += dP;
-    var o = sum(t.O, function(x){ return x.amount; });
-    if (o !== p.other) { t.O.forEach(function(x){ add(x.acct, -x.amount); }); add("Escrow and loan fees", p.other); } });
-  var balAt = function(test){ return -sum(loanAccts, function(a){ return byName[a].opening + sum(byName[a].lines.filter(function(l){ return test(l.date); }), function(l){ return l.amount; }); }); };
-  var booksEnd = balAt(function(d){ return d <= ye; }), booksOpen = balAt(function(d){ return d < ys; });
-  var recP = sum(record, function(p){ return p.principal; }), adjBooks = booksEnd - dPtot - recP;
-  var withBal = lender.filter(function(r){ return r.balance != null; }).sort(function(a, b){ return a.date - b.date; });
-  var upto = withBal.filter(function(r){ return r.date <= ye; }), fileEnd = upto.length ? upto[upto.length - 1].balance : null;
-  var lenderEnd = opts.lenderEnd != null ? opts.lenderEnd : fileEnd;
-  var transitP = sum(out.filter(function(it){ return it.transit; }), function(it){ return it.p.principal; });
+  var isum = {};
+  items.forEach(function(it){ if (it.t && it.t.date >= ys && it.t.date <= ye) it.t.lines.forEach(function(x){ if (x.amount > 0 && intAccts.indexOf(x.acct) >= 0) isum[x.acct] = (isum[x.acct] || 0) + x.amount; }); });
+  var ik = Object.keys(isum), intMain = ik.length ? ik.sort(function(a, b){ return isum[b] - isum[a] || intAccts.indexOf(a) - intAccts.indexOf(b); })[0] : (intAccts[0] || "Interest Expense");
+  if (!computed && exact === 0) ex.NO_MATCHES = 1;
+  var noCorr = splitOnly || (!computed && exact === 0), dPtot = 0, record = [], seen = {}, why = [];
+  items.forEach(function(it){
+    var p = it.p, t = it.t, pp, pi, po;
+    if (it.kind === "not in the books" || it.kind === "recorded after year end") { if (it.decision === "record") record.push(it); return; }
+    if (noCorr || !t || t.date > ye || it.kind === "amount differs" || /^booked to another loan/.test(it.kind)) return;
+    if (it.kind === "paid together") { if (seen[t.i]) return; seen[t.i] = 1; var g = groups.filter(function(x){ return x[1] === t; })[0][0];
+      pp = sum(g, function(q){ return q.principal; }); pi = sum(g, function(q){ return q.interest; }); po = sum(g, function(q){ return q.other; }); }
+    else { pp = p.principal; pi = p.interest; po = p.other; }
+    var la = t.lines.filter(function(x){ return x.amount > 0 && loanAccts.indexOf(x.acct) >= 0; }), lacct = la.length ? la.reduce(function(a, b){ return b.amount > a.amount ? b : a; }).acct : loan;
+    var dP = pp - t.P, dI = pi - t.I, o = sum(t.O, function(x){ return x.amount; }), lines = {};
+    var put = function(a, v){ if (v) { add(a, v); lines[a] = (lines[a] || 0) + v; } };
+    put(lacct, dP); put(intMain, dI); dPtot += dP;
+    if (o !== po) { var accts = t.O.map(function(x){ return x.acct; }).filter(function(a, i, s){ return s.indexOf(a) === i; }).sort(cmp);
+      if (accts.length === 1) put(accts[0], po - o); else { t.O.forEach(function(x){ put(x.acct, -x.amount); }); put("Escrow and loan fees", po); } }
+    if (Object.keys(lines).length) why.push({ id: it.id, date: isoOf(t.date), num: t.num, kind: it.kind, lines: lines });
+  });
+  var bal = 0; Object.keys(corr).forEach(function(a){ bal += corr[a]; });
+  if (bal !== 0) return stop("ENTRY_UNBALANCED", "The correcting entry does not balance (" + money(bal) + "), so none is given. Please report this with the two files.");
+  var bank = {};
+  items.forEach(function(it){ if (it.t && it.t.date >= ys && it.t.date <= ye) it.t.lines.forEach(function(x){ if (x.amount < 0) bank[x.acct] = (bank[x.acct] || 0) + 1; }); });
+  var bk = Object.keys(bank), payFrom = bk.length ? bk.sort(function(a, b){ return bank[b] - bank[a] || names.indexOf(a) - names.indexOf(b); })[0] : null;
+  // 8. the proof
+  var booksEnd = owed(loanAccts, function(d){ return d <= ye; });
+  var adjBooks = booksEnd - dPtot - sum(record, function(it){ return it.p.principal; });
+  var withBal = rows.filter(function(r){ return r.balance != null && (r.kind === "payment" || r.kind === "advance"); });
+  var upto = withBal.filter(function(r){ return r.date <= ye; }), reaches = rows.length && fileLast >= ye - 31;
+  var fileEnd = upto.length && reaches && !splitOnly ? upto[upto.length - 1].balance : null;
+  var lenderEnd = opts.lenderEnd != null ? opts.lenderEnd : fileEnd, endFrom = opts.lenderEnd != null ? "typed" : fileEnd != null ? (computed ? "terms" : "file") : null;
+  var transitP = sum(items.filter(function(it){ return it.transit; }), function(it){ return it.p.principal; });
   var adjLender = lenderEnd == null ? null : lenderEnd - transitP, diff = adjLender == null ? null : adjLender - adjBooks;
-  var sortedL = lender.slice().sort(function(a, b){ return a.date - b.date; });
-  var before = sortedL.filter(function(r){ return r.date < ys && r.balance != null; }), inYr = sortedL.filter(function(r){ return r.date >= ys && r.date <= ye; });
-  var lenderOpen = before.length ? before[before.length - 1].balance : (inYr.length && inYr[0].balance != null ? inYr[0].balance + inYr[0].principal : null);
-  var yearPays = pays.filter(function(r){ return r.date >= ys && r.date <= ye; });
-  var fileInterest = sum(yearPays, function(r){ return r.interest; }), lenderInt = opts.lenderInterest != null ? opts.lenderInterest : fileInterest;
-  var booksInt = sum(out.filter(function(it){ return it.t && it.t.date <= ye && it.kind !== "amount differs"; }), function(it){ return it.p.interest; }) + sum(record, function(p){ return p.interest; });
-  var booksIntNow = sum(out.filter(function(it){ return it.t && it.t.date <= ye; }), function(it){ return it.t.I; });
-  var mp = opts.mp != null ? opts.mp : computed ? opts.terms.mp : null, rateFrom = opts.mp != null ? "typed" : computed ? "terms" : null;
+  // 10. the opening and advances
+  var before = withBal.filter(function(r){ return r.date < ys; }), inYr = withBal.filter(function(r){ return r.date >= ys && r.date <= ye; });
+  var advRows = rows.filter(function(r){ return r.kind === "advance" && r.date >= ys && r.date <= ye; }), advL = -sum(advRows, function(r){ return r.principal; }), lenderOpen = null;
+  if (splitOnly) lenderOpen = null;
+  else if (before.length) lenderOpen = before[before.length - 1].balance;
+  else if (booksOpen === 0 && inYr.length) { lenderOpen = 0; if (!advRows.length) { advL += inYr[0].balance + inYr[0].principal; ex.NEW_LOAN = 1; rep.newLoanDate = isoOf(inYr[0].date); } }
+  else if (inYr.length && inYr[0].kind === "payment") lenderOpen = inYr[0].balance + inYr[0].principal;
+  var revIds = {}; retB.forEach(function(x){ revIds[x[1].i] = 1; });
+  var advB = sum(txs.filter(function(t){ return t.date >= ys && t.date <= ye && !revIds[t.i]; }), function(t){ return t.Pc; });
+  var expl = [];
+  if (lenderOpen != null && lenderOpen !== booksOpen) expl.push({ what: "opening", amount: booksOpen - lenderOpen });
+  if (advB !== advL) expl.push({ what: "advances", amount: advB - advL });
+  items.forEach(function(it){
+    if (it.kind === "amount differs" || /^booked to another loan/.test(it.kind)) expl.push({ what: it.kind, id: it.id, date: isoOf(it.p.date), amount: it.p.principal - it.t.P });
+    if ((it.kind === "not in the books" || it.kind === "recorded after year end") && it.decision !== "record") expl.push({ what: it.decision === "leave" ? "left out" : "undecided", id: it.id, date: isoOf(it.p.date), amount: it.p.principal }); });
+  booksOnly.forEach(function(t){ expl.push({ what: "books only", date: isoOf(t.date), num: t.num, amount: -t.P }); });
+  if (endFrom === "file") afterFile.forEach(function(t){ expl.push({ what: "after file", date: isoOf(t.date), num: t.num, amount: -t.P }); });
+  var unexplained = diff == null ? null : -diff - sum(expl, function(e){ return e.amount; });
+  // 11. interest
+  var yearPays = lendPays.filter(function(r){ return r.date >= ys && r.date <= ye; }), fileInt = sum(yearPays, function(r){ return r.interest; });
+  var lenderInt = opts.lenderInterest != null ? opts.lenderInterest : splitOnly ? null : fileInt;
+  var payTx = {}; items.forEach(function(it){ if (it.t && it.t.date >= ys && it.t.date <= ye) payTx[it.t.i] = it.t; }); booksOnly.concat(afterFile).forEach(function(t){ payTx[t.i] = t; });
+  var booksIntNow = sum(Object.keys(payTx), function(i){ return payTx[i].I; }), booksInt = booksIntNow + (corr[intMain] || 0) + sum(record, function(it){ return it.p.interest; });
+  // 12. the rate
+  var mp = opts.mp != null ? opts.mp : computed ? T.mp : null, rateFrom = opts.mp != null ? "typed" : computed ? "terms" : null;
   if (mp == null) { var cand = yearPays.filter(function(r){ return r.interest > 0 && r.balance != null; });
-    if (cand.length) { var rr = cand.slice().sort(function(a, b){ return (b.balance + b.principal) - (a.balance + a.principal) || b.date - a.date; })[0];
-      mp = rhu(rr.interest * 1200000, rr.balance + rr.principal); rateFrom = "estimated"; } }
-  var after = pays.filter(function(r){ return r.date > ye; }), cur = null;
-  if (!computed && after.length >= 12 || computed) cur = sum(after.slice(0, 12), function(r){ return r.principal; });
-  else if (lenderEnd != null && mp && yearPays.length) { var lp = yearPays[yearPays.length - 1], pay = lp.principal + lp.interest, b = lenderEnd; cur = 0;
-    for (var q = 0; q < 12 && b > 0; q++) { var ii = rhu(b * mp, 1200000), pp = Math.min(pay - ii, b); b -= pp; cur += pp; } }
-  var accrued = lenderEnd != null && mp && yearPays.length ? rhu(lenderEnd * mp * days360(yearPays[yearPays.length - 1].date, ye), 36000000) : null;
-  var advL = -sum(lender.filter(function(r){ return r.advance && r.date >= ys && r.date <= ye; }), function(r){ return r.principal; });
-  var advB = -sum(loanAccts, function(a){ return sum(byName[a].lines.filter(function(l){ return l.date >= ys && l.date <= ye && l.amount < 0; }), function(l){ return l.amount; }); });
+    if (cand.length) { var rr = cand[cand.length - 1]; mp = rhu(rr.interest * 1200000, rr.balance + rr.principal); rateFrom = "estimated"; ex.RATE_ESTIMATED = 1; } }
+  // 13. the current portion
+  var base = adjLender != null ? adjLender : adjBooks, transitSrc = items.filter(function(it){ return it.transit; }).map(function(it){ return it.p0; });
+  var after = lendPays.filter(function(r){ return r.date > ye && transitSrc.indexOf(r) < 0; });
+  var interestOnly = yearPays.length > 0 && yearPays.every(function(r){ return r.principal === 0; }), cur = null, curFrom = null, mat = opts.maturity;
+  if (mat != null && mat <= addYear(ye)) { cur = base; curFrom = "maturity"; }
+  else if (interestOnly) { if (mat != null) { cur = 0; curFrom = "maturity"; } else ex.INTEREST_ONLY = 1; }
+  else if (after.length >= 12) { cur = Math.min(base, sum(after.slice(0, 12), function(r){ return r.principal; })); curFrom = "schedule"; }
+  else if (mp && yearPays.length) {
+    var pc = {}, pl = {}; yearPays.forEach(function(r, n){ var x = r.principal + r.interest; pc[x] = (pc[x] || 0) + 1; pl[x] = n; });
+    var pay = Object.keys(pc).map(Number).sort(function(a, b){ return pc[b] - pc[a] || pl[b] - pl[a]; })[0], b = base; cur = 0;
+    for (var q = 0; q < 12 && b > 0; q++) { var ii = rhu(b * mp, 1200000), pr = Math.min(pay - ii, b); if (pr <= 0) break; b -= pr; cur += pr; }
+    curFrom = "projected"; rep.regularPayment = dollars(pay);
+  }
+  // 14. accrued interest
+  var accrued = null, paidTo = null, paid = yearPays.filter(function(r){ return r.interest > 0; }).map(function(r){ return r.date; });
+  if (paid.length) {
+    var s = Math.max.apply(null, paid);
+    items.forEach(function(it){ if (it.transit && it.p.interest > 0) s = addMonth(s); }); afterFile.forEach(function(t){ if (t.I > 0) s = addMonth(s); });
+    paidTo = s;
+    var nxt = after.filter(function(r){ return r.interest > 0 && r.date > s; });
+    if (nxt.length && days360(s, nxt[0].date) > 0) { accrued = rhu(nxt[0].interest * Math.max(0, days360(s, ye)), days360(s, nxt[0].date)); rep.accruedFrom = "next payment"; }
+    else if (mp) { accrued = rhu(base * mp * Math.max(0, days360(s, ye)), 36000000); rep.accruedFrom = "rate"; }
+  }
   // the report
-  rep.payments = out.map(function(it){ return { id: it.id, kind: it.kind, lenderDate: isoOf(it.p.date), total: dollars(it.p.total), principal: dollars(it.p.principal), interest: dollars(it.p.interest), other: dollars(it.p.other),
-    booksDate: it.t ? isoOf(it.t.date) : null, booksPrincipal: it.t ? dollars(it.t.P) : null, booksInterest: it.t ? dollars(it.t.I) : null, booksOther: it.t ? dollars(sum(it.t.O, function(x){ return x.amount; })) : null,
-    booksNum: it.t ? (it.t.k[2] || "") : null, transit: it.transit, decision: it.decision }; });
-  rep.booksOnly = loanOnly.map(function(t){ return { date: isoOf(t.date), amount: dollars(t.P), num: t.k[2], name: t.k[3] }; });
-  rep.afterFile = afterFile.length; rep.lenderFileLast = isoOf(fileLast);
+  var kinds = items.map(function(it){ return it.kind; }), has = function(k){ return kinds.indexOf(k) >= 0; };
+  if (has("split differs")) ex.SPLIT_DIFFERS = 1;
+  if (kinds.some(function(k){ return /^booked all to/.test(k); })) ex.BOOKED_ELSEWHERE = 1;
+  if (kinds.some(function(k){ return /^booked to another loan/.test(k); })) ex.OTHER_LOAN = 1;
+  if (has("all to the loan")) ex.ALL_TO_LOAN = 1;
+  if (has("all to interest")) ex.ALL_TO_INTEREST = 1;
+  if (has("amount differs")) ex.AMOUNT_DIFFERS = 1;
+  if (has("paid together")) ex.PAID_TOGETHER = 1;
+  if (has("not in the books")) ex.NOT_IN_BOOKS = 1;
+  if (has("recorded after year end")) ex.RECORDED_AFTER_YEAR_END = 1;
+  if (items.some(function(it){ return it.transit; })) ex.IN_TRANSIT = 1;
+  if (booksOnly.length) ex.NOT_AT_LENDER = 1;
+  if (afterFile.length) ex.AFTER_LENDER_FILE = 1;
+  if (yearPays.some(function(r){ return r.other; }) || items.some(function(it){ return it.p.other; })) ex.ESCROW_OR_FEES = 1;
+  if (lenderOpen != null && lenderOpen !== booksOpen) ex.OPENING_DIFFERS = 1;
+  if (advL !== advB) ex.ADVANCES_DIFFER = 1;
+  if (!computed && ((opts.lenderEnd != null && upto.length && opts.lenderEnd !== upto[upto.length - 1].balance) || (opts.lenderInterest != null && opts.lenderInterest !== fileInt))) ex.LENDER_FIGURES_DIFFER = 1;
+  if (diff != null && diff !== 0) ex.DOES_NOT_TIE = 1;
+  if (lenderEnd == null) ex.NEED_LENDER_BALANCE = 1;
+  if (computed) ex.COMPUTED_FROM_TERMS = 1;
+  var undecided = items.filter(function(it){ return it.decision === "undecided"; }).length, left = items.filter(function(it){ return it.decision === "leave"; }).length;
+  var verdict = lenderEnd == null ? "not proven" : undecided ? "not finished" : diff !== 0 ? "does not tie" : left ? "left out" : corrOrder.length || record.length ? "ties after the entry" : "ties";
+  var tdate = function(t){ return t ? isoOf(t.date) : null; };
+  rep.loanAccounts = loanAccts; rep.interestAccounts = intAccts; rep.interestAccount = intMain; rep.payFrom = payFrom;
+  rep.payments = items.map(function(it){ var t = it.t; return { id: it.id, kind: it.kind, lenderDate: isoOf(it.p.date), total: dollars(it.p.total), principal: dollars(it.p.principal), interest: dollars(it.p.interest), other: dollars(it.p.other),
+    booksDate: tdate(t), booksPrincipal: t ? dollars(t.P) : null, booksInterest: t ? dollars(t.I) : null, booksOther: t ? dollars(sum(t.O, function(x){ return x.amount; })) : null, booksTotal: t ? dollars(t.total) : null,
+    booksNum: t ? t.num : null, booksOtherAccts: t ? t.O.map(function(x){ return x.acct; }).filter(function(a, i, s){ return s.indexOf(a) === i; }) : [],
+    booksBank: t ? (t.lines.filter(function(x){ return x.amount < 0; })[0] || {}).acct || null : null, transit: it.transit, decision: it.decision }; });
+  rep.booksOnly = booksOnly.map(function(t){ return { date: isoOf(t.date), amount: dollars(t.P), interest: dollars(t.I), num: t.num, name: t.name }; });
+  rep.afterFile = afterFile.length; rep.afterFileList = afterFile.map(function(t){ return { date: isoOf(t.date), amount: dollars(t.P), num: t.num }; }); rep.lenderFileLast = rows.length ? isoOf(fileLast) : null;
   rep.entry = {}; corrOrder.slice().sort(cmp).forEach(function(a){ if (corr[a]) rep.entry[a] = dollars(corr[a]); });
-  rep.toRecord = record.length; rep.recordList = record.map(function(p){ return { date: isoOf(p.date), principal: dollars(p.principal), interest: dollars(p.interest), other: dollars(p.other), total: dollars(p.total) }; });
-  rep.booksEnd = dollars(booksEnd); rep.adjBooks = dollars(adjBooks); rep.lenderEnd = dollars(lenderEnd); rep.lenderEndFrom = opts.lenderEnd != null ? "typed" : fileEnd != null ? (computed ? "terms" : "file") : null;
-  rep.adjLender = dollars(adjLender); rep.difference = dollars(diff); rep.transit = dollars(transitP);
+  rep.entryWhy = why.map(function(w){ var o = {}; Object.keys(w.lines).forEach(function(a){ o[a] = dollars(w.lines[a]); }); return { id: w.id, date: w.date, num: w.num, kind: w.kind, lines: o }; });
+  rep.toRecord = record.length;
+  rep.recordList = record.map(function(it){ var p = it.p, t = it.t; return { id: it.id, kind: it.kind, date: isoOf(p.date), principal: dollars(p.principal), interest: dollars(p.interest), other: dollars(p.other), total: dollars(p.total),
+    booksDate: tdate(t), booksNum: t ? t.num : null, bank: t ? (t.lines.filter(function(x){ return x.amount < 0; })[0] || {}).acct || payFrom : payFrom }; });
+  rep.booksEnd = dollars(booksEnd); rep.adjBooks = dollars(adjBooks); rep.lenderEnd = dollars(lenderEnd); rep.lenderEndFrom = endFrom; rep.fileEnd = upto.length ? dollars(upto[upto.length - 1].balance) : null;
+  rep.fileEndDate = upto.length ? isoOf(upto[upto.length - 1].date) : null; rep.fileInterest = dollars(fileInt);
+  rep.adjLender = dollars(adjLender); rep.difference = dollars(diff); rep.transit = dollars(transitP); rep.unexplained = dollars(unexplained);
+  rep.explained = expl.map(function(e){ var o = Object.assign({}, e); o.amount = dollars(e.amount); return o; });
   rep.lenderOpen = dollars(lenderOpen); rep.booksOpen = dollars(booksOpen); rep.lenderInterest = dollars(lenderInt); rep.booksInterest = dollars(booksInt); rep.booksInterestNow = dollars(booksIntNow);
-  rep.rate = mp == null ? null : mp / 1000; rep.rateFrom = rateFrom; rep.current = dollars(cur); rep.accrued = dollars(accrued);
+  rep.rate = mp == null ? null : mp / 1000; rep.rateFrom = rateFrom; rep.current = dollars(cur); rep.currentFrom = curFrom; rep.base = dollars(base); rep.accrued = dollars(accrued); rep.paidTo = paidTo == null ? null : isoOf(paidTo);
   rep.advancesLender = dollars(advL); rep.advancesBooks = dollars(advB);
-  rep.undecided = out.filter(function(it){ return it.decision === "undecided"; }).length;
-  rep.ties = diff === 0 && rep.undecided === 0;
-  rep._G = G;
-  // messages
-  var kinds = out.map(function(it){ return it.kind; }), has = function(k){ return kinds.indexOf(k) >= 0; };
-  if (G.unread.length) ex("UNREAD_ROWS", "stop", "I could not read the date or amount on " + plural(G.unread.length, "row") + " of the ledger (" + G.unread.slice(0, 5).map(function(n){ return "row " + n; }).join(", ") + "). Export it again.");
-  if (G.notAddUp.length) ex("BOOKS_DO_NOT_ADD_UP", "stop", "These accounts in the ledger do not add up to the report’s own totals: " + G.notAddUp.join(", ") + ". Export the ledger again and do not edit it.");
-  if (Lf && Lf.unread.length) ex("UNREAD_ROWS", "stop", "I could not read the principal or interest on " + plural(Lf.unread.length, "row") + " of the lender’s file (" + Lf.unread.slice(0, 5).map(function(n){ return "row " + n; }).join(", ") + ").");
-  if (guesses.length > 1) ex("LOAN_ACCOUNT_CHOSEN", "info", "The ledger has " + plural(guesses.length, "loan account") + " (" + guesses.join(", ") + "). I used “" + loan + "”; if the lender’s file is for another, choose it in step 2.");
-  if (computed) ex("COMPUTED_FROM_TERMS", "care", "No lender’s file: the lender’s side is worked out from the terms you typed (interest each month at the rate / 12). Compare its year-end balance and interest with the lender’s statement, and type them in step 2 if they differ.");
-  if (has("split differs")) ex("SPLIT_DIFFERS", "care", "Payments split differently from the lender’s split between principal and interest. Corrected in the entry.");
-  if (kinds.some(function(k){ return /^booked all to/.test(k); })) ex("BOOKED_ELSEWHERE", "care", "Payments booked entirely to another account, not to the loan and interest. Corrected in the entry.");
-  if (has("all to the loan")) ex("ALL_TO_LOAN", "care", "Payments booked entirely to the loan: their interest was taken off the balance. Corrected in the entry.");
-  if (has("all to interest")) ex("ALL_TO_INTEREST", "care", "Payments booked entirely to interest: the loan was not paid down. Corrected in the entry.");
-  if (has("amount differs")) ex("AMOUNT_DIFFERS", "care", "Payments entered for a different amount from the lender’s. Not corrected: check the bank and the lender, and fix the entry.");
-  if (has("not in the books")) ex("NOT_IN_BOOKS", "care", "Payments the lender received that are not in the books. Decide each in step 3.");
-  if (has("recorded after year end")) ex("RECORDED_AFTER_YEAR_END", "care", "Payments the lender received in the year that the books recorded after the year end. Decide each in step 3.");
-  if (out.some(function(it){ return it.transit; })) ex("IN_TRANSIT", "info", "A payment the books recorded before the year end reached the lender after it: in transit, a reconciling item, not an error.");
-  if (loanOnly.length) ex("NOT_AT_LENDER", "care", plural(loanOnly.length, "payment") + " to the loan in the books that the lender does not show: entered twice, or meant for another loan? Ask the client.");
-  if (afterFile.length) ex("AFTER_LENDER_FILE", "info", plural(afterFile.length, "payment") + " in the books after the lender’s file ends (" + shortDay(fileLast) + "): get the rest of the lender’s history, or type the lender’s year-end balance.");
-  if (yearPays.some(function(r){ return r.other; }) || out.some(function(it){ return it.p.other; })) ex("ESCROW_OR_FEES", "info", "The payments include escrow or fees. They are not interest, and are kept apart (“Escrow and loan fees”).");
-  if (lenderOpen != null && lenderOpen !== booksOpen) ex("OPENING_DIFFERS", "care", "The year started off: the books owed " + money(booksOpen) + " at the start of the year, the lender " + money(lenderOpen) + ". Something before this year was recorded wrong; fix last year’s figures first.");
-  if (advL !== advB) ex("ADVANCES_DIFFER", "care", "New money borrowed in the year: the lender shows " + money(advL) + ", the loan account " + money(advB) + ". An advance booked somewhere else (income, a deposit) belongs in the loan.");
-  if ((opts.lenderEnd != null && fileEnd != null && !computed && opts.lenderEnd !== fileEnd) || (opts.lenderInterest != null && !computed && opts.lenderInterest !== fileInterest)) ex("LENDER_FIGURES_DIFFER", "care", "The figures you typed from the lender’s statement differ from the lender’s file. The typed ones are used; check the file is complete.");
-  if (diff != null && diff !== 0) ex("DOES_NOT_TIE", "care", "After the corrections the books still differ from the lender by " + money(Math.abs(diff)) + ".");
-  if (lenderEnd == null) ex("NEED_LENDER_BALANCE", "care", "The lender’s file has no balances. Type the lender’s balance at the year end from its statement in step 2.");
-  if (rateFrom === "estimated") ex("RATE_ESTIMATED", "info", "The rate (" + (mp / 1000).toFixed(3) + "%) is worked out from the lender’s interest. Type the note’s rate in step 2 if it differs.");
-  if (rep.exceptions.some(function(e){ return e.level === "stop"; })) rep.exceptions = rep.exceptions.filter(function(e){ return e.level === "stop"; });
+  rep.returned = retL.length + retB.length;
+  rep.returnedList = retL.map(function(x){ return { side: "lender", date: isoOf(x[1].date), amount: dollars(-x[1].total), paired: !!x[0] }; }).concat(retB.map(function(x){ return { side: "books", date: isoOf(x[1].date), amount: dollars(x[1].Pc + x[1].Ic), num: x[1].num, paired: !!x[0] }; }));
+  rep.otherRows = otherRows.length; rep.otherList = otherRows.map(function(r){ return { date: isoOf(r.date), desc: r.desc, amount: dollars(r.total) }; });
+  rep.undecided = undecided; rep.left = left; rep.verdict = verdict; rep.ties = verdict === "ties" || verdict === "ties after the entry"; rep.splitOnly = splitOnly; rep.exact = exact;
   rep.status = "COMPUTED";
+  return finish(rep, ex);
+}
+var LEVEL = { NO_LOAN_ACCOUNT: "care", NEED_TERMS: "care", NEED_LENDER_BALANCE: "care", DOES_NOT_TIE: "care", NOT_IN_BOOKS: "care", RECORDED_AFTER_YEAR_END: "care", AMOUNT_DIFFERS: "care",
+  NOT_AT_LENDER: "care", OTHER_LOAN: "care", NO_MATCHES: "care", OPENING_DIFFERS: "care", ADVANCES_DIFFER: "care", LENDER_FIGURES_DIFFER: "care", INTEREST_ONLY: "care",
+  SPLIT_DIFFERS: "care", BOOKED_ELSEWHERE: "care", ALL_TO_LOAN: "care", ALL_TO_INTEREST: "care", AFTER_LENDER_FILE: "care", LOAN_ACCOUNT_CHOSEN: "care", LEDGER_PAST_YEAR_END: "care", YEAR_END_ASSUMED: "care" };
+var ORDER = ["NO_LOAN_ACCOUNT", "NEED_TERMS", "NO_MATCHES", "LOAN_ACCOUNT_CHOSEN", "NEED_LENDER_BALANCE", "LEDGER_PAST_YEAR_END", "YEAR_END_ASSUMED", "OPENING_DIFFERS", "ADVANCES_DIFFER", "NEW_LOAN", "NOT_IN_BOOKS", "RECORDED_AFTER_YEAR_END",
+  "AMOUNT_DIFFERS", "NOT_AT_LENDER", "OTHER_LOAN", "AFTER_LENDER_FILE", "LENDER_FIGURES_DIFFER", "SPLIT_DIFFERS", "BOOKED_ELSEWHERE", "ALL_TO_LOAN", "ALL_TO_INTEREST", "PAID_TOGETHER",
+  "INTEREST_ONLY", "IN_TRANSIT", "RETURNED_PAYMENT", "LENDER_OTHER_ACTIVITY", "ESCROW_OR_FEES", "NO_REFERENCE", "RATE_ESTIMATED", "COMPUTED_FROM_TERMS", "DOES_NOT_TIE"];
+function finish(rep, ex){
+  if (!rep.payments) { rep.payments = []; rep.booksOnly = []; rep.entry = {}; rep.explained = []; }
+  rep.exceptions = ORDER.filter(function(c){ return ex[c]; }).map(function(c){ return { code: c, level: LEVEL[c] || "info", message: message(c, rep) }; });
   return rep;
 }
-function finish(rep){ rep.payments = []; rep.booksOnly = []; rep.entry = {}; return rep; }
+function message(c, r){
+  var d = function(iso){ return iso ? shortDay(Math.round(Date.parse(iso) / 86400000)) : ""; }, m = function(v){ return v == null ? "not known" : money(Math.round(v * 100)); };
+  var list = function(ps){ return ps.slice(0, 4).map(function(p){ return d(p.lenderDate) + " " + m(p.total); }).join(", ") + (ps.length > 4 ? " and " + (ps.length - 4) + " more" : ""); };
+  var of = function(f){ return (r.payments || []).filter(f); };
+  switch (c) {
+    case "NO_LOAN_ACCOUNT": return "No account in the ledger is named like a loan (loan, note payable, mortgage, line of credit…). Choose the loan account in step 2.";
+    case "NEED_TERMS": return "No lender’s file: type the loan’s terms in step 2 (the rate, the monthly payment and its day; the balance at the start of the year if you have it).";
+    case "NO_MATCHES": return "None of the lender’s payments match a payment to “" + r.loan + "” in the books. Is it the right loan, or the right lender’s file? No entry is proposed until they match.";
+    case "LOAN_ACCOUNT_CHOSEN": return "The ledger has " + r.candidates.length + " loans (" + r.candidates.join(", ") + "). " + (r.loanFrom === "chosen" ? "You chose “" + r.loan + "”." : "I used “" + r.loan + "”: its payments match the lender’s" + (r.score && r.score[r.loan] != null ? " (" + r.score[r.loan] + " of the year’s)" : "") + ". If the lender’s file is for another, choose it in step 2.");
+    case "NEED_LENDER_BALANCE": return r.splitOnly ? "Not proven: with no balance typed, the schedule starts from the books’ own balance, so it can check the split but not the balance, and corrects nothing. Type the balance at the start of the year, or the lender’s year-end balance (its statement, or Form 1098), in step 2."
+      : r.lenderFileLast && r.fileEndDate && !r.computed ? "Not proven yet: the lender’s file " + (r.rateFrom && r.lenderFileLast < r.yearEnd ? "ends on " + d(r.lenderFileLast) + ", before the year end" : "has no balances") + ". Type the lender’s balance at " + d(r.yearEnd) + " from its statement in step 2."
+      : "Not proven yet: the lender’s file has no balances. Type the lender’s balance at " + d(r.yearEnd) + " from its statement in step 2.";
+    case "LEDGER_PAST_YEAR_END": return "The ledger runs to " + d(r.ledgerTo) + ", past a year: the year is taken as ending " + d(r.yearEnd) + ". Type another year end in step 2 if that is wrong.";
+    case "YEAR_END_ASSUMED": return "The ledger does not say its period, so the year is taken as ending " + d(r.yearEnd) + ". Type another year end in step 2 if that is wrong.";
+    case "OPENING_DIFFERS": return "The year started off: the books owed " + m(r.booksOpen) + " at " + d(r.yearStart) + ", the lender " + m(r.lenderOpen) + " (" + m(Math.abs(r.booksOpen - r.lenderOpen)) + (r.booksOpen > r.lenderOpen ? " more in the books" : " less in the books") + "). Something before this year was recorded wrong; fix last year first.";
+    case "ADVANCES_DIFFER": return "Borrowed in the year: the lender shows " + m(r.advancesLender) + ", the loan account " + m(r.advancesBooks) + ". " + (r.advancesLender > r.advancesBooks ? (r.newLoanDate ? "Fees, sales tax or add-ons financed with the loan, or part of the loan booked somewhere else?" : "An advance booked somewhere else (income, a deposit) belongs in the loan.") : "The books show more borrowed than the lender: a down payment or trade-in credited to the loan?");
+    case "NEW_LOAN": return "A new loan: the books owed nothing at the start of the year and the lender’s file starts with its first payment (" + d(r.newLoanDate) + "). The amount financed is taken as that payment’s balance plus its principal: " + m(r.advancesLender) + ".";
+    case "NOT_IN_BOOKS": return "Not in the books: " + list(of(function(p){ return p.kind === "not in the books"; })) + (r.payments.filter(function(p){ return p.kind === "not in the books"; }).length > 1 ? ". The lender received them; decide each in step 3." : ". The lender received it; decide it in step 3.");
+    case "RECORDED_AFTER_YEAR_END": return "Recorded after the year end: " + of(function(p){ return p.kind === "recorded after year end"; }).map(function(p){ return d(p.lenderDate) + " " + m(p.total) + " (in the books " + d(p.booksDate) + (p.booksNum ? " #" + p.booksNum : "") + ")"; }).join(", ") + ". Decide each in step 3.";
+    case "AMOUNT_DIFFERS": return "A different amount in the books: " + of(function(p){ return p.kind === "amount differs"; }).map(function(p){ return d(p.lenderDate) + " lender " + m(p.total) + ", books " + m(p.booksTotal) + (p.booksNum ? " #" + p.booksNum : ""); }).join("; ") + ". Not corrected: check the bank and the lender.";
+    case "NOT_AT_LENDER": return "In the books, not at the lender: " + r.booksOnly.map(function(b){ return d(b.date) + (b.num ? " #" + b.num : "") + " " + m(b.amount) + " to the loan"; }).join(", ") + ". Entered twice, or for another loan?";
+    case "OTHER_LOAN": return "Booked to another loan: " + list(of(function(p){ return /^booked to another loan/.test(p.kind); })) + ". Not corrected: moving money between loans needs both lenders’ figures.";
+    case "AFTER_LENDER_FILE": return plural(r.afterFile, "payment") + " in the books after the lender’s file ends (" + d(r.lenderFileLast) + "): " + r.afterFileList.map(function(b){ return d(b.date) + " " + m(b.amount); }).join(", ") + ". Get the rest of the lender’s history, or type its year-end balance.";
+    case "LENDER_FIGURES_DIFFER": return "What you typed from the lender’s statement differs from the lender’s file (file: " + m(r.fileEnd) + " at " + d(r.fileEndDate) + ", interest " + m(r.fileInterest) + "). The typed figures are used; check the file is complete.";
+    case "SPLIT_DIFFERS": return "Split differently from the lender’s principal and interest: " + list(of(function(p){ return p.kind === "split differs"; })) + ". Corrected in the entry.";
+    case "BOOKED_ELSEWHERE": return "Booked to another account, not the loan and interest: " + of(function(p){ return /^booked all to/.test(p.kind); }).map(function(p){ return d(p.lenderDate) + " " + m(p.total) + " to " + p.booksOtherAccts.join(", "); }).join("; ") + ". Corrected in the entry.";
+    case "ALL_TO_LOAN": return "Booked all to the loan (the interest taken off the balance): " + list(of(function(p){ return p.kind === "all to the loan"; })) + ". Corrected in the entry.";
+    case "ALL_TO_INTEREST": return "Booked all to interest (the loan not paid down): " + list(of(function(p){ return p.kind === "all to interest"; })) + ". Corrected in the entry.";
+    case "PAID_TOGETHER": return "Paid with one check: " + list(of(function(p){ return p.kind === "paid together"; })) + ". Checked as one.";
+    case "INTEREST_ONLY": return "No payment of the year paid principal (interest only, or a line of credit). The current portion depends on when it is due: type the maturity date in step 2.";
+    case "IN_TRANSIT": return "In transit at the year end (a reconciling item, not an error): " + of(function(p){ return p.transit; }).map(function(p){ return "books " + d(p.booksDate) + ", lender " + d(p.lenderDate) + " " + m(p.total); }).join(", ") + ".";
+    case "RETURNED_PAYMENT": return "Returned payments set aside (with the payment each cancels): " + r.returnedList.map(function(x){ return x.side + " " + d(x.date) + " " + m(x.amount) + (x.paired ? "" : " (no payment found to cancel)"); }).join(", ") + ".";
+    case "LENDER_OTHER_ACTIVITY": return "Lender rows that are not payments, listed and not matched: " + r.otherList.map(function(x){ return d(x.date) + " " + (x.desc || "no description") + " " + m(x.amount); }).join("; ") + ".";
+    case "ESCROW_OR_FEES": return "The payments include escrow or fees. They are not interest and are kept apart.";
+    case "NO_REFERENCE": return "Some payments share a date and a payee and have no reference number; each loan line was paired with an interest line. Check them in step 3.";
+    case "RATE_ESTIMATED": return "The rate (" + (r.rate != null ? r.rate.toFixed(3) + "%" : "") + ") is worked out from the lender’s latest interest. Type the note’s rate in step 2 if it differs.";
+    case "COMPUTED_FROM_TERMS": return "No lender’s file: the lender’s side is a schedule from the terms you typed (interest each month at the rate / 12). Confirm the year-end balance to the lender’s statement.";
+    case "DOES_NOT_TIE": return "After the corrections the books differ from the lender by " + m(Math.abs(r.difference)) + ". See the items in the proof.";
+  }
+  return c;
+}
+
 /* =====================================================================================
    PART 3 - THE SCREEN
    ===================================================================================== */
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 function c$(d){ return d == null ? "not known" : money(cents(d)); }
-function dateOf(iso){ return shortDay(Math.round(Date.parse(iso) / 86400000)); }
+function p$(d){ if (d == null) return "not known"; var c = cents(d); return c < 0 ? "(" + money(-c) + ")" : money(c); }       // accountants' brackets for minus
+function dateOf(iso){ return iso ? shortDay(Math.round(Date.parse(iso) / 86400000)) : ""; }
 function tag(kind){ return { auto: '<span class="tag auto">Automatic</span>', you: '<span class="tag you">You decide</span>', check: '<span class="tag you">You check</span>', built: '<span class="tag auto">Built from your choices</span>' }[kind]; }
 function td(label, html, cls){ return '<td' + (label ? ' data-label="' + esc(label) + '"' : "") + (cls ? ' class="' + cls + '"' : "") + (html === "" ? ' aria-hidden="true"' : "") + '>' + html + '</td>'; }
 function todayStr(){ var d = new Date(); return (d.getMonth() + 1) + "/" + d.getDate() + "/" + d.getFullYear(); }
 function inputVal(v){ return v == null ? "" : (v / 100).toFixed(2); }
 function radios(id, value, choices){ return '<span class="decide" role="radiogroup">' + choices.map(function(c){ return '<label class="' + (value === c[0] ? "on" : "") + '"><input type="radio" class="dec" name="d-' + id + '" data-id="' + id + '" value="' + c[0] + '"' + (value === c[0] ? " checked" : "") + '>' + c[1] + '</label>'; }).join("") + '</span>'; }
-var files = { books: null, lender: null }, noLender = false, state = {}, keep = {}, bad = {}, current = null;
-var KIND = { "agrees": "Agrees", "split differs": "Split differs", "all to the loan": "All to the loan", "all to interest": "All to interest", "amount differs": "Amount differs",
-  "not in the books": "Not in the books", "recorded after year end": "Recorded after the year end" };
+var files = { books: null, lender: null }, noLender = false, state = {}, keep = {}, bad = {}, raw = {}, current = null, swapped = false;
+var KIND = { "agrees": "Agrees", "split differs": "Split differently", "all to the loan": "All to the loan", "all to interest": "All to interest", "amount differs": "A different amount",
+  "not in the books": "Not in the books", "recorded after year end": "Recorded after the year end", "paid together": "Paid with one check" };
 function kindLabel(k){ return KIND[k] || k.charAt(0).toUpperCase() + k.slice(1); }
+function yearWord(rep){ return rep.yearEnd ? rep.yearEnd.slice(0, 4) : "the year"; }
+function lenderName(rep){ return rep.computed ? "the schedule from your terms" : /schedule/i.test(rep.files.lender || "") || rep.lenderLayout === "no balance column" && /amort/i.test(rep.files.lender || "") ? "the schedule" : "the lender"; }
+function over(v){ return v > 0 ? c$(v) + " over" : c$(-v) + " under"; }
+
+function headline(rep){
+  var who = (rep.loan || "The loan") + ", year ended " + dateOf(rep.yearEnd) + ": ", L = lenderName(rep);
+  if (rep.needAccount) return { cls: "wait", text: "Which account is the loan? Choose it in step 2." };
+  if (rep.needTerms) return { cls: "wait", text: "Type the loan’s terms in step 2: the rate, the monthly payment and the day it is due." };
+  var now = rep.lenderEnd != null ? Math.round((rep.booksEnd - rep.adjLender) * 100) / 100 : null;
+  var fix = rep.payments.filter(function(p){ return p.kind !== "agrees" && !p.decision; }).length;
+  switch (rep.verdict) {
+    case "ties": return { cls: "good", text: who + "it ties. The books and " + L + " both owe " + c$(rep.adjLender) + (rep.transit ? " (allowing for " + c$(rep.transit) + " in transit)" : "") + "." };
+    case "ties after the entry": return { cls: "fix", text: who + "the books are " + over(now) + " " + L + " at the year end" + (fix ? " (" + plural(fix, "payment") + " booked differently)" : "") + ". After the entry in step 4 they agree: " + c$(rep.adjLender) + " owed." };
+    case "does not tie": var big = rep.explained.slice().sort(function(a, b){ return Math.abs(b.amount) - Math.abs(a.amount); })[0];
+      return { cls: "bad", text: who + "it does not tie. After the entry the books are " + over(-rep.difference) + " " + L + "." + (big ? " Largest item: " + explainLabel(big, rep) + ", " + c$(Math.abs(big.amount)) + "." : "") };
+    case "not finished": return { cls: "wait", text: who + "not finished: decide " + plural(rep.undecided, "payment") + " in step 3 (" + rep.payments.filter(function(p){ return p.decision === "undecided"; }).map(function(p){ return dateOf(p.lenderDate) + " " + c$(p.total); }).join(", ") + ")." };
+    case "left out": return { cls: "fix", text: who + "the balance agrees, except what you left out of the books: " + rep.payments.filter(function(p){ return p.decision === "leave"; }).map(function(p){ return dateOf(p.lenderDate) + " " + c$(p.total) + " (interest " + c$(p.interest) + ")"; }).join(", ") + "." };
+    case "not proven": return { cls: "wait", text: who + (rep.splitOnly ? "not proven. The split is checked against your terms, but with no starting balance nothing proves the balance: type the balance at the start of the year, or the lender’s year-end balance, in step 2." :
+      "not proven yet. Type the lender’s balance at " + dateOf(rep.yearEnd) + " from its statement in step 2.") };
+  }
+  return { cls: "wait", text: who };
+}
+function explainLabel(e, rep){
+  if (e.what === "opening") return "the year started off (books " + c$(rep.booksOpen) + ", " + lenderName(rep) + " " + c$(rep.lenderOpen) + ")";
+  if (e.what === "advances") return "borrowed in the year (books " + c$(rep.advancesBooks) + ", " + lenderName(rep) + " " + c$(rep.advancesLender) + ")";
+  if (e.what === "books only") return "the " + dateOf(e.date) + (e.num ? " #" + e.num : "") + " payment in the books, not at the lender";
+  if (e.what === "after file") return "the " + dateOf(e.date) + " payment in the books after the lender’s file ends";
+  if (e.what === "left out") return "the " + dateOf(e.date) + " payment you left out";
+  if (e.what === "undecided") return "the " + dateOf(e.date) + " payment still to decide";
+  if (e.what === "amount differs") return "the " + dateOf(e.date) + " payment, entered for a different amount";
+  return "the " + dateOf(e.date) + " payment, " + e.what;
+}
+function sources(rep){
+  return '<table class="proof src"><tbody>' + [
+    ["General ledger", esc(rep.files.books) + (rep.booksLayout ? " (" + esc(rep.booksLayout) + ")" : "")],
+    ["Lender’s side", rep.computed ? "No file: the terms typed (" + (rep.terms ? rep.terms.rate.toFixed(3) + "%, " + c$(rep.terms.payment) + " on day " + rep.terms.day + (rep.terms.start != null ? ", " + c$(rep.terms.start) + " at " + dateOf(rep.yearStart) : ", no starting balance") : "") + ")" : esc(rep.files.lender) + " (" + rep.lenderRows + " rows" + (rep.lenderFileLast ? ", to " + dateOf(rep.lenderFileLast) : "") + ")"],
+    ["Loan account", esc(rep.loan || "") + (rep.loanAccounts && rep.loanAccounts.length > 1 ? " with " + esc(rep.loanAccounts.slice(1).join(", ")) : "") + " (" + (rep.loanFrom === "chosen" ? "chosen" : "picked by the page") + ")"],
+    ["Year", dateOf(rep.yearStart) + " to " + dateOf(rep.yearEnd) + " (" + { typed: "typed", heading: "the ledger’s heading", assumed: "assumed from the ledger’s dates" }[rep.yearEndFrom] + ")"],
+    ["Lender’s balance", rep.lenderEnd == null ? "not given" : c$(rep.lenderEnd) + " (" + { typed: "typed from its statement", file: "the lender’s file, " + dateOf(rep.fileEndDate), terms: "the schedule from the terms" }[rep.lenderEndFrom] + ")" + (rep.lenderEndFrom === "typed" && rep.fileEnd != null ? "; the file shows " + c$(rep.fileEnd) + " at " + dateOf(rep.fileEndDate) : "")],
+    ["Step 2 checked", state.readOk ? "yes" : "<b>no</b>"],
+    ["Decisions", rep.payments.filter(function(p){ return p.decision; }).map(function(p){ return dateOf(p.lenderDate) + ": " + ({ record: p.kind === "not in the books" ? "record it in " + yearWord(rep) : "move it into " + yearWord(rep), leave: "leave it out", undecided: "<b>not decided</b>" }[p.decision]); }).join("; ") || "none needed"]
+  ].map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join("") + '</tbody></table>';
+}
 
 function render(rep){
-  var stops = rep.exceptions.filter(function(e){ return e.level === "stop"; }), notes = rep.exceptions.filter(function(e){ return e.level !== "stop"; }).sort(function(a, b){ return (a.level === "care" ? 0 : 1) - (b.level === "care" ? 0 : 1); });
-  var o = [], who = (rep.company ? rep.company + ", " : "") + (rep.loan || "the loan") + (rep.yearEnd ? ", year ended " + dateOf(rep.yearEnd) : "") + ": ";
-  var head = stops.length ? "Stopped: fix the file first (see the red box)." : rep.needAccount ? "Choose the loan account in step 2." : rep.needTerms ? "Type the loan’s terms in step 2." :
-    rep.difference == null ? "Not proven yet: type the lender’s year-end balance in step 2." :
-    rep.ties ? "it ties. The books and the lender both owe " + c$(rep.adjLender) + " after the corrections." :
-    rep.difference !== 0 ? "it does not tie: " + c$(Math.abs(rep.difference)) + " apart after the corrections." : "not finished: " + plural(rep.undecided, "payment") + " to decide in step 3.";
-  o.push('<div class="wp-head"><div><p class="where no-print" id="where"></p><h1><span class="no-print">Does the loan tie to the lender?</span><span class="print-only">Loan reconciliation, ' + esc(rep.loan || "") + (rep.yearEnd ? ", " + dateOf(rep.yearEnd) : "") + '</span></h1><p class="meta">' +
-    (rep.yearStart ? "Year " + dateOf(rep.yearStart) + " to " + dateOf(rep.yearEnd) + "<br>" : "") + '<span class="no-print">Files: ' + esc([rep.files.books, rep.files.lender || "no lender file (terms typed)"].join(", ")) + '</span></p></div>');
+  var stops = rep.exceptions.filter(function(e){ return e.level === "stop"; }), notes = rep.exceptions.filter(function(e){ return e.level !== "stop"; });
+  var o = [], H = stops.length ? { cls: "bad", text: "Stopped: fix the file first (see the red box)." } : headline(rep);
+  var draft = !stops.length && (!state.readOk || rep.undecided || rep.verdict === "not proven" || rep.needAccount || rep.needTerms);
+  o.push('<div class="wp-head"><div><p class="where no-print" id="where"></p><h1><span class="no-print">Does the loan tie to the lender?</span><span class="print-only">Loan reconciliation: ' + esc(rep.loan || "") + (rep.yearEnd ? ", year ended " + dateOf(rep.yearEnd) : "") + (draft ? ' <span class="draft">DRAFT</span>' : "") + '</span></h1><p class="meta">' +
+    (rep.company ? esc(rep.company) + "<br>" : "") + (rep.yearStart ? "Year " + dateOf(rep.yearStart) + " to " + dateOf(rep.yearEnd) : "") + '</p></div></div>');
+  var counts = {}, order_ = []; rep.payments.forEach(function(p){ var k = p.transit ? "in transit" : /^booked all to/.test(p.kind) ? "booked to another account" : /^booked to another loan/.test(p.kind) ? "booked to another loan" : kindLabel(p.kind).toLowerCase(); if (!counts[k]) order_.push(k); counts[k] = (counts[k] || 0) + 1; });
+  o.push('<div class="verdict ' + H.cls + '" id="verdict">' + esc(H.text) + (rep.payments.length ? '<span class="sub">' + esc(plural(rep.payments.length, "payment") + " checked: " + order_.map(function(k){ return counts[k] + " " + (k === "agrees" && counts[k] > 1 ? "agree" : k); }).join(", ") + ".") + '</span>' : "") + '</div>');
+  if (swapped) o.push('<p class="note no-print" id="swapped">The two files were in each other’s boxes; I swapped them.</p>');
   o.push('<div class="sign">' + [["client", "Client"], ["wpRef", "Workpaper ref."], ["preparedBy", "Prepared by"], ["preparedOn", "Prepared on (date)"], ["reviewedBy", "Reviewed by"], ["reviewedOn", "Reviewed on (date)"]].map(function(p){
     var v = keep[p[0]] != null ? keep[p[0]] : p[0] === "client" ? (rep.company || "") : p[0] === "preparedOn" ? todayStr() : "";
-    return '<label>' + p[1] + '<input id="' + p[0] + '" autocomplete="off" value="' + esc(v) + '"></label>'; }).join("") + '</div></div>');
-  var counts = {}; (rep.payments || []).forEach(function(p){ var k = /^booked all to/.test(p.kind) ? "booked elsewhere" : p.kind; counts[k] = (counts[k] || 0) + 1; });
-  o.push('<div class="verdict' + (stops.length || !rep.ties ? " bad" : "") + '" id="verdict">' + esc(stops.length || rep.needAccount || rep.needTerms ? head : who + head) +
-    (rep.payments && rep.payments.length ? '<span class="sub">' + esc(plural(rep.payments.length, "payment") + " of the lender’s: " + Object.keys(counts).map(function(k){ return counts[k] + " " + k; }).join(", ") + ".") + '</span>' : "") + '</div>');
+    return '<label>' + p[1] + '<input id="' + p[0] + '" autocomplete="off" value="' + esc(v) + '"></label>'; }).join("") + '</div>');
   o.push('<div id="stop-banner" class="stopbox"' + (stops.length ? "" : " hidden") + '>' + stops.map(function(e){ return "<p><b>Stop.</b> " + esc(e.message) + "</p>"; }).join("") + '</div>');
-  o.push('<div id="notes" class="no-print"><h2>Check these first</h2>' + (notes.length ? '<ul class="first">' + notes.map(function(e){ return '<li class="' + e.level + '"><span class="tag">' + (e.level === "care" ? "Look. " : "For your file. ") + '</span>' + esc(e.message) + '</li>'; }).join("") + '</ul>' : '<p class="ok">Nothing unusual.</p>') + '</div>');
+  if (!stops.length) o.push('<div id="notes"><h2>Check these first</h2>' + (notes.length ? '<ul class="first">' + notes.map(function(e){ return '<li class="' + e.level + '"><span class="tag">' + (e.level === "care" ? "Look. " : "For your file. ") + '</span>' + esc(e.message) + '</li>'; }).join("") + '</ul>' : '<p class="ok">Nothing unusual.</p>') + '</div>');
   if (stops.length) return o.join("") + '<p class="no-print"><button class="linkish" id="again" type="button">Start over with other files</button></p>';
 
   // STEP 2
   o.push('<h2 id="step-2"><span class="stepno">Step 2</span> Check what was read ' + tag("check") + '</h2><div id="step-2-body">');
-  o.push('<p class="purpose"><b>What this is for:</b> the right loan, the right year, and the lender’s own figures. <b>What to do:</b> check the loan account and the year; type the balance and interest from the lender’s year-end statement; press “Update”, then “This is right”.</p>');
-  var opts_ = rep.accounts.filter(function(a){ return a.indexOf(":") < 0; });
+  o.push('<p class="purpose"><b>What this is for:</b> the right loan, the right year, and the lender’s own figures. <b>What to do:</b> check the loan account and the year; type the balance and interest from the lender’s year-end statement (each box is used as soon as you leave it); then press “This is right”.</p>');
+  var cands = rep.candidates || [], others = rep.accounts.filter(function(a){ return a.indexOf(":") < 0 && cands.indexOf(a) < 0; });
+  var sel = '<select id="account" aria-label="Which account is the loan">' + (rep.loan ? "" : '<option value="">Choose the loan account…</option>') +
+    (cands.length ? '<optgroup label="Named like a loan">' + cands.map(function(a){ return '<option' + (a === rep.loan ? " selected" : "") + '>' + esc(a) + '</option>'; }).join("") + '</optgroup>' : "") +
+    '<optgroup label="' + (cands.length ? "Other accounts" : "Accounts") + '">' + others.map(function(a){ return '<option' + (a === rep.loan ? " selected" : "") + '>' + esc(a) + '</option>'; }).join("") + '</optgroup></select>';
   o.push('<div class="scroll"><table id="read" class="cards"><tbody>' +
-    '<tr>' + td("", "<b>The general ledger</b>") + td("", esc(rep.booksLayout) + ", " + plural(rep.accounts.length, "account")) + '</tr>' +
-    '<tr>' + td("", "The loan account") + td("", '<select id="account" aria-label="Which account is the loan">' + (rep.loan ? "" : '<option value="">(choose)</option>') + opts_.map(function(a){ return '<option' + (a === rep.loan ? " selected" : "") + '>' + esc(a) + '</option>'; }).join("") + '</select>' + (rep.loanAccounts && rep.loanAccounts.length > 1 ? " with " + esc(rep.loanAccounts.slice(1).join(", ")) : "")) + '</tr>' +
-    (rep.interestAccounts ? '<tr>' + td("", "Interest accounts") + td("", rep.interestAccounts.length ? esc(rep.interestAccounts.join(", ")) : '<span class="undecided">none found: name one with “interest”</span>') + '</tr>' : "") +
-    (rep.yearEnd ? '<tr>' + td("", "The year") + td("", dateOf(rep.yearStart) + " to " + dateOf(rep.yearEnd) + (rep.yearEndFrom === "typed" ? " (typed)" : " (from the ledger’s last date)")) + '</tr>' : "") +
-    '<tr>' + td("", "<b>The lender’s side</b>") + td("", rep.computed ? "computed from the terms you typed" : esc(rep.lenderLayout) + ", " + plural(rep.lenderRows || 0, "row")) + '</tr>' +
-    (rep.booksOpen != null ? '<tr>' + td("", "Owed at the start of the year") + td("", "books " + c$(rep.booksOpen) + (rep.lenderOpen != null ? "; lender " + c$(rep.lenderOpen) : "")) + '</tr>' : "") +
-    (rep.rate != null ? '<tr>' + td("", "Rate") + td("", rep.rate.toFixed(3) + "% (" + { typed: "typed", terms: "the terms", estimated: "worked out from the lender’s interest" }[rep.rateFrom] + ")") + '</tr>' : "") + '</tbody></table></div>');
-  var f = function(id, label, val, extra){ return '<label for="' + id + '">' + label + '<input id="' + id + '" inputmode="decimal" value="' + esc(val == null ? "" : val) + '"' + (extra || "") + '>' + (bad[id] ? '<span class="bad-input" role="alert">' + esc(bad[id]) + '</span>' : "") + '</label>'; };
-  o.push('<div class="typed grid2">' + f("lender-end", "The lender’s balance at the year end (its statement)", inputVal(state.lenderEnd)) + f("lender-interest", "Interest paid in the year (its statement or Form 1098)", inputVal(state.lenderInterest)) +
-    f("rate", "The note’s rate, % a year (if not the one shown)", state.rateText || "") + f("year-end", "The year end (if not " + (rep.yearEnd ? dateOf(rep.yearEnd) : "December 31") + ")", state.yearEndText || "", ' placeholder="12/31/2026"') + '</div>');
-  if (rep.computed) o.push('<h3>No lender’s file: the loan’s terms</h3><div class="typed grid2">' + f("t-start", "Owed at the start of the year (if not the books’ " + c$(rep.booksOpen) + ")", inputVal(state.tStart)) +
-    f("t-payment", "Monthly payment, principal and interest", inputVal(state.tPayment)) + f("t-day", "Day of the month it is due", state.tDay || "") + '</div><p class="note">The rate goes in the box above.</p>');
-  o.push('<p class="no-print"><button class="sec-btn apply" id="apply" type="button">Update</button> <span class="note">or press Enter in a box.</span></p>');
-  o.push('<p class="no-print"><button class="sec-btn" id="read-ok" type="button">' + (state.readOk ? "✓ Checked: go to step 3" : "This is right: go to step 3") + '</button></p></div>');
+    '<tr>' + td("", "<b>The general ledger</b>") + td("", esc(rep.booksLayout || "") + ", " + plural(rep.accounts.length, "account") + " (" + esc(rep.files.books) + ")") + '</tr>' +
+    '<tr>' + td("", "The loan account") + td("", sel + (rep.loanAccounts && rep.loanAccounts.length > 1 ? '<span class="parts">with ' + esc(rep.loanAccounts.slice(1).join(", ")) + '</span>' : "") +
+      (rep.loanFrom === "guessed" && cands.length > 1 ? '<span class="parts">Picked: its payments match the lender’s.</span>' : "")) + '</tr>' +
+    (rep.interestAccounts ? '<tr>' + td("", "Interest") + td("", rep.interestAccounts.length ? esc(rep.interestAccounts.join(", ")) + (rep.interestAccounts.length > 1 ? '<span class="parts">Corrections go to ' + esc(rep.interestAccount) + '.</span>' : "") : '<span class="undecided">no interest expense account found</span>') + '</tr>' : "") +
+    (rep.yearEnd ? '<tr>' + td("", "The year") + td("", dateOf(rep.yearStart) + " to " + dateOf(rep.yearEnd) + " (" + { typed: "typed", heading: "from the ledger’s heading", assumed: "assumed: the ledger does not say" }[rep.yearEndFrom] + ")") + '</tr>' : "") +
+    '<tr>' + td("", "<b>The lender’s side</b>") + td("", rep.computed ? "No file: a schedule from the terms you type below" : esc(rep.files.lender) + ", " + plural(rep.lenderRows || 0, "row") + (rep.lenderFileLast ? " to " + dateOf(rep.lenderFileLast) : "")) + '</tr>' +
+    (rep.booksOpen != null ? '<tr>' + td("", "Owed at the start of the year") + td("", "books " + c$(rep.booksOpen) + (rep.lenderOpen != null ? "; " + lenderName(rep) + " " + c$(rep.lenderOpen) : "")) + '</tr>' : "") +
+    (rep.fileEnd != null && !rep.computed ? '<tr>' + td("", "In the lender’s file") + td("", c$(rep.fileEnd) + " owed at " + dateOf(rep.fileEndDate) + "; interest paid in the year " + c$(rep.fileInterest)) + '</tr>' : "") +
+    (rep.rate != null ? '<tr>' + td("", "Rate") + td("", rep.rate.toFixed(3) + "% (" + { typed: "typed", terms: "the terms", estimated: "worked out from the lender’s latest interest" }[rep.rateFrom] + ")") + '</tr>' : "") + '</tbody></table></div>');
+  var f = function(id, label, key, extra){ var v = raw[id] != null ? raw[id] : ""; return '<label for="' + id + '"' + (bad[id] ? ' class="badbox"' : "") + '>' + label + '<input id="' + id + '" class="typed-in" value="' + esc(v) + '"' + (extra || "") + '>' + (bad[id] ? '<span class="bad-input" role="alert">' + esc(bad[id]) + '</span>' : "") + '</label>'; };
+  if (rep.computed) o.push('<h3>The loan’s terms (no lender file)</h3><div class="typed grid2">' + f("rate", "The note’s rate, % a year (needed)", "", ' inputmode="decimal" placeholder="8.5"') +
+    f("t-payment", "Monthly payment, principal and interest (needed)", "", ' inputmode="decimal"') + f("t-day", "Day of the month it is due (needed)", "", ' inputmode="numeric" placeholder="5"') +
+    f("t-start", "Owed at " + dateOf(rep.yearStart) + ", from the lender (without it, nothing is proven)", "", ' inputmode="decimal"') + '</div>');
+  o.push('<h3>From the lender’s year-end statement</h3><div class="typed grid2">' + f("lender-end", "The lender’s balance at " + (rep.yearEnd ? dateOf(rep.yearEnd) : "the year end"), "", ' inputmode="decimal"') +
+    f("lender-interest", "Interest paid in the year (its statement or Form 1098)", "", ' inputmode="decimal"') +
+    (rep.computed ? "" : f("rate", "The note’s rate, % a year (if not " + (rep.rate != null ? rep.rate.toFixed(3) + "%" : "known") + ")", "", ' inputmode="decimal"')) +
+    f("maturity", "Maturity date (when the loan is due in full)", "",  ' placeholder="m/d/yyyy"') + f("year-end", "The year end (if not " + (rep.yearEnd ? dateOf(rep.yearEnd) : "December 31") + ")", "",  ' placeholder="m/d/yyyy"') + '</div>');
+  o.push('<p class="no-print"><button class="sec-btn apply" id="apply" type="button">Update</button> <span class="note">Each box is used when you leave it or press Enter.</span></p>');
+  o.push('<p class="no-print"><button class="main-btn" id="read-ok" type="button">' + (state.readOk ? "✓ Checked: go to step 3" : "This is right: go to step 3") + '</button></p></div>');
   if (rep.needAccount || rep.needTerms) return o.join("") + '<p class="no-print"><button class="linkish" id="again" type="button">Start over with other files</button></p>';
 
   // STEP 3
+  var odd = rep.payments.filter(function(p){ return p.kind !== "agrees" || p.transit; }), fine = rep.payments.filter(function(p){ return p.kind === "agrees" && !p.transit; });
   o.push('<h2 id="step-3"><span class="stepno">Step 3</span> Decide what was found ' + tag("you") + '</h2><div id="step-3-body">');
-  o.push('<p class="purpose"><b>What this is for:</b> each of the lender’s payments in the year, set against how the books recorded it. The lender’s split is used; the entry in step 4 corrects the books to it. <b>What to do:</b> decide the payments the books are missing or recorded late; read the rest.</p>');
-  o.push('<div class="scroll"><table id="payments" class="cards"><thead><tr><th>Lender’s date</th><th class="num">Payment</th><th class="num">Lender: principal / interest</th><th>In the books</th><th class="num">Books: principal / interest</th><th>What it is</th></tr></thead><tbody>' +
-    rep.payments.map(function(p){ var bad_ = p.kind !== "agrees";
-      return '<tr' + (bad_ ? ' class="flag"' : "") + '>' + td("Lender’s date", dateOf(p.lenderDate)) + td("Payment", c$(p.total), "num") + td("Lender", c$(p.principal) + " / " + c$(p.interest) + (p.other ? " + " + c$(p.other) + " escrow/fees" : ""), "num") +
-        td("In the books", p.booksDate ? dateOf(p.booksDate) + (p.booksNum ? " #" + esc(p.booksNum) : "") : "not found") + td("Books", p.booksDate ? c$(p.booksPrincipal) + " / " + c$(p.booksInterest) + (p.booksOther ? " + " + c$(p.booksOther) + " elsewhere" : "") : "", "num") +
-        td("What it is", '<b>' + esc(kindLabel(p.kind)) + '</b>' + (p.transit ? ' <span class="note">in transit at the year end</span>' : "") +
-          (p.decision ? radios(p.id, p.decision, [["record", p.kind === "not in the books" ? "Record it in the year" : "Move it into the year"], ["leave", "Leave it"]]) : "")) + '</tr>'; }).join("") + '</tbody></table></div>');
-  if (rep.booksOnly.length) o.push('<p><b>In the books, not at the lender:</b></p><ul id="books-only">' + rep.booksOnly.map(function(b){ return '<li>' + esc(dateOf(b.date) + (b.num ? " #" + b.num : "") + " " + (b.name || "") + ": " + c$(b.amount) + " to the loan") + '</li>'; }).join("") + '</ul>');
-  o.push('</div>');
+  o.push('<p class="purpose"><b>What this is for:</b> each of ' + esc(lenderName(rep)) + '’s payments in the year against how the books recorded it. <b>What to do:</b> decide the payments the books are missing or recorded in the wrong year; read the rest. The entry in step 4 corrects the others to the lender’s split.</p>');
+  var row = function(p){ var Y = yearWord(rep);
+    return '<tr' + (p.kind !== "agrees" ? ' class="flag"' : "") + '>' + td("Lender’s date", dateOf(p.lenderDate)) + td("Payment", c$(p.total), "num") +
+      td("Lender: principal / interest", c$(p.principal) + " / " + c$(p.interest) + (p.other ? '<span class="parts">+ ' + c$(p.other) + ' escrow or fees</span>' : ""), "num") +
+      td("In the books", p.booksDate ? dateOf(p.booksDate) + (p.booksNum ? " #" + esc(p.booksNum) : "") : "not found") +
+      td("Books: principal / interest", p.booksDate ? c$(p.booksPrincipal) + " / " + c$(p.booksInterest) + (p.booksOther ? '<span class="parts">+ ' + c$(p.booksOther) + " to " + esc(p.booksOtherAccts.join(", ")) + '</span>' : "") : "", "num") +
+      td("What it is", '<b>' + esc(kindLabel(p.kind)) + '</b>' + (p.transit ? ' <span class="note">in transit at the year end: books ' + dateOf(p.booksDate) + ', lender ' + dateOf(p.lenderDate) + '</span>' : "") +
+        (p.decision ? radios(p.id, p.decision, p.kind === "not in the books" ? [["record", "Record it in " + Y], ["leave", "Leave it out"]] : [["record", "Move it into " + Y], ["leave", "Leave it in " + (+Y + 1)]]) +
+          '<span class="parts">' + (p.kind === "not in the books" ? "Record: an entry in step 4 (check the bank first). Leave it out: it stays a difference." : "Move: redate the entry (step 4 says how). Leave it: it stays a difference for " + Y + ".") + '</span>' : "")) + '</tr>'; };
+  var head = '<thead><tr><th>Lender’s date</th><th class="num">Payment</th><th class="num">Lender: principal / interest</th><th>In the books</th><th class="num">Books: principal / interest</th><th>What it is</th></tr></thead>';
+  if (odd.length) o.push('<h3>Needs a look (' + odd.length + ')</h3><div class="scroll"><table id="payments" class="cards">' + head + '<tbody>' + odd.map(row).join("") + '</tbody></table></div>');
+  else o.push('<p class="ok" id="payments">Every payment agrees with ' + esc(lenderName(rep)) + '.</p>');
+  if (fine.length) o.push('<details id="agreeing"><summary>' + esc(plural(fine.length, "payment") + (fine.length === 1 ? " agrees" : " agree") + " exactly: show " + (fine.length === 1 ? "it" : "them")) + '</summary><div class="scroll"><table class="cards">' + head + '<tbody>' + fine.map(row).join("") + '</tbody></table></div></details>');
+  var extra = [];
+  if (rep.booksOnly.length) extra.push('<p><b>In the books, not at the lender:</b></p><ul id="books-only">' + rep.booksOnly.map(function(b){ return '<li>' + esc(dateOf(b.date) + (b.num ? " #" + b.num : "") + " " + (b.name || "") + ": " + c$(b.amount) + " to the loan, " + c$(b.interest) + " interest") + '</li>'; }).join("") + '</ul>');
+  if (rep.afterFileList && rep.afterFileList.length) extra.push('<p><b>In the books after the lender’s file ends (' + dateOf(rep.lenderFileLast) + '):</b></p><ul id="after-file">' + rep.afterFileList.map(function(b){ return '<li>' + esc(dateOf(b.date) + (b.num ? " #" + b.num : "") + ": " + c$(b.amount) + " to the loan") + '</li>'; }).join("") + '</ul>');
+  if (rep.returnedList && rep.returnedList.length) extra.push('<p><b>Returned payments, set aside:</b></p><ul id="returned">' + rep.returnedList.map(function(x){ return '<li>' + esc((x.side === "lender" ? "Lender " : "Books ") + dateOf(x.date) + (x.num ? " #" + x.num : "") + ": " + c$(x.amount) + (x.paired ? ", with the payment it cancels" : ", no payment found to cancel")) + '</li>'; }).join("") + '</ul>');
+  if (rep.otherList && rep.otherList.length) extra.push('<p><b>Lender rows that are not payments (fees charged, escrow paid out or refunded):</b></p><ul id="other-rows">' + rep.otherList.map(function(x){ return '<li>' + esc(dateOf(x.date) + " " + (x.desc || "") + ": " + c$(x.amount)) + '</li>'; }).join("") + '</ul>');
+  o.push(extra.join("") + '</div>');
 
   // STEP 4
   o.push('<h2 id="step-4"><span class="stepno">Step 4</span> The reconciliation ' + tag("built") + '</h2>');
   o.push('<p class="purpose no-print"><b>What this is for:</b> the proof against the lender, the entry, and what the year-end statements need. <b>What to do:</b> print it or save it as a PDF for the file.</p>');
   o.push('<p class="no-print"><button class="main-btn" id="print" type="button">Print or save as PDF</button> <button class="linkish" id="again" type="button">Start over with other files</button></p>');
-  if (rep.undecided) o.push('<p class="stopbox" id="open-items"><b>Not finished:</b> ' + esc(plural(rep.undecided, "payment") + " to decide (step 3).") + '</p>');
-  var corrP = rep.booksEnd - rep.adjBooks - sum(rep.recordList || [], function(p){ return p.principal; });
-  var pr = [["Owed per books, " + dateOf(rep.yearEnd), c$(rep.booksEnd), ""], ["Less: principal the books did not take off (corrections)", c$(-corrP), ""]];
-  if (rep.toRecord) pr.push(["Less: principal of payments to record", c$(-sum(rep.recordList, function(p){ return p.principal; })), ""]);
-  pr.push(["Adjusted books", c$(rep.adjBooks), "big"], ["Owed per lender, " + dateOf(rep.yearEnd) + ({ typed: " (typed)", file: "", terms: " (from the terms)" }[rep.lenderEndFrom] || ""), c$(rep.lenderEnd), ""]);
-  if (rep.transit) pr.push(["Less: payments in transit", c$(-rep.transit), ""]);
-  pr.push(["Adjusted lender", c$(rep.adjLender), "big"], ["Difference", rep.difference == null ? "not known" : rep.ties ? "$0.00: it ties" : rep.difference === 0 ? "$0.00, but not finished" : c$(rep.difference), "big"]);
+  var todo = []; if (!state.readOk) todo.push("step 2 is not checked"); if (rep.undecided) todo.push(plural(rep.undecided, "payment") + " to decide (step 3)"); if (rep.verdict === "not proven") todo.push("no lender balance");
+  if (todo.length) o.push('<p class="stopbox" id="open-items"><b>Draft, not finished:</b> ' + esc(todo.join("; ")) + '.</p>');
+  o.push('<h3>Sources and decisions</h3>' + sources(rep));
+  // the proof
+  var corrP = Math.round((rep.booksEnd - rep.adjBooks - sum(rep.recordList || [], function(p){ return p.principal; })) * 100) / 100, recP = sum(rep.recordList || [], function(p){ return p.principal; });
+  var pr = [["Owed per books, " + dateOf(rep.yearEnd), p$(rep.booksEnd), ""]];
+  if (corrP) pr.push(["Principal the entry corrects", p$(-corrP), ""]);
+  if (recP) pr.push(["Principal of payments to record", p$(-recP), ""]);
+  pr.push(["Owed per books, adjusted", p$(rep.adjBooks), "big"], ["Owed per " + (rep.computed ? "the schedule from your terms" : "the lender") + ", " + dateOf(rep.yearEnd) + ({ typed: " (typed from its statement)", file: rep.fileEndDate && rep.fileEndDate !== rep.yearEnd ? " (its file, " + dateOf(rep.fileEndDate) + ")" : "", terms: "" }[rep.lenderEndFrom] || ""), p$(rep.lenderEnd), ""]);
+  if (rep.transit) pr.push(["Payments in transit (the books have them, the lender not yet)", p$(-rep.transit), ""]);
+  pr.push(["Owed per " + (rep.computed ? "the schedule" : "the lender") + ", adjusted", p$(rep.adjLender), "big"], ["Books over (under) " + (rep.computed ? "the schedule" : "the lender"), rep.difference == null ? "not known" : p$(-rep.difference), "big"]);
+  if (rep.difference) { rep.explained.forEach(function(e){ pr.push(["   " + explainLabel(e, rep), p$(e.amount), "item"]); }); if (rep.unexplained) pr.push(["   Not explained", p$(rep.unexplained), "item"]); }
   o.push('<div class="scroll"><table id="proof" class="proof"><tbody>' + pr.map(function(p){ return '<tr class="' + p[2] + '"><td>' + esc(p[0]) + '</td><td class="num">' + esc(p[1]) + '</td></tr>'; }).join("") + '</tbody></table></div>');
-  o.push('<h3>Interest for the year</h3><table id="interest" class="proof"><tbody><tr><td>Per lender' + (state.lenderInterest != null ? " (typed)" : "") + '</td><td class="num">' + c$(rep.lenderInterest) + '</td></tr><tr><td>Per books now</td><td class="num">' + c$(rep.booksInterestNow) +
-    '</td></tr><tr class="big"><td>Per books after the entry</td><td class="num">' + c$(rep.booksInterest) + '</td></tr></tbody></table>' +
-    (rep.lenderInterest != null && rep.booksInterest !== rep.lenderInterest ? '<p class="note">' + esc("The rest, " + c$(rep.lenderInterest - rep.booksInterest) + ", is timing (payments in transit or recorded in another year) or a payment still to decide.") + '</p>' : ""));
-  // the entry
-  var E = rep.entry, accts = Object.keys(E), J = [];
-  if (accts.length) J.push({ note: "Correct the year’s payments to the lender’s split (" + plural(rep.payments.filter(function(p){ return p.kind !== "agrees" && p.kind !== "amount differs" && !p.decision; }).length, "payment") + ").", lines: accts.map(function(a){ return [a, E[a] > 0 ? cents(E[a]) : 0, E[a] < 0 ? -cents(E[a]) : 0]; }) });
-  (rep.recordList || []).forEach(function(p){ var ls = [[rep.loan, cents(p.principal), 0], [rep.interestAccounts[0] || "Interest expense", cents(p.interest), 0]]; if (p.other) ls.push(["Escrow and loan fees", cents(p.other), 0]); ls.push(["The bank account it was paid from", 0, cents(p.total)]);
-    J.push({ note: "Record the " + dateOf(p.date) + " payment the lender received (check the bank reconciliation first).", lines: ls }); });
+  // interest
+  var trI = sum(rep.payments.filter(function(p){ return p.transit; }), function(p){ return p.interest; });
+  var adI = sum(rep.payments.filter(function(p){ return p.kind === "amount differs" || /^booked to another loan/.test(p.kind); }), function(p){ return p.interest - (p.booksInterest || 0); });
+  var lfI = sum(rep.payments.filter(function(p){ return p.decision === "leave" || p.decision === "undecided"; }), function(p){ return p.interest; });
+  var boI = sum(rep.booksOnly, function(b){ return b.interest || 0; }), corrI = rep.entry[rep.interestAccount] || 0, recI = sum(rep.recordList || [], function(p){ return p.interest; });
+  var irows = [["Interest paid in the year per " + (rep.computed ? "the schedule" : "the lender") + (state.lenderInterest != null ? " (typed)" : ""), rep.lenderInterest, ""], ["Per books now (this loan’s payments)", rep.booksInterestNow, ""]];
+  if (corrI) irows.push(["The entry’s correction", corrI, ""]); if (recI) irows.push(["Payments to record", recI, ""]);
+  irows.push(["Per books after the entry", rep.booksInterest, "big"]);
+  if (rep.lenderInterest != null && Math.abs(rep.lenderInterest - rep.booksInterest) > 0.004) {
+    var gap = Math.round((rep.lenderInterest - rep.booksInterest) * 100) / 100, rest = Math.round((gap + trI - adI - lfI + boI) * 100) / 100;
+    irows.push(["Lender over (under) books", gap, "big"]);
+    if (trI) irows.push(["   In transit: in the books’ year, not yet the lender’s", -trI, "item"]);
+    if (adI) irows.push(["   Payments entered for a different amount", adI, "item"]);
+    if (lfI) irows.push(["   Payments not in the books", lfI, "item"]);
+    if (boI) irows.push(["   Payments in the books, not at the lender", -boI, "item"]);
+    if (Math.abs(rest) > 0.004) irows.push(["   Other (typed figures, payments before the year, files that end early)", rest, "item"]);
+  }
+  o.push('<h3>Interest paid in the year</h3><table id="interest" class="proof"><tbody>' + irows.map(function(r){ return '<tr class="' + r[2] + '"><td>' + esc(r[0]) + '</td><td class="num">' + esc(p$(r[1])) + '</td></tr>'; }).join("") + '</tbody></table>');
+  // the entries
+  var E = rep.entry, accts = Object.keys(E), J = [], LN = rep.loan, IA = rep.interestAccount;
+  if (accts.length) J.push({ note: "Correct the year’s payments to " + (rep.computed ? "the schedule’s" : "the lender’s") + " split (" + plural(rep.entryWhy.length, "payment") + ").",
+    lines: accts.map(function(a){ return [a, E[a] > 0 ? cents(E[a]) : 0, E[a] < 0 ? -cents(E[a]) : 0]; }), why: rep.entryWhy });
+  (rep.recordList || []).forEach(function(p){
+    var ls = [[LN, cents(p.principal), 0], [IA, cents(p.interest), 0]]; if (p.other) ls.push(["Escrow and loan fees", cents(p.other), 0]); ls.push([p.bank || "The bank account it was paid from", 0, cents(p.total)]);
+    J.push({ note: p.kind === "recorded after year end" ? "Better: redate " + (p.booksNum ? "#" + p.booksNum : "the entry") + " from " + dateOf(p.booksDate) + " to " + dateOf(p.date) + ". Or post this at " + dateOf(rep.yearEnd) + " and reverse it on the next day, so the " + dateOf(p.booksDate) + " entry is not counted twice."
+      : "Record the " + dateOf(p.date) + " payment the lender received" + (p.bank ? " (most payments came from " + p.bank + ": check the bank reconciliation first)" : " (check the bank reconciliation first)") + ".", lines: ls }); });
   o.push('<h3>Entries</h3>');
-  if (!J.length) o.push('<p class="ok" id="entries">No entry: every payment agrees with the lender.</p>');
-  else { o.push('<p class="note">Dated ' + dateOf(rep.yearEnd) + '.</p><div class="scroll"><table id="entries" class="cards"><thead><tr><th>Entry</th><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead><tbody>');
-    J.forEach(function(e, i){ e.lines.forEach(function(l, j){ o.push('<tr' + (j === 0 ? ' class="first-line"' : "") + '>' + td("Entry", j === 0 ? "<b>AJE " + (i + 1) + "</b>" : "") + td("Account", esc(l[0])) + td("Debit", l[1] ? money(l[1]) : "", "num") + td("Credit", l[2] ? money(l[2]) : "", "num") + '</tr>'); });
-      o.push('<tr class="memo">' + td("", "") + td("Explanation", "<i>" + esc(e.note) + "</i>") + td("", "") + td("", "") + '</tr>'); });
+  if (!J.length) {
+    var whyNone = rep.splitOnly ? "Nothing is corrected until the balance is proven: type the starting balance or the lender’s year-end balance." : rep.exceptions.some(function(e){ return e.code === "NO_MATCHES"; }) ? "None of the lender’s payments match this account: no entry until they do." :
+      rep.left ? "Left out by your choice: " + rep.payments.filter(function(p){ return p.decision === "leave"; }).map(function(p){ return dateOf(p.lenderDate) + " " + c$(p.total); }).join(", ") + "." :
+      rep.payments.some(function(p){ return p.kind === "amount differs" || /^booked to another loan/.test(p.kind); }) || rep.booksOnly.length ? "The differences need the client’s answer first (see the questions)." : "Every payment the books recorded agrees with the lender.";
+    o.push('<p class="ok" id="entries">No entry proposed. ' + esc(whyNone) + '</p>'); }
+  else { o.push('<p class="note">Dated ' + dateOf(rep.yearEnd) + '. Debits first.</p><div class="scroll"><table id="entries" class="cards"><thead><tr><th>Entry</th><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead><tbody>');
+    J.forEach(function(e, i){ var ls = e.lines.filter(function(l){ return l[1]; }).concat(e.lines.filter(function(l){ return l[2]; }));
+      ls.forEach(function(l, j){ o.push('<tr' + (j === 0 ? ' class="first-line"' : "") + '>' + td("Entry", j === 0 ? "<b>AJE " + (i + 1) + "</b>" : "") + td("Account", (l[2] ? '<span class="cr">' : "") + esc(l[0]) + (l[2] ? "</span>" : "")) + td("Debit", l[1] ? money(l[1]) : "", "num") + td("Credit", l[2] ? money(l[2]) : "", "num") + '</tr>'); });
+      o.push('<tr class="tot">' + td("", "") + td("Totals", "Totals") + td("Debit", money(sum(ls, function(l){ return l[1]; })), "num") + td("Credit", money(sum(ls, function(l){ return l[2]; })), "num") + '</tr>');
+      o.push('<tr class="memo">' + td("", "") + td("Explanation", "<i>" + esc(e.note) + "</i>" + (e.why ? '<ul class="why">' + e.why.map(function(w){ return "<li>" + esc(dateOf(w.date) + (w.num ? " #" + w.num : "") + " (" + kindLabel(w.kind).toLowerCase() + "): " + Object.keys(w.lines).map(function(a){ return a + " " + p$(w.lines[a]); }).join(", ")) + "</li>"; }).join("") + '</ul>' : "")) + td("", "") + td("", "") + '</tr>'); });
     o.push('</tbody></table></div>'); }
   // year-end statements
+  var cur = rep.current, why = { maturity: "the loan is due within a year of the year end (maturity typed)", schedule: "the principal of the next 12 payments in " + (rep.computed ? "the schedule" : "the lender’s file"), projected: "the next 12 payments projected at " + (rep.rate != null ? rep.rate.toFixed(3) + "%" : "the rate") + " with the regular payment " + c$(rep.regularPayment) }[rep.currentFrom];
   o.push('<h3 id="year-end-items">For the year-end statements</h3><ul class="assume">' +
-    '<li>' + esc("Current portion (principal due in the next 12 months): " + c$(rep.current) + (rep.current != null && rep.lenderEnd != null ? "; long-term: " + c$(rep.lenderEnd - rep.current) : "") + ". If the balance sheet shows them apart, move " + c$(rep.current) + " to “Current portion of long-term debt”.") + '</li>' +
-    '<li>' + esc("Interest accrued from the last payment to " + dateOf(rep.yearEnd) + ": " + c$(rep.accrued) + (rep.rate != null ? " (at " + rep.rate.toFixed(3) + "%, 30/360)" : "") + ". On the accrual basis: debit interest expense, credit accrued interest; reverse it on the first day of the next year.") + '</li></ul>');
-  var qs = [];
-  rep.payments.filter(function(p){ return p.kind === "amount differs"; }).forEach(function(p){ qs.push("The " + dateOf(p.lenderDate) + " payment: the books show a different amount from the lender’s " + c$(p.total) + ". Which is right?"); });
-  rep.booksOnly.forEach(function(b){ qs.push("The " + dateOf(b.date) + " payment of " + c$(b.amount) + " to the loan is not at the lender. Was it for another loan, or entered twice?"); });
-  rep.payments.filter(function(p){ return p.kind === "not in the books"; }).forEach(function(p){ qs.push("The lender received " + c$(p.total) + " on " + dateOf(p.lenderDate) + ". From which account was it paid?"); });
-  if (rep.lenderOpen != null && rep.lenderOpen !== rep.booksOpen) qs.push("Last year’s balance: the books started at " + c$(rep.booksOpen) + ", the lender at " + c$(rep.lenderOpen) + ". Was last year’s entry posted?");
-  if (rep.advancesLender !== rep.advancesBooks) qs.push("New money borrowed in the year: " + c$(rep.advancesLender) + " at the lender. Where was it recorded?");
+    '<li>' + esc(cur == null ? "Current portion: not known. " + (rep.exceptions.some(function(e){ return e.code === "INTEREST_ONLY"; }) ? "No payment of the year paid principal: type the maturity date in step 2 (a line of credit or a note due within a year is all current)." : "Type the note’s rate in step 2 to work it out.")
+      : "Of the " + c$(rep.base) + " owed after the entry: current portion " + c$(cur) + ", long-term " + c$(Math.round((rep.base - cur) * 100) / 100) + " (" + why + "). If the balance sheet shows them apart, move " + c$(cur) + " to “Current portion of long-term debt”.") + '</li>' +
+    '<li>' + esc(rep.accrued == null ? "Accrued interest: not known (no interest in the year’s payments, or no rate)." : rep.accrued === 0 ? "Accrued interest: none; interest is paid to " + dateOf(rep.paidTo) + ", past the year end." :
+      "Interest accrued from " + dateOf(rep.paidTo) + " to " + dateOf(rep.yearEnd) + ": " + c$(rep.accrued) + (rep.accruedFrom === "next payment" ? " (the lender’s next payment’s interest, for the days in the year, 30/360)" : " (" + c$(rep.base) + " at " + (rep.rate != null ? rep.rate.toFixed(3) : "") + "%, 30/360)") + ". On the accrual basis: debit interest expense, credit accrued interest; reverse it the next day. A lender that bills interest in arrears (most lines of credit) is owed the whole month.") + '</li></ul>');
+  // questions
+  var qs = [], ad = rep.payments.filter(function(p){ return p.kind === "amount differs"; });
+  if (ad.length) qs.push((ad.length > 1 ? "These payments are" : "This payment is") + " in the books for a different amount from the lender’s: " + ad.map(function(p){ return dateOf(p.lenderDate) + " lender " + c$(p.total) + ", books " + c$(p.booksTotal) + (p.booksNum ? " (#" + p.booksNum + ")" : ""); }).join("; ") + ". What cleared the bank?");
+  if (rep.booksOnly.length) qs.push((rep.booksOnly.length > 1 ? "These payments to the loan are" : "This payment to the loan is") + " in the books but not at the lender: " + rep.booksOnly.map(function(b){ return dateOf(b.date) + (b.num ? " #" + b.num : "") + " " + c$(b.amount + (b.interest || 0)); }).join(", ") + ". Entered twice, or for another loan?");
+  var nib = rep.payments.filter(function(p){ return p.kind === "not in the books"; });
+  if (nib.length) qs.push("The lender received " + nib.map(function(p){ return c$(p.total) + " on " + dateOf(p.lenderDate); }).join(", ") + ", not in the books. From which account " + (nib.length > 1 ? "were they" : "was it") + " paid?");
+  var bel = rep.payments.filter(function(p){ return /^booked all to/.test(p.kind); });
+  if (bel.length) qs.push("Loan payments were booked to " + bel.map(function(p){ return p.booksOtherAccts.join(", "); }).filter(function(a, i, s){ return s.indexOf(a) === i; }).join(", ") + " (" + bel.map(function(p){ return dateOf(p.booksDate) + (p.booksNum ? " #" + p.booksNum : ""); }).join(", ") + "). Is a bank rule doing that? Anything else from the lender booked there?");
+  var ol = rep.payments.filter(function(p){ return /^booked to another loan/.test(p.kind); });
+  if (ol.length) qs.push("Payments to this lender were booked to another loan (" + ol.map(function(p){ return dateOf(p.booksDate) + " " + p.booksOtherAccts.join(", "); }).join("; ") + "). Which loan were they for?");
+  if (rep.lenderOpen != null && rep.lenderOpen !== rep.booksOpen) qs.push("Last year’s balance: the books started at " + c$(rep.booksOpen) + ", the lender at " + c$(rep.lenderOpen) + ". Was last year’s adjusting entry posted?");
+  if (rep.advancesLender !== rep.advancesBooks) qs.push(rep.exceptions.some(function(e){ return e.code === "NEW_LOAN"; }) ? "The lender financed " + c$(rep.advancesLender) + "; the books show " + c$(rep.advancesBooks) + " borrowed. Were fees, sales tax or add-ons financed? Please send the loan papers." : "Borrowed in the year: " + c$(rep.advancesLender) + " at the lender, " + c$(rep.advancesBooks) + " in the loan account. Where was the rest recorded?");
+  if (rep.exceptions.some(function(e){ return e.code === "INTEREST_ONLY"; })) qs.push("When is the loan due in full, and is it renewed each year?");
   qs.push("Is there any other loan, line of credit or note, including from the owner?");
   o.push('<h3>Questions for the client</h3><ol id="questions">' + qs.map(function(q){ return "<li>" + esc(q) + "</li>"; }).join("") + '</ol>');
-  o.push('<p class="foot">Made by “Does the loan tie to the lender?” version 1.0.0, on this computer. The files were read here and not sent anywhere. Arithmetic is done in whole cents. The lender’s figures are the authority; you decide what to post.</p>');
+  o.push('<div class="print-only signlines"><p>Prepared by ________________________ Date ________</p><p>Reviewed by ________________________ Date ________</p></div>');
+  o.push('<p class="foot">Made by “Does the loan tie to the lender?” version 2.0.0, on this computer. The files were read here and not sent anywhere. Arithmetic is done in whole cents. The lender’s figures are the authority; you decide what to post.</p>');
   return o.join("");
 }
-function opts(){ return { account: state.account, yearEnd: state.yearEnd, lenderEnd: state.lenderEnd, lenderInterest: state.lenderInterest, mp: state.mp, decide: state.decide,
+function opts(){ return { account: state.account, yearEnd: state.yearEnd, lenderEnd: state.lenderEnd, lenderInterest: state.lenderInterest, mp: state.mp, decide: state.decide, maturity: state.maturity,
   terms: { start: state.tStart, mp: state.mp, payment: state.tPayment, day: state.tDay } }; }
-function readMoney(id){ var el = $(id); if (!el) return null; var v = el.value || ""; if (!v.trim()) { delete bad[id]; return null; } var c = parseAmount(v); if (c == null || isNaN(c)) { bad[id] = "Not a number. Type digits, like 12,345.67."; return undefined; } delete bad[id]; return c; }
+var TYPED = ["lender-end", "lender-interest", "t-start", "t-payment", "rate", "t-day", "maturity", "year-end"];
 function readTyped(){
-  [["lender-end", "lenderEnd"], ["lender-interest", "lenderInterest"], ["t-start", "tStart"], ["t-payment", "tPayment"]].forEach(function(p){ var v = readMoney(p[0]); if (v !== undefined) state[p[1]] = v; });
-  var r = (($("rate") || {}).value || "").trim().replace(/%$/, "");
-  if (!r) { delete bad.rate; state.mp = null; state.rateText = ""; } else if (/^\d+(\.\d+)?$/.test(r) && +r < 50) { delete bad.rate; state.mp = Math.round(+r * 1000); state.rateText = r; } else bad.rate = "Not a rate. Type it like 7.25.";
-  var y = (($("year-end") || {}).value || "").trim(), d = y ? parseDay(y) : null;
-  if (y && d == null) bad["year-end"] = "Not a date. Type it like 12/31/2026."; else { delete bad["year-end"]; state.yearEnd = d; state.yearEndText = y; }
-  var dy = (($("t-day") || {}).value || "").trim();
-  if ($("t-day")) { if (!dy) { delete bad["t-day"]; state.tDay = null; } else if (/^\d{1,2}$/.test(dy) && +dy >= 1 && +dy <= 31) { delete bad["t-day"]; state.tDay = +dy; } else bad["t-day"] = "A day from 1 to 31."; }
+  var val = function(id){ var el = $(id); if (el) raw[id] = el.value; return (raw[id] || "").trim(); };
+  [["lender-end", "lenderEnd"], ["lender-interest", "lenderInterest"], ["t-start", "tStart"], ["t-payment", "tPayment"]].forEach(function(p){
+    var v = val(p[0]); if (!v) { delete bad[p[0]]; state[p[1]] = null; return; }
+    var c = parseAmount(v); if (c == null || isNaN(c)) bad[p[0]] = "Not an amount. Type it like 12,345.67."; else { delete bad[p[0]]; state[p[1]] = c; } });
+  var r = val("rate").replace(/\s*%$/, "");
+  if (!r) { delete bad.rate; state.mp = null; } else if (/^\d+(\.\d+)?$/.test(r) && +r > 0 && +r < 50) { delete bad.rate; state.mp = Math.round(+r * 1000); } else bad.rate = "Not a rate. Type it like 7.25.";
+  [["year-end", "yearEnd"], ["maturity", "maturity"]].forEach(function(p){ var y = val(p[0]), d = y ? parseDay(y) : null;
+    if (y && d == null) bad[p[0]] = "Not a date. Type it like 12/31/2026."; else { delete bad[p[0]]; state[p[1]] = d; } });
+  var dy = val("t-day").replace(/(st|nd|rd|th)$/i, "");
+  if (!dy) { delete bad["t-day"]; state.tDay = null; } else if (/^\d{1,2}$/.test(dy) && +dy >= 1 && +dy <= 31) { delete bad["t-day"]; state.tDay = +dy; } else bad["t-day"] = "A day of the month, 1 to 31.";
 }
 function setStep(n){
   Array.prototype.forEach.call(document.querySelectorAll("#steps li"), function(li){
@@ -744,9 +1055,10 @@ function stepLinks(on){
   });
 }
 function goStart(){
-  if (current && !confirm("Start over? What you typed and decided will be cleared.")) return;
-  $("report").hidden = true; $("start").hidden = false; $("problem").hidden = true; current = null; files = { books: null, lender: null }; noLender = false;
-  ["books", "lender"].forEach(function(k){ $(k + "-got").textContent = ""; }); stepLinks(false); setStep(1); window.scrollTo(0, 0);
+  if (current && !confirm("Start over? What you typed and decided will be cleared (the sign-off boxes are kept).")) return;
+  ["client", "wpRef", "preparedBy", "preparedOn", "reviewedBy", "reviewedOn"].forEach(function(id){ if ($(id)) keep[id] = $(id).value; });
+  $("report").hidden = true; $("start").hidden = false; $("problem").hidden = true; current = null; files = { books: null, lender: null }; noLender = false; swapped = false;
+  ["books", "lender"].forEach(function(k){ $(k + "-got").textContent = ""; $(k + "-got").className = "got"; }); stepLinks(false); setStep(1); window.scrollTo(0, 0);
 }
 function onScroll(){
   if (!current || $("report").hidden) return;
@@ -760,29 +1072,40 @@ function onScroll(){
 }
 window.addEventListener("scroll", onScroll);
 function rerun(){ return tie(files.books.rows, files.lender ? files.lender.rows : null, { books: files.books.name, lender: files.lender ? files.lender.name : null }, opts()); }
+function strip(rep){ return JSON.parse(JSON.stringify(rep, function(k, v){ return k.charAt(0) === "_" ? undefined : v; })); }
 function publish(rep){
   ["client", "wpRef", "preparedBy", "preparedOn", "reviewedBy", "reviewedOn"].forEach(function(id){ if ($(id)) keep[id] = $(id).value; });
   current = rep; $("out").innerHTML = render(rep);
   if (!$("start").hidden) { $("start").hidden = true; $("report").hidden = false; stepLinks(true); }
-  window.__report = JSON.parse(JSON.stringify(rep, function(k, v){ return k.charAt(0) === "_" ? undefined : v; }));
+  window.__report = strip(rep);
   var again = function(f){ return function(){ var y = window.scrollY; f(); publish(rerun()); window.scrollTo(0, y); onScroll(); }; };
+  var later = function(f){ return function(){ setTimeout(function(){ var y = window.scrollY, a = document.activeElement && document.activeElement.id; f(); publish(rerun()); window.scrollTo(0, y);
+    var el = a && $(a); if (el && el.focus) el.focus({ preventScroll: true }); onScroll(); }, 0); }; };   // redraw after the focus has moved to the next box, and keep it there
   if ($("again")) $("again").addEventListener("click", goStart);
   if ($("account")) $("account").addEventListener("change", again(function(){ state.account = $("account").value; state.decide = {}; }));
   if (!$("apply")) return;
-  var apply = again(readTyped);
+  var apply = again(readTyped), laterApply = later(readTyped), changed = function(){ return TYPED.some(function(id){ var el = $(id); return el && el.value !== (raw[id] || ""); }); };
   $("apply").addEventListener("click", apply);
-  Array.prototype.forEach.call(document.querySelectorAll("#step-2-body input"), function(x){ x.addEventListener("keydown", function(e){ if (e.key === "Enter") apply(); }); });
-  $("read-ok").addEventListener("click", function(){ state.readOk = true; this.textContent = "✓ Checked: go to step 3"; setStep(3); if ($("step-3")) $("step-3").scrollIntoView(); });
+  TYPED.forEach(function(id){ var x = $(id); if (!x) return;
+    x.addEventListener("keydown", function(e){ if (e.key === "Enter") apply(); });
+    x.addEventListener("change", function(){ if (changed()) laterApply(); }); });
+  $("read-ok").addEventListener("click", function(){ if (changed()) { readTyped(); publish(rerun()); } state.readOk = true; publish(rerun()); setStep(3); if ($("step-3")) $("step-3").scrollIntoView(); });
   Array.prototype.forEach.call(document.querySelectorAll("input.dec"), function(x){ x.addEventListener("change", again(function(){ state.decide = state.decide || {}; state.decide[x.getAttribute("data-id")] = x.value; })); });
-  if ($("print")) $("print").addEventListener("click", function(){ if ($("open-items") && !confirm("This reconciliation is not finished: " + $("open-items").textContent.replace(/^Not finished:\s*/, "") + " Print anyway?")) return; setStep(4); window.print(); });
+  if ($("print")) $("print").addEventListener("click", function(){ if ($("open-items") && !confirm("This is a draft: " + $("open-items").textContent.replace(/^Draft, not finished:\s*/, "") + " Print it marked DRAFT?")) return; setStep(4); window.print(); });
   onScroll();
 }
-function showProblem(msg){ var p = $("problem"); p.textContent = msg; p.hidden = false; }
+function showProblem(msg, which){ var p = $("problem"); p.textContent = msg; p.hidden = false; if (which) { var g = $(which + "-got"); g.textContent = "✗ " + (files[which] ? files[which].name : "") + ": not usable here"; g.className = "got wrong"; } }
 function tryStart(){
   if (!files.books || (!files.lender && !noLender)) return;
-  state = {}; bad = {};
+  state = {}; bad = {}; raw = {}; swapped = false;
   var rep = rerun();
-  if (rep.status === "NOT_RECOGNIZED") { window.__report = JSON.parse(JSON.stringify(rep, function(k, v){ return k.charAt(0) === "_" ? undefined : v; })); return showProblem(rep.exceptions[0].message); }
+  if (rep.status === "NOT_RECOGNIZED" && files.lender) {
+    var t = files.books; files.books = files.lender; files.lender = t; var rep2 = rerun();
+    if (rep2.status !== "NOT_RECOGNIZED") { rep = rep2; swapped = true; $("books-got").textContent = "✓ " + files.books.name + " (moved here)"; $("lender-got").textContent = "✓ " + files.lender.name + " (moved here)"; }
+    else { files.lender = files.books; files.books = t; }
+  }
+  if (rep.status === "NOT_RECOGNIZED") { window.__report = strip(rep); return showProblem(rep.exceptions[0].message, /lender/i.test(rep.exceptions[0].message) && files.lender ? "lender" : "books"); }
+  $("books-got").className = "got"; $("lender-got").className = "got";
   publish(rep); window.scrollTo(0, 0); onScroll();
 }
 function readFile(f, which){
@@ -796,8 +1119,8 @@ function readFile(f, which){
       var wb = text ? XLSX.read(new TextDecoder("utf-8").decode(reader.result), { type: "string", raw: true }) : XLSX.read(new Uint8Array(reader.result), { type: "array" });
       var best = null;
       wb.SheetNames.forEach(function(sn){ var rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: null, blankrows: true }); if (!best || rows.length > best.length) best = rows; });
-      files[which] = { name: f.name, rows: best || [] }; $(which + "-got").textContent = "✓ " + f.name; tryStart();
-    } catch (e) { window.__report = { status: "ERROR", message: String(e) }; showProblem("Something in this file stopped me. Nothing was produced. (" + e + ")"); }
+      files[which] = { name: f.name, rows: best || [] }; $(which + "-got").textContent = "✓ " + f.name; $(which + "-got").className = "got"; tryStart();
+    } catch (e) { window.__report = { status: "ERROR", message: String(e) }; showProblem("Something in this file stopped me. Nothing was produced. (" + e + ")", which); }
   };
   reader.readAsArrayBuffer(f);
 }
