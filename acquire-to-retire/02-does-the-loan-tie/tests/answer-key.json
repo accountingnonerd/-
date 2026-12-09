@@ -1289,6 +1289,7 @@
   "undecided": 0,
   "ties": true,
   "exceptions": [
+   "ESCROW_OR_FEES",
    "RATE_ESTIMATED",
    "SPLIT_DIFFERS"
   ]

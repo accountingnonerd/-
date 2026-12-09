@@ -157,10 +157,10 @@ def key_for(gl, loan, lender, **kw):
     if any(it["transit"] for it in r["items"]): ex.append("IN_TRANSIT")
     if r["booksOnly"]: ex.append("NOT_AT_LENDER")
     if r["afterFile"]: ex.append("AFTER_LENDER_FILE")
-    if any(p["other"] for p in (lender or []) if not p["advance"] and r["ys"] <= p["date"] <= r["ye"]): ex.append("ESCROW_OR_FEES")
+    if any(p["other"] for p in (lender or []) if not p["advance"] and r["ys"] <= p["date"] <= r["ye"]) or any(it["p"]["other"] for it in r["items"]): ex.append("ESCROW_OR_FEES")
     if r["lenderOpen"] is not None and r["lenderOpen"] != r["booksOpen"]: ex.append("OPENING_DIFFERS")
     if r["advLender"] != r["advBooks"]: ex.append("ADVANCES_DIFFER")
-    if (kw.get("typed_end") is not None and r["fileEnd"] is not None and kw["typed_end"] != r["fileEnd"]) or (kw.get("typed_interest") is not None and not r["computed"] and kw["typed_interest"] != r["fileInterest"]): ex.append("LENDER_FIGURES_DIFFER")
+    if (kw.get("typed_end") is not None and r["fileEnd"] is not None and not r["computed"] and kw["typed_end"] != r["fileEnd"]) or (kw.get("typed_interest") is not None and not r["computed"] and kw["typed_interest"] != r["fileInterest"]): ex.append("LENDER_FIGURES_DIFFER")
     if r["diff"] is not None and r["diff"] != 0: ex.append("DOES_NOT_TIE")
     if r["lenderEnd"] is None: ex.append("NEED_LENDER_BALANCE")
     if r["computed"]: ex.append("COMPUTED_FROM_TERMS")
@@ -355,8 +355,7 @@ def qbo_nested(path, gl_):
     for r_ in rows_: ws.append(r_)
     wb.save(path)
 qbo_nested(P("13-general-ledger.xlsx"), gl); lender_history(P("13-lender-history.csv"), H(rows), escrow_col=False)
-gl13 = {a: v for a, v in gl.items() if a != "Notes Payable"}; gl13["Notes Payable"] = {"opening": 0, "lines": []}
-k, r = key_for(gl13, "Notes Payable", H(rows), typed_rate=7250)
+k, r = key_for({a: v for a, v in gl.items() if a != "Notes Payable"}, "Notes Payable", H(rows), typed_rate=7250)
 case("13", "The loan kept as a sub-account (Notes Payable:Truck Loan): the parent with its sub-account is the loan; the rate typed (7.25%)", "ugly", "13-general-ledger.xlsx", "13-lender-history.csv", k,
      {"typed": {"rate": 7.25}})
 

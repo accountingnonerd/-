@@ -7,7 +7,8 @@ dates are datetime.date. In the ledger, debits are positive: a loan's balance ow
    The year runs from the day after the same date a year earlier to the year end.
 2. The accounts. The loan account is the one chosen, else the first account (not a sub-account) whose
    name has loan, note payable, notes payable, mortgage, sba or financing and not receivable, due from,
-   officer, shareholder, fee, escrow, interest or expense; its sub-accounts are part of it. Interest accounts: every account whose
+   officer, shareholder, fee, escrow, interest or expense; its sub-accounts are part of it. A parent seen only
+   through its sub-accounts ("Notes Payable:Truck Loan") counts as an account, after the others, with nothing in it of its own. Interest accounts: every account whose
    name has interest and not income, receivable or earned.
 3. The lender's side, one of:
    - the lender's file: each row with a date and a principal or interest amount. A row is an advance
@@ -102,6 +103,11 @@ def schedule_from_terms(start_bal, mp, payment, day, year_start, months):
 
 def tie(gl, loan, lender=None, terms=None, year_end=None, typed_end=None, typed_interest=None, typed_rate=None, decide=None):
     decide = decide or {}
+    gl = dict(gl)
+    for n in list(gl):
+        parts = n.split(":")
+        for j in range(1, len(parts)):
+            gl.setdefault(":".join(parts[:j]), {"opening": 0, "lines": []})
     last = max(l["date"] for a in gl.values() for l in a["lines"])
     ye = year_end or date(last.year, 12, 31)
     ys = date(ye.year - 1, ye.month, ye.day) + timedelta(days=1) if not (ye.month == 2 and ye.day == 29) else date(ye.year - 1, 3, 1)
@@ -116,7 +122,7 @@ def tie(gl, loan, lender=None, terms=None, year_end=None, typed_end=None, typed_
         for l in acc["lines"]:
             k = (l["date"], l["type"], l["num"], l["name"])
             tx.setdefault(k, {"date": l["date"], "lines": []})["lines"].append((a, l["amount"]))
-    txs = sorted(tx.values(), key=lambda t: (t["date"], str(t["lines"])))
+    txs = [tx[k] for k in sorted(tx)]          # by date, type, number, name
     for i, t in enumerate(txs):
         t["i"] = i
         t["total"] = sum(v for _, v in t["lines"] if v > 0)
