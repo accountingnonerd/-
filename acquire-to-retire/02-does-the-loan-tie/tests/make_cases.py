@@ -432,6 +432,29 @@ assert "ESCROW_OR_FEES" in k["exceptions"] and k["difference"] == 0 and k["ties"
 case("21", "No lender file: the rate, payment and day typed, not the starting balance (the books' is used); payments due and booked on the 1st; the lender began escrowing taxes in September, so four payments carry $425.00 more", "ugly",
      "21-account-transactions.xlsx", None, k, {"terms": {"rate": 7.9, "payment": pay19 / 100, "day": 1}})
 
+# ---- 22 the readers' sample: Mapleton Landscaping's Ford truck loan (also in ../sample/)
+SAMPLE = os.path.join(HERE, "..", "sample"); os.makedirs(SAMPLE, exist_ok=True)
+rows22, pay22 = lender_schedule(4_902_800, 6900, 60, D(2024, 10, 3))
+assert pay22 == 96_850, pay22
+jan27 = [r_ for r_ in rows22 if r_["date"] == D(2027, 1, 3)][0]
+hist22 = [dict(r_, date=D(2027, 1, 4)) if r_ is jan27 else r_ for r_ in H(rows22, D(2027, 1, 31))]   # January's check reached Ford Credit on the 4th
+b = Books("Ford Truck Loan", opening_owed(rows22), extra=("Truck Expense",))
+first22 = [r_ for r_ in rows22 if r_["date"] >= D(2026, 1, 1)][0]
+recurring = {b.loan: first22["principal"], "Interest Expense": first22["interest"]}
+def how22(k_, r_, p_):
+    if k_ == 7: return {"Truck Expense": r_["total"]}               # August's payment: the bank feed rule sent it to Truck Expense
+    if k_ >= 2: return dict(recurring)                               # from March, a recurring transaction with January's split
+    return p_
+record_year(b, rows22, "Ford Credit", how22)
+b.tx(D(2026, 12, 29), "Ford Credit", dict(recurring))               # January 2027's check, mailed December 29
+gl = b.gl()
+books_qbo(os.path.join(SAMPLE, "mapleton-general-ledger.xlsx"), "Mapleton Landscaping LLC", gl)
+lender_history(os.path.join(SAMPLE, "mapleton-ford-credit-history.csv"), hist22, newest_first=True, escrow_col=False)
+k, r = key_for(gl, "Ford Truck Loan", hist22)
+assert {"SPLIT_DIFFERS", "BOOKED_ELSEWHERE", "IN_TRANSIT"} <= set(k["exceptions"]) and k["difference"] == 0, (k["exceptions"], k["difference"])
+case("22", "The readers' sample: Mapleton Landscaping's Ford truck loan, $968.50 a month; from March a recurring entry with January's split, August's payment booked to Truck Expense, January's check mailed December 29", "planted",
+     "../../sample/mapleton-general-ledger.xlsx", "../../sample/mapleton-ford-credit-history.csv", k)
+
 # ---- 17 the wrong books file: a trial balance
 wb = Workbook(); ws = wb.active
 for r_ in [["Ridge Roofing LLC"], ["Trial Balance"], ["As of December 31, 2026"], [], ["", "Debit", "Credit"], ["Checking", 52_000, None], ["Truck Loan", None, 38_000]]: ws.append(r_)
