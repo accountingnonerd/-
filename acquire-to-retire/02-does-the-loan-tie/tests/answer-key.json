@@ -219,7 +219,7 @@
   "otherRows": 0
  },
  "02": {
-  "title": "Planted: every payment split the way January was split, so interest is overstated and the loan understated paid down: one entry fixes it (to Interest Expense, not the Credit Card Interest account listed before it)",
+  "title": "Planted: every payment split the way January was split, so interest is overstated and the loan understated paid down: one entry fixes it; May's interest went to Credit Card Interest, listed before Interest Expense, but the correction goes to Interest Expense, which the year's payments used most",
   "kind": "planted",
   "booksFile": "02-general-ledger.xlsx",
   "lenderFile": "02-lender-history.csv",

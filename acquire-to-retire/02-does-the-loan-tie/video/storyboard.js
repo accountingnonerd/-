@@ -1,0 +1,42 @@
+/* The tutorial video for "Does the loan tie to the lender?": node tools/video/make-video.js acquire-to-retire/02-does-the-loan-tie/video/storyboard.js
+   One idea per scene. Each scene: the narration (also the caption), the headline, where the camera looks, and what the cursor does.
+   Times in actions are seconds from the start of the scene. The sample client is Mapleton Landscaping's Ford truck loan (sample/). */
+const EP = "acquire-to-retire/02-does-the-loan-tie";
+module.exports = {
+  tool: EP + "/agent/does-the-loan-tie.html",
+  url: "does-the-loan-tie.html",
+  kicker: "One Painful Problem · Series 2 · Agent 3",
+  voice: "af_heart", speed: 0.95, posterAt: 1.2, toolWidth: 500,
+  scenes: [
+    { card: `<div class="k">One Painful Problem · Series 2 · Agent 3</div><h1>Does the loan tie to the lender?</h1><p>A free year-end loan reconciliation, from the ledger and the lender's history.</p>`,
+      vo: "At year end, the loan in the books should match what the lender says is owed. Often, it doesn't.", headline: "" },
+    { headline: "Drop in two files.", camera: { target: ".drops", maxScale: 1.9, pad: 18 },
+      vo: "Drop in the general ledger, and the lender's payment history.",
+      actions: [ { at: 1.0, type: "drop", box: 'label.drop[for="books-file"]', input: "#books-file", file: EP + "/sample/mapleton-general-ledger.xlsx", label: "General ledger.xlsx", ext: "XLSX", color: "#1d6f42", landAt: 0.84 },
+                 { at: 2.4, type: "drop", box: 'label.drop[for="lender-file"]', input: "#lender-file", file: EP + "/sample/mapleton-ford-credit-history.csv", label: "Ford Credit history.csv", ext: "CSV", color: "#2e7d63", landAt: 0.84, wait: true } ], tail: 1.2 },
+    { headline: "The gap, in one line.", camera: { target: "#verdict", maxScale: 1.9, pad: 18 },
+      vo: "In a second, it tells you: the books are over the lender by a thousand and eighty-six dollars. And after its entry, they agree." },
+    { headline: "You check what was read.", camera: { target: "#read", maxScale: 1.6, pad: 16 }, cursor: true,
+      vo: "You check the loan, the year and the rate, and type the balance from the lender's statement.", hold: 2.2,
+      actions: [ { at: 2.6, type: "camera", target: 'label[for="lender-end"]', maxScale: 1.9, pad: 40, dur: 0.9 },
+                 { at: 3.8, type: "type", sel: "#lender-end", text: "29,035.62", dur: 1.1 },
+                 { at: 5.2, type: "camera", target: "#read-ok", maxScale: 1.7, pad: 60, dur: 0.8 },
+                 { at: 6.4, type: "click", sel: "#read-ok", dx: 80 } ] },
+    { headline: "Every payment, side by side.", camera: { target: "#payments tbody tr:nth-child(3)", maxScale: 1.9, pad: 20 },
+      vo: "Every payment sits beside the lender's. From March, the books kept January's split, and August's went to truck expense.",
+      actions: [ { at: 4.2, type: "camera", target: "#payments tbody tr:nth-child(6)", maxScale: 1.9, pad: 20, dur: 1.2 } ] },
+    { headline: "Nothing slips past.", camera: { target: "#payments tbody tr:nth-child(11)", maxScale: 1.9, pad: 20 },
+      vo: "The check mailed on December twenty-ninth is in transit: a reconciling item, not an error." },
+    { headline: "The entry, explained.", camera: { target: "#entries", maxScale: 1.8, pad: 16, fit: "width" },
+      vo: "It writes the correcting entry, and shows each payment's share of it." },
+    { headline: "Proven to the cent.", camera: { target: "#proof", maxScale: 1.8, pad: 16 },
+      vo: "Then the proof: after the entry, the books and the lender agree, to the cent." },
+    { headline: "Ready for the statements.", camera: { target: "ul.assume", maxScale: 1.9, pad: 20 },
+      vo: "Plus the current portion, the accrued interest, and the questions for the client.",
+      actions: [ { at: 3.0, type: "camera", target: "#questions", maxScale: 1.9, pad: 20, dur: 1.2 } ] },
+    { card: `<h1>Free. Private.<br>Yours to rebuild.</h1><p>It runs in your browser. Your files never leave your computer.</p>`,
+      vo: "It's free. It runs in your browser, and nothing is ever uploaded.", headline: "" },
+    { card: `<div class="k">Get it in three steps</div><div class="steps"><div><span>1</span>Open the link in the post.</div><div><span>2</span>Download the tool, or copy the prompt.</div><div><span>3</span>Try the sample client first.</div></div><div class="path">github.com/accountingnonerd/-<br>› acquire-to-retire › 02-does-the-loan-tie</div>`,
+      vo: "Open the link in the post. Download the tool, or copy the prompt to build your own. Then try the sample first.", headline: "", tail: 1.6 },
+  ],
+};

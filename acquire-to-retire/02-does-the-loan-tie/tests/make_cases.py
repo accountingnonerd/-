@@ -203,12 +203,12 @@ case("01", "Every 2026 payment split as the lender split it: the books tie to th
 
 # ---- 02 the bookkeeper split every payment with the first payment's split, all year
 first = [r_ for r_ in rows if r_["date"] >= D(2026, 1, 1)][0]
-b = Books("Truck Loan", opening_owed(rows)); record_year(b, rows, "Ford Credit", lambda k_, r_, p_: {b.loan: first["principal"], "Interest Expense": first["interest"]})
+b = Books("Truck Loan", opening_owed(rows)); record_year(b, rows, "Ford Credit", lambda k_, r_, p_: {b.loan: first["principal"], ("Credit Card Interest" if k_ == 4 else "Interest Expense"): first["interest"]})
 for d_, v_ in ((D(2026, 3, 12), 4_812), (D(2026, 9, 14), 3_977)): b.tx(d_, "Chase Card Services", {"Credit Card Interest": v_}, memo="Card interest")
 gl = b.gl(); gl = {a_: gl[a_] for a_ in ("Checking", "Truck Loan", "Credit Card Interest", "Interest Expense")}; books_qbo(P("02-general-ledger.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("02-lender-history.csv"), [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)], escrow_col=False)
 k, r = key_for(gl, "Truck Loan", [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)])
 assert "SPLIT_DIFFERS" in k["exceptions"] and k["difference"] == 0 and k["interestAccount"] == "Interest Expense" and "Credit Card Interest" not in k["entry"], (k["exceptions"], k["difference"], k["entry"])
-case("02", "Planted: every payment split the way January was split, so interest is overstated and the loan understated paid down: one entry fixes it (to Interest Expense, not the Credit Card Interest account listed before it)", "planted", "02-general-ledger.xlsx", "02-lender-history.csv", k)
+case("02", "Planted: every payment split the way January was split, so interest is overstated and the loan understated paid down: one entry fixes it; May's interest went to Credit Card Interest, listed before Interest Expense, but the correction goes to Interest Expense, which the year's payments used most", "planted", "02-general-ledger.xlsx", "02-lender-history.csv", k)
 
 # ---- 03 payments booked to an expense account, one all to the loan, one all to interest
 b = Books("Truck Loan", opening_owed(rows), extra=("Auto Expense",))
