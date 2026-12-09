@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does the loan tie to the lender?</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#111;--muted:#444;--line:#bbb;--bg:#fbfbf8;--green:#0b6b3a;--amber:#8a5a00;--red:#a40000;--grey:#555;}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.5;color:var(--ink);background:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:30px;margin:12px 0}
+h2{font-size:24px;margin:28px 0 8px;border-top:2px solid #222;padding-top:14px}
+h3{font-size:20px;margin:18px 0 6px}
+button,.btn{font-size:18px;padding:10px 18px;border-radius:6px;border:2px solid #222;background:#fff;color:#111;cursor:pointer}
+button.main{background:#0b4f8a;color:#fff;border-color:#0b4f8a}
+input,select{font-size:18px;padding:8px;border:2px solid #666;border-radius:4px;background:#fff;color:#111}
+input.bad{outline:3px solid var(--red)}
+select#account{width:100%}
+#stepbar{position:sticky;top:0;background:#fff;border-bottom:2px solid #222;z-index:10;display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px}
+#stepbar a,#stepbar span{padding:6px 10px;border-radius:6px;text-decoration:none;color:#111;border:1px solid #ccc;font-size:17px}
+#stepbar .on{background:#ffe9a8;border-color:#8a5a00;font-weight:700}
+#stepbar small{color:var(--muted)}
+#where{padding:6px 16px;background:#f1f1ea;font-size:17px}
+.drop{display:block;border:3px dashed #555;border-radius:10px;padding:28px;margin:14px 0;text-align:center;background:#fff;cursor:pointer}
+.drop.over{background:#eef7ff}
+.drop strong{font-size:22px;display:block}
+.drop input{display:none}
+.fname{color:var(--green);font-weight:700}
+#problem{border:3px solid var(--red);background:#fff1f1;padding:12px;margin:10px 0;color:var(--red)}
+.stop{border:3px solid var(--red);background:#fff1f1;padding:12px;margin:10px 0;color:#600}
+#verdict{border-left:10px solid var(--grey);padding:12px 16px;margin:12px 0;background:#fff;font-size:20px}
+#verdict b{display:block}
+#verdict.green{border-color:var(--green);background:#eefaf2}
+#verdict.amber{border-color:var(--amber);background:#fff6e0}
+#verdict.red{border-color:var(--red);background:#fff1f1}
+#verdict.grey{border-color:var(--grey);background:#f2f2f2}
+.signoff{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:10px 0}
+.signoff label{display:block;font-size:16px;color:var(--muted)}
+.signoff input{width:100%}
+.msg{padding:8px 12px;margin:6px 0;border-left:6px solid #888;background:#fff}
+.msg.care{border-color:var(--amber);background:#fff6e0}
+.msg.info{border-color:#3b6ea5;background:#eef4fb}
+table{border-collapse:collapse;width:100%;margin:8px 0;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.total td{font-weight:700;border-top:2px solid #222}
+.howto{background:#f4f4ee;padding:8px 12px;border-radius:6px;font-size:17px}
+.field{margin:10px 0}
+.field label{display:block;font-weight:600}
+.err{color:var(--red);font-size:16px}
+.draft{border:3px solid var(--red);padding:10px;color:var(--red);background:#fff1f1;margin:10px 0}
+.you{font-size:15px;color:var(--muted);font-weight:400}
+footer{margin:30px 0 10px;color:var(--muted);font-size:16px}
+.sig{display:none}
+@media (max-width:700px){
+  .signoff{grid-template-columns:1fr}
+  table.cards thead{display:none}
+  table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%}
+  table.cards tr{border:1px solid #999;border-radius:6px;margin:8px 0;padding:6px}
+  table.cards td{border:0;text-align:left!important}
+  table.cards td::before{content:attr(data-label) ": ";font-weight:700}
+}
+@media print{
+  @page{size:letter portrait;margin:0.6in}
+  body{background:#fff;font-size:12pt}
+  #stepbar,#where,.noprint,#step2,#step3,button,.you{display:none!important}
+  .sig{display:block}
+  .folded{display:table-row-group!important}
+}
+</style>
+</head>
+<body>
+<nav id="stepbar"></nav>
+<div id="where"></div>
+<main id="app"></main>
+<script>
+"use strict";
+const VERSION = "2.0.0";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- arithmetic ---------- */
+function rhu(n, d) { if (d < 0) { n = -n; d = -d; } if (n < 0) return -rhu(-n, d); return Math.floor((2 * n + d) / (2 * d)); }
+function daysIn(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+function mk(y, m, d) { if (!(m >= 1 && m <= 12) || d < 1 || d > daysIn(y, m)) return null; return Date.UTC(y, m - 1, d) / 864e5; }
+function ymd(day) { const t = new Date(day * 864e5); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
+function iso(day) { if (day == null) return null; const { y, m, d } = ymd(day); return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"); }
+function us(day) { if (day == null) return ""; const { y, m, d } = ymd(day); return m + "/" + d + "/" + y; }
+function addMonth(day, k = 1) { const { y, m, d } = ymd(day); let mm = m - 1 + k; const yy = y + Math.floor(mm / 12); mm = ((mm % 12) + 12) % 12 + 1; return mk(yy, mm, Math.min(d, daysIn(yy, mm))); }
+function addYear(day, k = 1) { const { y, m, d } = ymd(day); const yy = y + k; if (m === 2 && d === 29 && daysIn(yy, 2) === 28) return mk(yy, 3, 1); return mk(yy, m, d); }
+function days360(a, b) { const A = ymd(a), B = ymd(b); const ad = Math.min(A.d, 30); let bd = B.d; if (bd === 31 && ad === 30) bd = 30; return (B.y - A.y) * 360 + (B.m - A.m) * 30 + (bd - ad); }
+function money(c) { if (c == null) return ""; const neg = c < 0; const a = Math.abs(c); const s = "$" + Math.floor(a / 100).toLocaleString("en-US") + "." + String(a % 100).padStart(2, "0"); return neg ? "-" + s : s; }
+function pmoney(c) { if (c == null) return ""; return c < 0 ? "(" + money(-c) + ")" : money(c); }
+function dol(c) { return c == null ? null : c / 100; }
+
+/* ---------- reading numbers and dates ---------- */
+// returns {k:"none"} | {k:"ok",c} | {k:"bad"}
+function parseAmount(v) {
+  if (v == null) return { k: "none" };
+  if (typeof v === "number") return isFinite(v) ? { k: "ok", c: Math.round(v * 100) } : { k: "bad" };
+  let s = String(v).trim();
+  if (s === "" || s === "-" || s === "\u2013" || s === "\u2014") return { k: "none" };
+  let neg = false;
+  let u = s.toUpperCase();
+  if (/\bCR$/.test(u)) { u = u.replace(/\s*CR$/, ""); }
+  else if (/\bDR$/.test(u)) { u = u.replace(/\s*DR$/, ""); neg = !neg; }
+  u = u.trim();
+  if (/^\(.*\)$/.test(u)) { neg = !neg; u = u.slice(1, -1); }
+  u = u.replace(/USD/g, "").replace(/\$/g, "").replace(/,/g, "").replace(/\s+/g, "");
+  if (/^\(.*\)$/.test(u)) { neg = !neg; u = u.slice(1, -1); }
+  if (u.endsWith("-")) { neg = !neg; u = u.slice(0, -1); }
+  if (u.startsWith("-")) { neg = !neg; u = u.slice(1); }
+  if (u.startsWith("$")) u = u.slice(1);
+  if (!/^(\d+(\.\d*)?|\.\d+)$/.test(u)) return { k: "bad" };
+  const c = Math.round(parseFloat(u) * 100);
+  return { k: "ok", c: neg ? -c : c };
+}
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+const MONTH_RE = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?";
+function monthNo(s) { s = s.toLowerCase().replace(".", ""); return MONTHS[s.slice(0, 4) === "sept" ? "sept" : s.slice(0, 3)]; }
+function parseDate(v) {
+  if (v == null) return null;
+  if (typeof v === "number") { if (v >= 20000 && v <= 80000) return Math.floor(v) - 25569; return null; }
+  if (v instanceof Date) return Math.floor(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) / 864e5);
+  const s = String(v).trim();
+  let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/))) return mk(+m[1], +m[2], +m[3]);
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})(?:\s.*)?$/))) { let y = +m[3]; if (m[3].length === 2) y += 2000; return mk(y, +m[1], +m[2]); }
+  if ((m = s.match(new RegExp("^(\\d{1,2})[ -]" + MONTH_RE + "[ -](\\d{4})$", "i")))) return mk(+m[3], monthNo(m[2]), +m[1]);
+  if ((m = s.match(new RegExp("^" + MONTH_RE + "\\s+(\\d{1,2}),?\\s+(\\d{4})$", "i")))) return mk(+m[3], monthNo(m[1]), +m[2]);
+  return null;
+}
+const low = c => (c == null ? "" : String(c).trim().toLowerCase());
+const txt = c => (c == null ? "" : String(c).trim());
+
+/* ---------- errors ---------- */
+class Stop extends Error { constructor(status, code, message) { super(message); this.status = status; this.code = code; } }
+
+/* ---------- reading the general ledger ---------- */
+function readLedger(rows) {
+  let h = -1;
+  for (let r = 0; r < Math.min(20, rows.length); r++) {
+    const cs = (rows[r] || []).map(low);
+    if (cs.includes("date") && (cs.includes("amount") || (cs.includes("debit") && cs.includes("credit"))) && (cs.includes("balance") || cs.includes("running balance"))) { h = r; break; }
+  }
+  const titleOf = row => (row || []).filter(c => txt(c) !== "").map(txt).join(" ");
+  const titles = rows.slice(0, h < 0 ? Math.min(rows.length, 10) : h).map(titleOf).filter(s => s);
+  if (h < 0) {
+    const t = titles.join(" ").toLowerCase();
+    let what = null;
+    if (/trial balance/.test(t)) what = "a trial balance";
+    else if (/profit and loss|profit & loss|income statement/.test(t)) what = "a profit and loss";
+    else if (/balance sheet/.test(t)) what = "a balance sheet";
+    else if (/aging|aged/.test(t)) what = "an aging report";
+    const need = "I need the general ledger for the year, with the loan account and the interest account in it: every transaction, grouped by account, with a Date column, an Amount column (or Debit and Credit), and a Balance column.";
+    throw new Stop("NOT_RECOGNIZED", "NOT_RECOGNIZED", (what ? "This is " + what + ", not a general ledger. " : "This is not a general ledger I can read. ") + need);
+  }
+  const hc = (rows[h] || []).map(low);
+  const col = (...names) => { for (const n of names) { const i = hc.indexOf(n); if (i >= 0) return i; } return -1; };
+  const C = { date: col("date"), type: col("transaction type", "type", "source"), num: col("num", "reference", "ref", "no."), name: col("name", "contact"), memo: col("memo/description", "memo", "description"), amount: col("amount"), debit: col("debit"), credit: col("credit"), balance: col("balance", "running balance") };
+  const layout = hc.includes("running balance") ? "Xero" : (hc.includes("amount") ? "QuickBooks Online" : "QuickBooks Desktop");
+  const cell = (row, i) => (i >= 0 ? row[i] : null);
+  const rowAmount = row => {
+    if (C.amount >= 0) { const a = parseAmount(cell(row, C.amount)); return a; }
+    const d = parseAmount(cell(row, C.debit)), c = parseAmount(cell(row, C.credit));
+    if (d.k === "bad" || c.k === "bad") return { k: "bad" };
+    if (d.k === "none" && c.k === "none") return { k: "none" };
+    return { k: "ok", c: (d.k === "ok" ? d.c : 0) - (c.k === "ok" ? c.c : 0) };
+  };
+  const hasAmount = row => [C.amount, C.debit, C.credit].some(i => i >= 0 && parseAmount(row[i]).k !== "none");
+  const accounts = []; const stack = []; let lastClosed = null; const unread = []; const lines = [];
+  for (let r = h + 1; r < rows.length; r++) {
+    const row = rows[r] || [];
+    const ne = row.filter(c => txt(c) !== "");
+    if (!ne.length) continue;
+    const cl = row.map(low);
+    const bal = parseAmount(cell(row, C.balance));
+    if (cl.includes("beginning balance") || cl.includes("opening balance")) {
+      const top = stack[stack.length - 1];
+      if (top && bal.k === "ok") top.opening = bal.c;
+      continue;
+    }
+    if (cl.includes("closing balance")) { if (lastClosed && bal.k === "ok") lastClosed.closing = bal.c; continue; }
+    const first = txt(ne[0]);
+    if (/^total/i.test(first)) {
+      if (first.toLowerCase() === "total") continue;
+      const a = stack.pop();
+      if (a) { const t = rowAmount(row); a.total = t.k === "ok" ? t.c : 0; if (bal.k === "ok") a.totalBalance = bal.c; lastClosed = a; }
+      continue;
+    }
+    const d = C.date >= 0 ? parseDate(cell(row, C.date)) : null;
+    if (d != null) {
+      const top = stack[stack.length - 1];
+      const a = rowAmount(row);
+      if (!top || a.k === "bad") { unread.push(r + 1); continue; }
+      const line = { date: d, type: txt(cell(row, C.type)), num: txt(cell(row, C.num)), name: txt(cell(row, C.name)), memo: txt(cell(row, C.memo)), amount: a.k === "ok" ? a.c : 0, acct: top.full, row: r + 1 };
+      top.lines.push(line); lines.push(line);
+      if (bal.k === "ok") top.lastBalance = bal.c;
+      continue;
+    }
+    if (hasAmount(row)) { unread.push(r + 1); continue; }
+    let label = first.replace(/\s*\([A-Za-z0-9.\-]{1,10}\)\s*$/, "").replace(/^\d+(\s*[\u00b7\-]\s*|\s+)/, "").trim();
+    const parent = stack[stack.length - 1];
+    const acc = { label, full: parent ? parent.full + ":" + label : label, parent: parent || null, opening: bal.k === "ok" ? bal.c : 0, lines: [], total: null, totalBalance: null, closing: null, lastBalance: null };
+    accounts.push(acc); stack.push(acc);
+  }
+  for (const a of accounts) a.ending = a.opening + a.lines.reduce((s, l) => s + l.amount, 0);
+  const family = a => accounts.filter(b => b === a || b.full.startsWith(a.full + ":"));
+  const bad = [];
+  for (const a of accounts) {
+    const fam = family(a);
+    const sumLines = fam.reduce((s, b) => s + b.lines.reduce((t, l) => t + l.amount, 0), 0);
+    const sumEnd = fam.reduce((s, b) => s + b.ending, 0);
+    if ((a.total != null && a.total !== sumLines) || (a.totalBalance != null && a.totalBalance !== sumEnd) || (a.closing != null && a.closing !== a.ending) || (a.lastBalance != null && a.lastBalance !== a.ending)) bad.push(a.full);
+  }
+  if (bad.length) throw new Stop("BOOKS_DO_NOT_ADD_UP", "BOOKS_DO_NOT_ADD_UP", "The ledger does not add up for " + bad.join(", ") + ". Export the ledger again and do not edit it.");
+  if (unread.length) throw new Stop("UNREAD_ROWS", "UNREAD_ROWS", "I could not read rows " + unread.slice(0, 5).join(", ") + (unread.length > 5 ? " and " + (unread.length - 5) + " more" : "") + " of the ledger. Export it again and do not edit it.");
+  const kept = accounts.filter(a => a.lines.length || a.opening !== 0);
+  const names = kept.map(a => a.full);
+  for (const a of kept) {
+    const parts = a.full.split(":");
+    for (let i = 1; i < parts.length; i++) { const p = parts.slice(0, i).join(":"); if (!names.includes(p)) { names.push(p); kept.push({ full: p, label: parts[i - 1], opening: 0, lines: [], ending: 0 }); } }
+  }
+  // period
+  const period = parsePeriod(titles);
+  let company = null;
+  for (const t of titles) { if (!/general ledger|account transactions|transaction detail|basis|period/i.test(t) && !/\b\d{4}\b/.test(t)) { company = t; break; } }
+  const keptLines = lines.filter(l => names.includes(l.acct));
+  return { layout, accounts: kept, names, lines: keptLines, titles, period, company, columns: C };
+}
+function parsePeriod(titles) {
+  const t = titles.join(" ");
+  const SEP = "\\s*(?:-|\u2013|\u2014|to|through)\\s*";
+  let m = t.match(new RegExp(MONTH_RE + "\\s+(\\d{1,2})(?:,?\\s*(\\d{4}))?" + SEP + MONTH_RE + "\\s+(\\d{1,2}),?\\s*(\\d{4})", "i"));
+  if (m) {
+    const m1 = monthNo(m[1]), d1 = +m[2], m2 = monthNo(m[4]), d2 = +m[5], y2 = +m[6];
+    let y1 = m[3] ? +m[3] : (m1 > m2 ? y2 - 1 : y2);
+    const s = mk(y1, m1, d1), e = mk(y2, m2, d2); if (s != null && e != null) return { start: s, end: e };
+  }
+  m = t.match(new RegExp("(\\d{1,2})\\s+" + MONTH_RE + "\\s+(\\d{4})" + SEP + "(\\d{1,2})\\s+" + MONTH_RE + "\\s+(\\d{4})", "i"));
+  if (m) { const s = mk(+m[3], monthNo(m[2]), +m[1]), e = mk(+m[6], monthNo(m[5]), +m[4]); if (s != null && e != null) return { start: s, end: e }; }
+  m = t.match(new RegExp(MONTH_RE + "(?:\\s+(\\d{4}))?" + SEP + MONTH_RE + "\\s+(\\d{4})", "i"));
+  if (m) {
+    const m1 = monthNo(m[1]), m2 = monthNo(m[3]), y2 = +m[4]; const y1 = m[2] ? +m[2] : (m1 > m2 ? y2 - 1 : y2);
+    return { start: mk(y1, m1, 1), end: mk(y2, m2, daysIn(y2, m2)) };
+  }
+  return null;
+}
+
+/* ---------- reading the lender's file ---------- */
+const L_DATE = ["date", "payment date", "due date", "transaction date", "effective date", "posted date", "posting date"];
+const L_PRIN = ["principal", "principal paid", "principal amount", "principal portion"];
+const L_INT = ["interest", "interest paid", "interest amount", "interest portion"];
+const L_TOT = ["payment amount", "payment", "total payment", "amount", "total", "transaction amount", "total amount"];
+const L_BAL = ["principal balance", "balance", "ending balance", "remaining balance", "loan balance", "outstanding principal", "unpaid principal balance"];
+const L_DESC = ["description", "transaction type", "type", "transaction", "activity"];
+const LENDER_NOT = 'This is not a lender\'s file I can read. It needs a date, a principal and an interest column for each payment: the lender\'s payment history, or the amortization schedule from the loan papers. (Or press "No lender file? Type the loan terms".)';
+function findLenderHeading(rows) {
+  for (let r = 0; r < Math.min(15, rows.length); r++) {
+    const cs = (rows[r] || []).map(low);
+    if (L_DATE.some(n => cs.includes(n)) && L_PRIN.some(n => cs.includes(n)) && L_INT.some(n => cs.includes(n))) return r;
+  }
+  return -1;
+}
+function readLender(rows) {
+  const h = findLenderHeading(rows);
+  if (h < 0) throw new Stop("NOT_RECOGNIZED", "NOT_RECOGNIZED", LENDER_NOT);
+  const hc = (rows[h] || []).map(low);
+  const pick = list => { for (const n of list) { const i = hc.indexOf(n); if (i >= 0) return i; } return -1; };
+  const C = { date: pick(L_DATE), prin: pick(L_PRIN), int: pick(L_INT), tot: pick(L_TOT), bal: pick(L_BAL), desc: pick(L_DESC) };
+  const used = new Set(Object.values(C).filter(i => i >= 0));
+  const escrow = [], fee = [];
+  hc.forEach((n, i) => { if (!n || used.has(i)) return; if (/escrow|impound|tax|insur/.test(n)) escrow.push(i); else if (/fee|charge|other|misc/.test(n)) fee.push(i); });
+  const out = []; const unread = [];
+  for (let r = h + 1; r < rows.length; r++) {
+    const row = rows[r] || [];
+    const d = parseDate(row[C.date]);
+    if (d == null) continue;
+    const P = parseAmount(row[C.prin]), I = parseAmount(row[C.int]), T = C.tot >= 0 ? parseAmount(row[C.tot]) : { k: "none" };
+    if (P.k === "none" && I.k === "none" && T.k === "none") continue;
+    if (P.k === "bad" || I.k === "bad" || T.k === "bad") { unread.push(r + 1); continue; }
+    let p = P.k === "ok" ? P.c : 0, i = I.k === "ok" ? I.c : 0, other, total;
+    if (T.k === "ok") { total = T.c; other = total - p - i; }
+    else { other = [...escrow, ...fee].reduce((s, j) => { const a = parseAmount(row[j]); return s + (a.k === "ok" ? a.c : 0); }, 0); total = C.tot >= 0 && T.k === "ok" ? T.c : p + i + other; }
+    const B = C.bal >= 0 ? parseAmount(row[C.bal]) : { k: "none" };
+    const desc = C.desc >= 0 ? txt(row[C.desc]) : "";
+    const dl = desc.toLowerCase();
+    let kind;
+    if (((p !== 0 || i !== 0) && /revers|return|nsf|bounced|insufficient/.test(dl)) || (p < 0 && i < 0)) kind = "returned";
+    else if (p === 0 && i === 0) kind = "other";
+    else if (/advance|disbursement|draw|funding/.test(dl) || p < 0) { kind = "advance"; total = 0; other = 0; p = -Math.abs(p); }
+    else if (total < 0) kind = "other";
+    else kind = "payment";
+    out.push({ date: d, principal: p, interest: i, other, total, balance: B.k === "ok" ? B.c : null, desc, kind, row: r + 1, order: out.length });
+  }
+  if (unread.length) throw new Stop("UNREAD_ROWS", "UNREAD_ROWS", "I could not read the amounts in rows " + unread.slice(0, 5).join(", ") + " of the lender's file.");
+  out.sort((a, b) => a.date - b.date || a.order - b.order);
+  for (const r of out) {
+    if (r.kind !== "returned") continue;
+    let best = null;
+    for (const p of out) {
+      if (p.kind !== "payment" || p.cancelled || p.date > r.date) continue;
+      if (Math.abs(p.principal) === Math.abs(r.principal) && Math.abs(p.interest) === Math.abs(r.interest)) best = p;
+    }
+    if (best) { best.cancelled = true; r.cancels = best; }
+  }
+  return { rows: out, payments: out.filter(r => r.kind === "payment" && !r.cancelled), columns: C };
+}
+
+/* ---------- file loading ---------- */
+function sheetRows(file, buf, text) {
+  let wb;
+  const ext = file.name.split(".").pop().toLowerCase();
+  if (ext === "csv" || ext === "txt") wb = XLSX.read(text, { type: "string", raw: true });
+  else wb = XLSX.read(new Uint8Array(buf), { type: "array" });
+  let best = null, bestN = -1;
+  for (const n of wb.SheetNames) {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null, blankrows: true });
+    if (rows.length > bestN) { best = rows; bestN = rows.length; }
+  }
+  return best || [];
+}
+function checkExt(file, box) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  if (ext === "pdf") return file.name + " is a PDF. Download or export it as CSV or Excel instead" + (box === "lender" ? ", or press No lender file." : ".");
+  if (!["xlsx", "xlsm", "xls", "csv", "txt"].includes(ext)) return file.name + " is not a CSV or Excel file. Use a .csv, .xlsx, .xls, .xlsm or .txt file.";
+  return null;
+}
+async function loadFile(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  if (ext === "csv" || ext === "txt") return sheetRows(file, null, await file.text());
+  return sheetRows(file, await file.arrayBuffer(), null);
+}
+
+/* ---------- the reconciliation ---------- */
+const LOAN_WORDS = /loan|note payable|notes payable|\bn\/p\b|mortgage|\bsba\b|financing|line of credit|\bloc\b|credit line/i;
+const LOANLIKE_NOT = /receivable|due from|fee|escrow|interest|expense|cost|origination|deferred|discount|prepaid/i;
+const CAND_NOT = /receivable|due from|officer|shareholder|owner|member|partner|related|fee|escrow|interest|expense|cost|origination|deferred|discount|prepaid/i;
+const INT_NOT = /income|receivable|earned|payable|accrued|prepaid|deferred|capitalized/i;
+const loanLike = n => LOAN_WORDS.test(n) && !LOANLIKE_NOT.test(n);
+const isInterest = n => /interest/i.test(n) && !INT_NOT.test(n);
+
+function buildTx(gl, loanSet, intSet, lenderPays, notes) {
+  const groups = new Map();
+  for (const l of gl.lines) {
+    const key = [l.date, l.type, l.num, l.name].join("\u0001");
+    if (!groups.has(key)) groups.set(key, { date: l.date, type: l.type, num: l.num, name: l.name, lines: [], first: groups.size });
+    groups.get(key).lines.push(l);
+  }
+  const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  const arr = [...groups.values()].sort((a, b) => a.date - b.date || cmp(a.type, b.type) || cmp(a.num, b.num) || cmp(a.name, b.name) || a.first - b.first);
+  const tx = [];
+  const make = (g, lines) => {
+    const t = { date: g.date, type: g.type, num: g.num, name: g.name, lines, total: 0, P: 0, I: 0, O: [], Pc: 0, Ic: 0, loanDebits: {}, credits: [], idx: tx.length };
+    for (const l of lines) {
+      if (l.amount > 0) {
+        t.total += l.amount;
+        if (loanSet.has(l.acct)) { t.P += l.amount; t.loanDebits[l.acct] = (t.loanDebits[l.acct] || 0) + l.amount; }
+        else if (intSet.has(l.acct)) t.I += l.amount;
+        else t.O.push({ acct: l.acct, amount: l.amount });
+      } else if (l.amount < 0) {
+        if (loanSet.has(l.acct)) t.Pc += -l.amount;
+        else if (intSet.has(l.acct)) t.Ic += -l.amount;
+        t.credits.push(l.acct);
+      }
+    }
+    t.sumO = t.O.reduce((s, o) => s + o.amount, 0);
+    tx.push(t); return t;
+  };
+  for (const g of arr) {
+    const counts = {}; for (const l of g.lines) counts[l.acct] = (counts[l.acct] || 0) + 1;
+    const multi = Object.values(counts).some(n => n >= 2);
+    const loanDebits = g.lines.filter(l => loanSet.has(l.acct) && l.amount > 0);
+    if (!g.num && multi && loanDebits.length) {
+      const usedL = new Set();
+      for (const ld of loanDebits) {
+        const ints = g.lines.filter(l => intSet.has(l.acct) && l.amount > 0 && !usedL.has(l));
+        let pick = ints.find(l => lenderPays.some(p => p.total === ld.amount + l.amount && Math.abs(p.date - g.date) <= 21));
+        if (!pick) pick = ints[0];
+        const ls = [ld]; usedL.add(ld); if (pick) { ls.push(pick); usedL.add(pick); }
+        make(g, ls);
+      }
+      const rest = g.lines.filter(l => !usedL.has(l));
+      if (rest.length) make(g, rest);
+      if (notes) notes.noRef.push(g);
+    } else make(g, g.lines);
+  }
+  return tx;
+}
+
+function compute(st) {
+  const gl = st.gl; const lender = st.lender; const terms = st.noLender;
+  const ex = [];
+  const add = (code, level, message) => ex.push({ code, level, message });
+  const inp = st.inputs;
+  const R = { version: VERSION, files: { books: st.booksName || null, lender: st.lenderName || null }, status: "COMPUTED", exceptions: ex, company: gl.company, accounts: gl.names.slice() };
+  // rule 1
+  let yearEnd, yearEndFrom;
+  const lastLedgerDay = gl.lines.reduce((m, l) => Math.max(m, l.date), -Infinity);
+  if (inp.yearEnd != null) { yearEnd = inp.yearEnd; yearEndFrom = "typed"; }
+  else if (gl.period) {
+    const lim = addYear(gl.period.start, 1) - 1;
+    if (gl.period.end <= lim) yearEnd = gl.period.end;
+    else { yearEnd = lim; add("LEDGER_PAST_YEAR_END", "care", "The ledger runs to " + us(gl.period.end) + ", past a year. I used the year ended " + us(lim) + ". Type the year end in step 2 if that is wrong."); }
+    yearEndFrom = "heading";
+  } else {
+    const byYear = {}; for (const l of gl.lines) { const y = ymd(l.date).y; byYear[y] = (byYear[y] || 0) + 1; }
+    let by = null, bn = -1; for (const y of Object.keys(byYear).map(Number).sort((a, b) => a - b)) if (byYear[y] > bn) { by = y; bn = byYear[y]; }
+    if (by == null) by = new Date().getFullYear();
+    yearEnd = mk(by, 12, 31); yearEndFrom = "assumed";
+    add("YEAR_END_ASSUMED", "care", "The ledger's heading does not give its period. I assumed the year ended " + us(yearEnd) + ". Type the year end in step 2 if that is wrong.");
+  }
+  const yearStart = addYear(yearEnd, -1) + 1;
+  const inYear = d => d >= yearStart && d <= yearEnd;
+  Object.assign(R, { yearEnd: iso(yearEnd), yearStart: iso(yearStart), yearEndFrom });
+  // the lender side
+  let lrows = [], lpays = [], splitOnly = false;
+  R.computed = !!terms; R.needTerms = false; R.needAccount = false;
+  // rule 2: candidates
+  const fam = name => gl.accounts.filter(a => a.full === name || a.full.startsWith(name + ":"));
+  const owedTo = (name, lastDay) => -fam(name).reduce((s, a) => s + a.opening + a.lines.filter(l => l.date <= lastDay).reduce((t, l) => t + l.amount, 0), 0);
+  const candidates = gl.names.filter(n => !n.includes(":") && LOAN_WORDS.test(n) && !CAND_NOT.test(n) && (owedTo(n, yearStart - 1) > 0 || owedTo(n, yearEnd) > 0));
+  R.candidates = candidates;
+  const intAccts = gl.names.filter(isInterest);
+  const intSet = new Set(intAccts);
+  if (terms) {
+    const ok = inp.rate != null && inp.tPayment != null && inp.tDay != null;
+    if (!ok) {
+      R.needTerms = true; add("NEED_TERMS", "care", "Type the note's rate, the monthly payment and the day it is due in step 2.");
+    }
+  } else { lrows = lender.rows; lpays = lender.payments; }
+  let loan = null, loanFrom = null;
+  if (st.account && gl.names.includes(st.account)) { loan = st.account; loanFrom = "chosen"; }
+  else if (candidates.length > 1 && !terms) {
+    let best = null, bn = -1;
+    for (const c of candidates) {
+      const ls = new Set(gl.names.filter(n => n === c || n.startsWith(c + ":")));
+      const tx = buildTx(gl, ls, intSet, lpays, null);
+      let n = 0;
+      for (const p of lpays) { if (!inYear(p.date)) continue; if (tx.some(t => Object.keys(t.loanDebits).length && t.total === p.total && Math.abs(t.date - p.date) <= 21)) n++; }
+      if (n > bn) { best = c; bn = n; }
+    }
+    loan = best; loanFrom = "guessed";
+  } else if (candidates.length) { loan = candidates[0]; loanFrom = "guessed"; }
+  R.loan = loan; R.loanFrom = loanFrom;
+  if (!loan) {
+    R.needAccount = true;
+    add("NO_LOAN_ACCOUNT", "care", "I could not find the loan account. Choose it in step 2.");
+    return finishEarly(R, ex);
+  }
+  if (candidates.length > 1) add("LOAN_ACCOUNT_CHOSEN", "care", loanFrom === "chosen" ? "The ledger has several loan accounts (" + candidates.join(", ") + "). You chose " + loan + "." : "The ledger has several loan accounts (" + candidates.join(", ") + "). I used " + loan + " because its payments match the lender's most. Change it in step 2 if that is wrong.");
+  const loanAccounts = gl.names.filter(n => n === loan || n.startsWith(loan + ":"));
+  const loanSet = new Set(loanAccounts);
+  R.loanAccounts = loanAccounts; R.interestAccounts = intAccts;
+  // rule 3
+  const booksOpen = owedTo(loan, yearStart - 1), booksEnd = owedTo(loan, yearEnd);
+  R.booksOpen = dol(booksOpen); R.booksEnd = dol(booksEnd);
+  if (terms && R.needTerms) return finishEarly(R, ex);
+  if (terms) {
+    splitOnly = inp.tStart == null;
+    let b = inp.tStart != null ? inp.tStart : booksOpen;
+    const s = ymd(yearStart);
+    for (let k = 0; k < 24; k++) {
+      let y = s.y, m = s.m + k; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12) + 1;
+      const d = mk(y, m, Math.min(inp.tDay, daysIn(y, m)));
+      if (d < yearStart) continue;
+      const interest = rhu(b * inp.rate, 1200000);
+      let principal = Math.min(inp.tPayment - interest, b);
+      if (principal <= 0 && b <= 0) break;
+      b -= principal;
+      lrows.push({ date: d, principal, interest, other: 0, total: principal + interest, balance: b, kind: "payment", desc: "Schedule", order: k });
+    }
+    lpays = lrows.slice();
+    add("COMPUTED_FROM_TERMS", "info", "The lender's side is worked out from the terms you typed" + (splitOnly ? ", from the books' own balance at the start of the year: the split is checked, but nothing is proven or corrected." : "."));
+  }
+  R.splitOnly = splitOnly;
+  // rule 4
+  const notes = { noRef: [] };
+  const tx = buildTx(gl, loanSet, intSet, lpays, notes);
+  // rule 5
+  const returnedBooks = [];
+  for (const t of tx) {
+    if (!inYear(t.date) || !(t.Pc > 0 && t.Ic > 0) || t.aside) continue;
+    t.aside = true;
+    let orig = null;
+    for (const u of tx) { if (u === t || u.aside || u.date > t.date || u.date < t.date - 60 || u.idx >= t.idx && u.date === t.date) continue; if (u.P > 0 && u.P + u.I === t.Pc + t.Ic) orig = u; }
+    if (orig) orig.aside = true;
+    returnedBooks.push({ t, orig });
+  }
+  const lenderReturned = lrows.filter(r => r.kind === "returned");
+  const returnedList = [
+    ...lenderReturned.map(r => ({ side: "lender", date: iso(r.date), principal: dol(r.principal), interest: dol(r.interest), cancels: r.cancels ? iso(r.cancels.date) : null })),
+    ...returnedBooks.map(x => ({ side: "books", date: iso(x.t.date), num: x.t.num, amount: dol(x.t.Pc + x.t.Ic), original: x.orig ? iso(x.orig.date) : null }))
+  ];
+  if (returnedList.length) add("RETURNED_PAYMENT", "info", "Returned payments set aside, never matched: " + returnedList.map(r => us(parseIsoDay(r.date))).join(", ") + ". See step 3.");
+  // rule 6
+  const pays = lpays.filter(p => p.date >= yearStart && p.date <= yearEnd + 21).map(p => ({ ...p, src: p }));
+  const avail = tx.filter(t => !t.aside);
+  const nearest = (cands, date) => cands.sort((a, b) => Math.abs(a.date - date) - Math.abs(b.date - date) || a.date - b.date || a.idx - b.idx)[0];
+  for (const p of pays) {
+    const c = avail.filter(t => !t.used && Math.abs(t.date - p.date) <= 21 && t.total === p.total);
+    const t = nearest(c, p.date); if (t) { t.used = true; p.tx = t; p.how = "a"; }
+  }
+  if (!pays.some(p => p.other !== 0) && !lpays.some(p => p.other !== 0)) {
+    const freq = new Map();
+    for (const p of pays) {
+      if (!inYear(p.date)) continue;
+      const seen = new Set();
+      for (const t of avail) {
+        if (Math.abs(t.date - p.date) > 21 || !(t.P > 0) || !(t.total > p.total)) continue;
+        const accs = [...new Set(t.O.map(o => o.acct))];
+        if (accs.length !== 1 || loanLike(accs[0])) continue;
+        seen.add(t.total - p.total);
+      }
+      for (const e of seen) freq.set(e, (freq.get(e) || 0) + 1);
+    }
+    let E = null, en = 0;
+    for (const [e, n] of freq) if (n > en || (n === en && e < E)) { E = e; en = n; }
+    if (E != null && en >= 3) {
+      for (const p of pays) {
+        if (p.tx) continue;
+        const c = avail.filter(t => { if (t.used || Math.abs(t.date - p.date) > 21 || !(t.P > 0) || t.total !== p.total + E) return false; const accs = [...new Set(t.O.map(o => o.acct))]; return accs.length === 0 || (accs.length === 1 && !loanLike(accs[0])); });
+        const t = nearest(c, p.date); if (t) { t.used = true; p.tx = t; p.how = "b"; p.other = E; p.total += E; }
+      }
+    }
+  }
+  const exact = pays.filter(p => p.tx).length;
+  R.exact = exact;
+  const groups = [];
+  for (const t of avail) {
+    if (t.used || !inYear(t.date) || !(t.P > 0)) continue;
+    const un = pays.filter(p => !p.tx);
+    let done = false;
+    for (const n of [2, 3]) {
+      for (let i = 0; i + n <= un.length && !done; i++) {
+        const run = un.slice(i, i + n);
+        if (run.every(p => Math.abs(p.date - t.date) <= 45) && run.reduce((s, p) => s + p.total, 0) === t.total) {
+          t.used = true; run.forEach(p => { p.tx = t; p.how = "c"; p.together = run; }); groups.push(run); done = true;
+        }
+      }
+      if (done) break;
+    }
+  }
+  if (groups.length) add("PAID_TOGETHER", "info", "Paid together in one transaction: " + groups.map(g => g.map(p => us(p.date) + " " + money(p.total)).join(" + ")).join("; ") + ". See step 3.");
+  for (const p of pays) {
+    if (p.tx) continue;
+    const tol = Math.max(10000, Math.floor(p.total / 10));
+    const c = avail.filter(t => !t.used && t.P > 0 && Math.abs(t.date - p.date) <= 21 && Math.abs(t.total - p.total) <= tol);
+    const t = nearest(c, p.date); if (t) { t.used = true; p.tx = t; p.how = "d"; }
+  }
+  // rule 7
+  const kept = [];
+  for (const p of pays) {
+    const t = p.tx;
+    let kind = null, decide = false;
+    if (t && t.date > yearEnd) { if (inYear(p.date)) { kind = "recorded after year end"; decide = true; } else continue; }
+    else if (!t) { if (inYear(p.date)) { kind = "not in the books"; decide = true; } else continue; }
+    else if (t.date < yearStart) continue;
+    else {
+      const sumO = t.sumO;
+      const oLoan = [...new Set(t.O.map(o => o.acct).filter(loanLike))].sort();
+      if (p.how === "c") kind = "paid together";
+      else if (p.how === "d") kind = "amount differs";
+      else if (t.P === p.principal && t.I === p.interest && sumO === p.other) kind = "agrees";
+      else if (oLoan.length) kind = "booked to another loan: " + oLoan.join(", ");
+      else if (t.P === 0 && t.I === 0) kind = "booked all to " + [...new Set(t.O.map(o => o.acct))].sort().join(", ");
+      else if (t.I === 0 && t.P === p.total) kind = "all to the loan";
+      else if (t.P === 0 && t.I === p.total) kind = "all to interest";
+      else kind = "split differs";
+    }
+    p.kind = kind; p.transit = !!(t && inYear(t.date) && p.date > yearEnd); p.id = "p" + kept.length;
+    p.decision = decide ? (st.decisions[p.id] || "undecided") : null;
+    kept.push(p);
+  }
+  const lastLenderRow = lrows.length ? lrows[lrows.length - 1].date : null;
+  const booksOnly = [], afterFile = [];
+  for (const t of avail) { if (t.used || !inYear(t.date) || !(t.P > 0)) continue; if (lastLenderRow != null && t.date > lastLenderRow + 5) afterFile.push(t); else booksOnly.push(t); }
+  // rule 2: interest account for corrections
+  let interestAccount = "Interest Expense";
+  if (intAccts.length) {
+    const tot = {};
+    for (const p of kept) { const t = p.tx; if (!t || !inYear(t.date)) continue; for (const l of t.lines) if (intSet.has(l.acct) && l.amount > 0) tot[l.acct] = (tot[l.acct] || 0) + l.amount; }
+    let best = intAccts[0], bv = -1, tie = false;
+    for (const a of intAccts) { const v = tot[a] || 0; if (v > bv) { best = a; bv = v; tie = false; } else if (v === bv) tie = true; }
+    interestAccount = (tie || bv <= 0) ? intAccts[0] : best;
+  }
+  R.interestAccount = interestAccount;
+  // payFrom
+  const credCount = new Map();
+  const matchedInYear = kept.filter(p => p.tx && inYear(p.tx.date));
+  const seenTx = new Set();
+  for (const p of matchedInYear) { if (seenTx.has(p.tx)) continue; seenTx.add(p.tx); for (const a of p.tx.credits) credCount.set(a, (credCount.get(a) || 0) + 1); }
+  let payFrom = null, pf = -1;
+  for (const a of gl.names) { const n = credCount.get(a) || 0; if (n > pf && n > 0) { payFrom = a; pf = n; } }
+  R.payFrom = payFrom;
+  // rule 8
+  const entry = {}; const entryWhy = [];
+  const addE = (lines, a, v) => { if (!v) return; lines[a] = (lines[a] || 0) + v; };
+  const noCorr = splitOnly || (!terms && exact === 0);
+  if (!terms && exact === 0) add("NO_MATCHES", "care", "None of the lender's payments match a transaction in the books by amount. Check that the loan account and the files are right (step 2). No entry is proposed.");
+  if (!noCorr) {
+    const doneTx = new Set();
+    for (const p of kept) {
+      const t = p.tx;
+      if (!t || !inYear(t.date)) continue;
+      if (p.kind === "amount differs" || p.kind.startsWith("booked to another loan")) continue;
+      if (doneTx.has(t)) continue; doneTx.add(t);
+      const grp = p.how === "c" ? p.together : [p];
+      const lp = grp.reduce((s, q) => s + q.principal, 0), li = grp.reduce((s, q) => s + q.interest, 0), lo = grp.reduce((s, q) => s + q.other, 0);
+      let la = loan, lv = -1; for (const a of loanAccounts) { const v = t.loanDebits[a] || 0; if (v > lv && v > 0) { la = a; lv = v; } }
+      const lines = {};
+      addE(lines, la, lp - t.P);
+      addE(lines, interestAccount, li - t.I);
+      if (t.sumO !== lo) {
+        const accs = [...new Set(t.O.map(o => o.acct))];
+        if (accs.length === 1) addE(lines, accs[0], lo - t.sumO);
+        else { for (const o of t.O) addE(lines, o.acct, -o.amount); addE(lines, "Escrow and loan fees", lo); }
+      }
+      for (const a of Object.keys(lines)) if (!lines[a]) delete lines[a];
+      if (Object.keys(lines).length) {
+        entryWhy.push({ id: grp.map(q => q.id).join(","), date: iso(t.date), num: t.num, kind: p.kind, lines: Object.fromEntries(Object.entries(lines).map(([a, v]) => [a, dol(v)])), _lines: lines, _pays: grp });
+        for (const [a, v] of Object.entries(lines)) addE(entry, a, v);
+      }
+    }
+    for (const a of Object.keys(entry)) if (!entry[a]) delete entry[a];
+    const bal = Object.values(entry).reduce((s, v) => s + v, 0);
+    if (bal !== 0) throw new Stop("NOT_RECOGNIZED", "ENTRY_UNBALANCED", "The correcting entry does not balance");
+  }
+  // payments to record
+  const toRecord = kept.filter(p => p.decision === "record");
+  const recordList = toRecord.map(p => {
+    const bank = p.kind === "recorded after year end" ? (p.tx.credits[0] || payFrom) : payFrom;
+    const lines = {}; addE(lines, loan, p.principal); addE(lines, interestAccount, p.interest); addE(lines, "Escrow and loan fees", p.other); addE(lines, bank || "Bank", -p.total);
+    return { id: p.id, date: iso(p.date), kind: p.kind, num: p.tx ? p.tx.num : null, fromDate: p.tx ? iso(p.tx.date) : null, lines: Object.fromEntries(Object.entries(lines).map(([a, v]) => [a, dol(v)])), _lines: lines, _p: p, bank };
+  });
+  // rule 10
+  let lenderOpen = null, financed = 0;
+  const balRows = lrows.filter(r => (r.kind === "payment" || r.kind === "advance") && r.balance != null);
+  if (!splitOnly) {
+    if (terms) lenderOpen = inp.tStart;
+    else {
+      const before = balRows.filter(r => r.date < yearStart);
+      const inY = balRows.filter(r => inYear(r.date));
+      if (before.length) lenderOpen = before[before.length - 1].balance;
+      else if (booksOpen === 0 && inY.length) {
+        lenderOpen = 0;
+        if (!lrows.some(r => r.kind === "advance" && inYear(r.date))) { financed = inY[0].balance + inY[0].principal; add("NEW_LOAN", "info", "The loan is new this year: " + money(financed) + " was financed."); }
+      } else if (inY.length && inY[0].kind === "payment") lenderOpen = inY[0].balance + inY[0].principal;
+    }
+    if (lenderOpen != null && lenderOpen !== booksOpen) add("OPENING_DIFFERS", "care", "The year started off: owed at the start of the year " + money(booksOpen) + " in the books and " + money(lenderOpen) + " at the lender. Fix last year first.");
+  }
+  const advancesLender = -lrows.filter(r => r.kind === "advance" && inYear(r.date)).reduce((s, r) => s + r.principal, 0) + financed;
+  const asideSet = new Set(returnedBooks.flatMap(x => [x.t, x.orig].filter(Boolean)));
+  const advancesBooks = tx.filter(t => inYear(t.date) && !asideSet.has(t)).reduce((s, t) => s + t.Pc, 0);
+  if (advancesLender !== advancesBooks) add("ADVANCES_DIFFER", "care", "New borrowing in the year: " + money(advancesBooks) + " in the books, " + money(advancesLender) + " at the lender. Check the loan papers for financed fees and add-ons.");
+  // rule 9
+  const loanCorr = loanAccounts.reduce((s, a) => s + (entry[a] || 0), 0);
+  const recPrin = toRecord.reduce((s, p) => s + p.principal, 0);
+  const adjBooks = booksEnd - loanCorr - recPrin;
+  let lenderEnd = null, lenderEndFrom = null, fileEnd = null, fileEndDate = null;
+  const balUpTo = balRows.filter(r => r.date <= yearEnd);
+  if (balUpTo.length) { fileEnd = balUpTo[balUpTo.length - 1].balance; fileEndDate = balUpTo[balUpTo.length - 1].date; }
+  if (inp.lenderEnd != null) { lenderEnd = inp.lenderEnd; lenderEndFrom = "typed"; }
+  else if (!splitOnly && fileEnd != null && lastLenderRow != null && lastLenderRow >= yearEnd - 31) { lenderEnd = fileEnd; lenderEndFrom = terms ? "terms" : "file"; }
+  if (lenderEnd == null) add("NEED_LENDER_BALANCE", "care", "I need the lender's balance at " + us(yearEnd) + ": type it from its year-end statement in step 2.");
+  const transitPrin = kept.filter(p => p.transit).reduce((s, p) => s + p.principal, 0);
+  const adjLender = lenderEnd == null ? null : lenderEnd - transitPrin;
+  const difference = adjLender == null ? null : adjLender - adjBooks;
+  const explained = [];
+  if (lenderOpen != null && booksOpen !== lenderOpen) explained.push({ what: "Owed at the start of the year differs", id: null, date: iso(yearStart), num: null, amount: booksOpen - lenderOpen });
+  if (advancesBooks !== advancesLender) explained.push({ what: "New borrowing differs", id: null, date: null, num: null, amount: advancesBooks - advancesLender });
+  for (const p of kept) {
+    if (p.kind === "amount differs" || (p.kind && p.kind.startsWith("booked to another loan"))) explained.push({ what: p.kind, id: p.id, date: iso(p.date), num: p.tx ? p.tx.num : null, amount: p.principal - p.tx.P });
+    if (p.decision === "undecided" || p.decision === "leave") explained.push({ what: p.kind + (p.decision === "leave" ? ", left out" : ", not decided"), id: p.id, date: iso(p.date), num: p.tx ? p.tx.num : null, amount: p.principal });
+  }
+  for (const t of booksOnly) explained.push({ what: "In the books, not at the lender", id: null, date: iso(t.date), num: t.num, amount: -t.P });
+  if (lenderEndFrom === "file") for (const t of afterFile) explained.push({ what: "After the lender's file ends", id: null, date: iso(t.date), num: t.num, amount: -t.P });
+  const unexplained = difference == null ? null : -difference - explained.reduce((s, e) => s + e.amount, 0);
+  if (difference != null && difference !== 0) {
+    const big = explained.slice().sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))[0];
+    add("DOES_NOT_TIE", "care", "After the entry, the books are " + money(Math.abs(difference)) + (difference < 0 ? " over" : " under") + " the lender." + (big ? " The largest item: " + big.what + " " + money(big.amount) + "." : ""));
+  }
+  // rule 11
+  const fileInterest = splitOnly ? null : lpays.filter(p => inYear(p.date)).reduce((s, p) => s + p.interest, 0);
+  const lenderInterest = inp.lenderInterest != null ? inp.lenderInterest : fileInterest;
+  const txSeen = new Set(); let booksInterestNow = 0;
+  for (const p of kept) { const t = p.tx; if (!t || !inYear(t.date) || txSeen.has(t)) continue; txSeen.add(t); booksInterestNow += t.I; }
+  for (const t of booksOnly) booksInterestNow += t.I;
+  for (const t of afterFile) booksInterestNow += t.I;
+  const intCorr = entry[interestAccount] || 0;
+  const recInt = toRecord.reduce((s, p) => s + p.interest, 0);
+  const booksInterest = booksInterestNow + intCorr + recInt;
+  if (!terms && ((inp.lenderEnd != null && fileEnd != null && inp.lenderEnd !== fileEnd) || (inp.lenderInterest != null && fileInterest != null && inp.lenderInterest !== fileInterest)))
+    add("LENDER_FIGURES_DIFFER", "care", "What you typed differs from the lender's file: " + (inp.lenderEnd != null && inp.lenderEnd !== fileEnd ? "balance typed " + money(inp.lenderEnd) + ", file " + money(fileEnd) + ". " : "") + (inp.lenderInterest != null && inp.lenderInterest !== fileInterest ? "interest typed " + money(inp.lenderInterest) + ", file " + money(fileInterest) + "." : "") + " The typed figures are used.");
+  // rule 12
+  let mp = null, rateFrom = null;
+  if (!terms && inp.rate != null) { mp = inp.rate; rateFrom = "typed"; }
+  else if (terms) { mp = inp.rate; rateFrom = "terms"; }
+  else {
+    const c = lpays.filter(p => inYear(p.date) && p.interest > 0 && p.balance != null);
+    if (c.length) { const p = c[c.length - 1]; mp = rhu(p.interest * 1200000, p.balance + p.principal); rateFrom = "estimated"; add("RATE_ESTIMATED", "info", "The rate, " + (mp / 1000).toFixed(3) + "%, is worked out from the lender's interest on " + us(p.date) + ". Type the note's rate in step 2 if it differs."); }
+  }
+  // rule 13
+  const base = adjLender != null ? adjLender : adjBooks;
+  const yearPays = lpays.filter(p => inYear(p.date));
+  let current = null, currentFrom = null;
+  if (inp.maturity != null && inp.maturity <= addYear(yearEnd, 1)) { current = base; currentFrom = "maturity"; }
+  else if (!yearPays.some(p => p.principal > 0)) { if (inp.maturity != null) { current = 0; currentFrom = "maturity"; } else { add("INTEREST_ONLY", "care", "No payment this year paid principal: an interest-only note? The current portion is not known: type the maturity date in step 2."); } }
+  else {
+    const after = lpays.filter(p => p.date > yearEnd && !kept.some(k => k.src === p && k.transit));
+    if (after.length >= 12) { current = Math.min(base, after.slice(0, 12).reduce((s, p) => s + p.principal, 0)); currentFrom = "schedule"; }
+    else if (mp != null && yearPays.length) {
+      const cnt = new Map(); let pay = null, pn = 0;
+      for (const p of yearPays) { const v = p.principal + p.interest; cnt.set(v, (cnt.get(v) || 0) + 1); }
+      for (const p of yearPays) { const v = p.principal + p.interest; if (cnt.get(v) >= pn) { pay = v; pn = cnt.get(v); } }
+      let b = base; current = 0;
+      for (let k = 0; k < 12; k++) { const i = rhu(b * mp, 1200000); const pr = Math.min(pay - i, b); if (pr <= 0) break; current += pr; b -= pr; }
+      currentFrom = "projected"; R._pay = pay;
+    }
+  }
+  // rule 14
+  let paidTo = null, accrued = null;
+  const lastWithInt = yearPays.filter(p => p.interest > 0);
+  if (lastWithInt.length) {
+    paidTo = lastWithInt[lastWithInt.length - 1].date;
+    const n = kept.filter(p => p.transit && p.interest > 0).length + afterFile.filter(t => t.I > 0).length;
+    for (let k = 0; k < n; k++) paidTo = addMonth(paidTo);
+    const later = lpays.find(p => p.date > paidTo && p.interest > 0 && !kept.some(k => k.src === p && k.transit) && days360(paidTo, p.date) > 0);
+    if (later) accrued = rhu(later.interest * Math.max(0, days360(paidTo, yearEnd)), days360(paidTo, later.date));
+    else if (mp != null) accrued = rhu(base * mp * Math.max(0, days360(paidTo, yearEnd)), 36000000);
+  }
+  // rule 15
+  const undecided = kept.filter(p => p.decision === "undecided").length;
+  const left = kept.filter(p => p.decision === "leave").length;
+  let verdict;
+  if (lenderEnd == null) verdict = "not proven";
+  else if (undecided) verdict = "not finished";
+  else if (difference !== 0) verdict = "does not tie";
+  else if (left) verdict = "left out";
+  else if (Object.keys(entry).length || toRecord.length) verdict = "ties after the entry";
+  else verdict = "ties";
+  // remaining messages
+  const list = (ps, f) => { const s = ps.slice(0, 4).map(f).join(", "); return ps.length > 4 ? s + " and " + (ps.length - 4) + " more" : s; };
+  const pd = p => us(p.date) + " " + money(p.total);
+  const byKind = k => kept.filter(p => p.kind === k);
+  if (byKind("not in the books").length) add("NOT_IN_BOOKS", "care", "Paid at the lender, not found in the books: " + list(byKind("not in the books"), pd) + ". Decide in step 3.");
+  if (byKind("recorded after year end").length) add("RECORDED_AFTER_YEAR_END", "care", "Paid in the year at the lender, recorded in the books after the year end: " + list(byKind("recorded after year end"), p => pd(p) + " (books " + us(p.tx.date) + ")") + ". Decide in step 3.");
+  if (byKind("amount differs").length) add("AMOUNT_DIFFERS", "care", "A different amount in the books: " + list(byKind("amount differs"), p => pd(p) + " (books " + money(p.tx.total) + ")") + ". Not corrected: check the bank and the lender (step 4, questions).");
+  if (booksOnly.length) add("NOT_AT_LENDER", "care", "In the books, not at the lender: " + list(booksOnly, t => us(t.date) + " " + money(t.total)) + ". Entered twice, or for another loan? See step 3.");
+  const ol = kept.filter(p => p.kind.startsWith("booked to another loan"));
+  if (ol.length) add("OTHER_LOAN", "care", "Booked to another loan: " + list(ol, p => pd(p) + " (" + p.kind.slice(23) + ")") + ". Not corrected: moving money between loans needs both lenders' figures.");
+  if (afterFile.length) add("AFTER_LENDER_FILE", "care", "In the books after the lender's file ends (" + us(lastLenderRow) + "): " + list(afterFile, t => us(t.date) + " " + money(t.total)) + ". Download a longer history, or type the balance in step 2.");
+  const sd = byKind("split differs");
+  if (sd.length) add("SPLIT_DIFFERS", "care", "Split differently from the lender's principal and interest: " + list(sd, pd) + ". Corrected in the entry (step 4).");
+  const be = kept.filter(p => p.kind.startsWith("booked all to"));
+  if (be.length) add("BOOKED_ELSEWHERE", "care", "Booked to another account, not the loan and interest: " + list(be, p => pd(p) + " to " + p.kind.slice(14)) + ". Corrected in the entry (step 4).");
+  if (byKind("all to the loan").length) add("ALL_TO_LOAN", "care", "Booked all to the loan, no interest: " + list(byKind("all to the loan"), pd) + ". Corrected in the entry.");
+  if (byKind("all to interest").length) add("ALL_TO_INTEREST", "care", "Booked all to interest, nothing to the loan: " + list(byKind("all to interest"), pd) + ". Corrected in the entry.");
+  const tr = kept.filter(p => p.transit);
+  if (tr.length) add("IN_TRANSIT", "info", "In transit at the year end: " + list(tr, p => money(p.total) + " (books " + us(p.tx.date) + ", lender " + us(p.date) + ")") + ". A reconciling item, not an error.");
+  const otherRows = lrows.filter(r => r.kind === "other" && inYear(r.date));
+  if (otherRows.length) add("LENDER_OTHER_ACTIVITY", "info", "Lender rows that are not payments (fees, escrow): " + list(otherRows, r => us(r.date) + " " + money(r.total)) + ". Listed in step 3, never matched.");
+  if (yearPays.some(p => p.other !== 0) || kept.some(p => p.other !== 0)) add("ESCROW_OR_FEES", "info", "Some payments include escrow or fees beyond principal and interest.");
+  if (notes.noRef.length) add("NO_REFERENCE", "info", "Some entries had no reference number and several loan payments; I split them by payment: " + notes.noRef.slice(0, 4).map(g => us(g.date)).join(", ") + ".");
+  // order messages
+  const ORDER = ["NO_LOAN_ACCOUNT", "NEED_TERMS", "NO_MATCHES", "LOAN_ACCOUNT_CHOSEN", "NEED_LENDER_BALANCE", "LEDGER_PAST_YEAR_END", "YEAR_END_ASSUMED", "OPENING_DIFFERS", "ADVANCES_DIFFER", "NEW_LOAN", "NOT_IN_BOOKS", "RECORDED_AFTER_YEAR_END", "AMOUNT_DIFFERS", "NOT_AT_LENDER", "OTHER_LOAN", "AFTER_LENDER_FILE", "LENDER_FIGURES_DIFFER", "SPLIT_DIFFERS", "BOOKED_ELSEWHERE", "ALL_TO_LOAN", "ALL_TO_INTEREST", "PAID_TOGETHER", "INTEREST_ONLY", "IN_TRANSIT", "RETURNED_PAYMENT", "LENDER_OTHER_ACTIVITY", "ESCROW_OR_FEES", "NO_REFERENCE", "RATE_ESTIMATED", "COMPUTED_FROM_TERMS", "DOES_NOT_TIE"];
+  ex.sort((a, b) => ORDER.indexOf(a.code) - ORDER.indexOf(b.code));
+  Object.assign(R, {
+    payments: kept.map(p => ({ id: p.id, kind: p.kind, lenderDate: iso(p.date), total: dol(p.total), principal: dol(p.principal), interest: dol(p.interest), other: dol(p.other), booksDate: p.tx ? iso(p.tx.date) : null, booksPrincipal: p.tx ? dol(p.tx.P) : null, booksInterest: p.tx ? dol(p.tx.I) : null, booksOther: p.tx ? dol(p.tx.sumO) : null, booksTotal: p.tx ? dol(p.tx.total) : null, booksNum: p.tx ? p.tx.num : null, booksOtherAccts: p.tx ? [...new Set(p.tx.O.map(o => o.acct))] : [], transit: p.transit, decision: p.decision })),
+    booksOnly: booksOnly.map(t => ({ date: iso(t.date), amount: dol(t.P), interest: dol(t.I), num: t.num, name: t.name })),
+    afterFile: afterFile.length, afterFileList: afterFile.map(t => ({ date: iso(t.date), amount: dol(t.P), interest: dol(t.I), num: t.num, name: t.name })),
+    entry: Object.fromEntries(Object.entries(entry).map(([a, v]) => [a, dol(v)])), entryWhy, toRecord: toRecord.length, recordList,
+    adjBooks: dol(adjBooks), lenderEnd: dol(lenderEnd), lenderEndFrom, fileEnd: dol(fileEnd), fileEndDate: iso(fileEndDate), fileInterest: dol(fileInterest), adjLender: dol(adjLender), difference: dol(difference), transit: dol(transitPrin),
+    explained: explained.map(e => ({ ...e, amount: dol(e.amount) })), unexplained: dol(unexplained), lenderOpen: dol(lenderOpen), lenderInterest: dol(lenderInterest), booksInterest: dol(booksInterest), booksInterestNow: dol(booksInterestNow),
+    rate: mp == null ? null : mp / 1000, rateFrom, current: dol(current), currentFrom, base: dol(base), accrued: dol(accrued), paidTo: iso(paidTo), advancesLender: dol(advancesLender), advancesBooks: dol(advancesBooks),
+    returned: returnedList.length, returnedList, otherRows: otherRows.length, otherList: otherRows.map(r => ({ date: iso(r.date), total: dol(r.total), desc: r.desc })), undecided, left, verdict, ties: verdict === "ties" || verdict === "ties after the entry", splitOnly, exact
+  });
+  R._ = { kept, booksOnly, afterFile, entry, entryWhy, recordList, lrows, otherRows, explained, returnedList, yearEnd, yearStart, lastLenderRow, intCorr, recInt, mp, booksEnd, adjBooks, lenderEnd, adjLender, difference, transitPrin, recPrin, loanCorr, unexplained, fileInterest, lenderInterest, booksInterestNow, booksInterest, current, base, accrued, paidTo, currentFrom, booksOpen, lenderOpen, fileEnd, fileEndDate };
+  return R;
+}
+function parseIsoDay(s) { if (!s) return null; const m = s.split("-"); return mk(+m[0], +m[1], +m[2]); }
+function finishEarly(R, ex) {
+  Object.assign(R, { payments: [], booksOnly: [], afterFile: 0, afterFileList: [], entry: {}, entryWhy: [], toRecord: 0, recordList: [], adjBooks: null, lenderEnd: null, lenderEndFrom: null, fileEnd: null, fileEndDate: null, fileInterest: null, adjLender: null, difference: null, transit: null, explained: [], unexplained: null, lenderOpen: null, lenderInterest: null, booksInterest: null, booksInterestNow: null, rate: null, rateFrom: null, current: null, currentFrom: null, base: null, accrued: null, paidTo: null, advancesLender: null, advancesBooks: null, returned: 0, returnedList: [], otherRows: 0, otherList: [], undecided: 0, left: 0, verdict: "not proven", ties: false, splitOnly: false, exact: 0 });
+  R._early = true;
+  return R;
+}
+function publicReport(R) {
+  const strip = o => { if (Array.isArray(o)) return o.map(strip); if (o && typeof o === "object") { const r = {}; for (const k of Object.keys(o)) if (!k.startsWith("_")) r[k] = strip(o[k]); return r; } return o; };
+  return strip(R);
+}
+
+/* ---------- state and screen ---------- */
+const state = { books: null, lenderFile: null, booksName: null, lenderName: null, gl: null, lender: null, noLender: false, inputs: {}, raw: {}, bad: {}, account: null, decisions: {}, step2ok: false, signoff: { client: null, ref: "", prep: "", prepOn: us(Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5)), rev: "", revOn: "" }, report: null, swapped: false, stopMsg: null };
+
+function startScreen(problem) {
+  $("app").innerHTML = `
+  <h1>Does the loan tie to the lender?</h1>
+  <p>Give it the client's general ledger and the lender's payment history: it sets every loan payment in the books beside the lender's, proves the year-end balance, and writes the correcting entry.</p>
+  <label class="drop" id="drop-books"><strong>The general ledger</strong>For the year, with the loan account and the interest account in it. CSV or Excel. Drop the file here, or click to choose it.
+    <input type="file" id="books-file" accept=".csv,.txt,.xlsx,.xls,.xlsm"><div class="fname" id="books-name">${esc(state.booksName ? "\u2713 " + state.booksName : "")}</div></label>
+  <label class="drop" id="drop-lender"><strong>The lender's file</strong>The lender's payment history, or the amortization schedule from the loan papers. CSV or Excel. Drop the file here, or click to choose it.
+    <input type="file" id="lender-file" accept=".csv,.txt,.xlsx,.xls,.xlsm"><div class="fname" id="lender-name">${esc(state.lenderName ? "\u2713 " + state.lenderName : "")}</div></label>
+  <p><button id="no-lender">No lender file? Type the loan terms instead.</button></p>
+  <div id="problem" role="alert" ${problem ? "" : "hidden"}>${esc(problem || "")}</div>
+  <h2>What files to get</h2>
+  <ul>
+   <li><b>The general ledger for the year.</b> QuickBooks Online: Reports, General Ledger, set the dates to the year, Export to Excel. QuickBooks Desktop: Reports, Accountant &amp; Taxes, General Ledger, dates for the year, Excel, Create New Worksheet. Xero: Accounting, Reports, General Ledger (or Account Transactions), the year, Export, Excel.</li>
+   <li><b>The lender's payment history</b> for the year and a few weeks after, downloaded from its website as CSV or Excel. Or the amortization schedule from the loan papers.</li>
+   <li>Keep the lender's year-end statement or Form 1098 handy.</li>
+   <li>Do not edit or sort the files.</li>
+  </ul>
+  <h2>What happens next</h2>
+  <ol start="2"><li>Check what was read: the loan account, the year, the balances and the rate.</li><li>Decide what was found: every lender payment beside the books' entry.</li><li>Print the reconciliation, with the correcting entry.</li></ol>
+  <h2>Where your data goes: nowhere</h2>
+  <p>The files are read here, in this browser. Nothing is uploaded, stored or sent.</p>
+  <p><b>The lender's figures are the authority; you decide.</b></p>
+  <footer>Version ${VERSION}.</footer>`;
+  for (const box of ["books", "lender"]) {
+    const input = $(box + "-file"), drop = $("drop-" + box);
+    input.addEventListener("change", () => { if (input.files[0]) takeFile(box, input.files[0]); });
+    drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) takeFile(box, e.dataTransfer.files[0]); });
+  }
+  $("no-lender").addEventListener("click", () => { state.noLender = true; state.lenderFile = null; state.lenderName = null; tryRun(); });
+  drawBar();
+}
+function showProblem(msg) { const p = $("problem"); if (p) { p.hidden = false; p.textContent = msg; } }
+async function takeFile(box, file) {
+  window.__report = undefined;
+  const bad = checkExt(file, box);
+  if (bad) { showProblem(bad); return; }
+  try {
+    const rows = await loadFile(file);
+    if (box === "books") { state.books = rows; state.booksName = file.name; }
+    else { state.lenderFile = rows; state.lenderName = file.name; state.noLender = false; }
+    const n = $(box + "-name"); if (n) n.textContent = "\u2713 " + file.name + " (" + rows.length + " rows)";
+    const p = $("problem"); if (p) p.hidden = true;
+    tryRun();
+  } catch (e) { showProblem("Could not read " + file.name + ": " + e.message); window.__report = { status: "ERROR", message: String(e.message || e) }; }
+}
+function tryRun() {
+  if (!state.books || (!state.lenderFile && !state.noLender)) return;
+  let gl, lender = null, swapped = false;
+  try {
+    try { gl = readLedger(state.books); }
+    catch (e) {
+      if (e instanceof Stop && e.status === "NOT_RECOGNIZED" && state.lenderFile) {
+        let gl2 = null; try { gl2 = readLedger(state.lenderFile); } catch (e2) { gl2 = null; }
+        if (gl2 && findLenderHeading(state.books) >= 0) {
+          [state.books, state.lenderFile] = [state.lenderFile, state.books];
+          [state.booksName, state.lenderName] = [state.lenderName, state.booksName];
+          gl = gl2; swapped = true;
+        } else throw e;
+      } else throw e;
+    }
+    if (!state.noLender) lender = readLender(state.lenderFile);
+    state.gl = gl; state.lender = lender; state.swapped = swapped;
+    state.signoff.client = state.signoff.client == null ? (gl.company || "") : state.signoff.client;
+    recompute(true);
+  } catch (e) {
+    if (e instanceof Stop) {
+      window.__report = { version: VERSION, files: { books: state.booksName, lender: state.lenderName }, status: e.status, exceptions: [{ code: e.code, level: "stop", message: e.message }] };
+      state.stopMsg = e.message; showResultStop(e);
+    } else { console.error(e); window.__report = { status: "ERROR", message: String(e && e.message || e) }; showProblem("Something went wrong: " + (e && e.message || e)); }
+  }
+}
+function showResultStop(e) {
+  startScreen();
+  showProblem("Stop. " + e.message);
+}
+function recompute(first) {
+  try {
+    const R = compute({ gl: state.gl, lender: state.lender, noLender: state.noLender, inputs: state.inputs, account: state.account, decisions: state.decisions, booksName: state.booksName, lenderName: state.lenderName });
+    state.report = R;
+    window.__report = publicReport(R);
+    render(first);
+  } catch (e) {
+    if (e instanceof Stop) { window.__report = { version: VERSION, status: e.status, exceptions: [{ code: e.code, level: "stop", message: e.message }] }; $("app").innerHTML = `<div class="stop">Stop. ${esc(e.message)}</div>`; }
+    else { console.error(e); window.__report = { status: "ERROR", message: String(e && e.message || e) }; $("app").innerHTML = `<div class="stop">Something went wrong: ${esc(e && e.message || e)}</div>`; }
+  }
+}
+
+const KIND_SHORT = k => {
+  if (k === "agrees") return ["agrees", "agree"];
+  if (k === "split differs") return ["split differently", "split differently"];
+  if (k === "in transit") return ["in transit", "in transit"];
+  if (k.startsWith("booked all to")) return [k, k];
+  return [k, k];
+};
+function countLine(R) {
+  const kept = R._.kept; const order = []; const counts = {};
+  for (const p of kept) { const k = p.transit ? "in transit" : p.kind; if (!(k in counts)) { counts[k] = 0; order.push(k); } counts[k]++; }
+  const prio = ["agrees", "split differs"]; order.sort((a, b) => { const ia = prio.indexOf(a), ib = prio.indexOf(b); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib) || (a === "in transit") - (b === "in transit"); });
+  return kept.length + " payment" + (kept.length === 1 ? "" : "s") + " checked: " + order.map(k => counts[k] + " " + KIND_SHORT(k)[counts[k] === 1 && k === "agrees" ? 0 : 1]).join(", ") + ".";
+}
+function verdictText(R) {
+  const _ = R._; const loanEnd = R.loan + ", year ended " + us(_.yearEnd);
+  if (R.verdict === "ties after the entry") {
+    const n = _.entryWhy.reduce((s, w) => s + w._pays.length, 0) + _.recordList.length;
+    const over = _.booksEnd - _.lenderEnd + _.transitPrin; // books over lender before the entry (after transit)
+    const gap = _.booksEnd - (_.adjLender);
+    return [loanEnd + ": the books are " + money(Math.abs(gap)) + (gap >= 0 ? " over" : " under") + " the lender at the year end (" + n + " payment" + (n === 1 ? "" : "s") + " booked differently). After the entry in step 4 they agree: " + money(_.adjBooks) + " owed.", "amber"];
+  }
+  if (R.verdict === "ties") return [loanEnd + ": the books agree with the lender: " + money(_.adjBooks) + " owed.", "green"];
+  if (R.verdict === "left out") return [loanEnd + ": the books agree with the lender after the entry, with " + R.left + " payment(s) left out by your choice: " + money(_.adjBooks) + " owed.", "amber"];
+  if (R.verdict === "does not tie") { const big = _.explained.slice().sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))[0]; return [loanEnd + ": after the entry the books are " + money(Math.abs(_.difference)) + (_.difference < 0 ? " over" : " under") + " the lender." + (big ? " The largest item: " + big.what + " (" + money(big.amount) + ")." : ""), "red"]; }
+  if (R.verdict === "not finished") return [loanEnd + ": not finished. Decide in step 3: " + _.kept.filter(p => p.decision === "undecided").map(p => us(p.date) + " " + money(p.total)).join(", ") + ".", "grey"];
+  return [(R.loan ? loanEnd + ": not proven. " : "Not proven. ") + (R.needAccount ? "Choose the loan account in step 2." : R.needTerms ? "Type the loan's terms in step 2." : "Type the lender's balance at " + us(_ ? _.yearEnd : null) + " in step 2."), "grey"];
+}
+function render(first) {
+  const R = state.report; const _ = R._ || {};
+  const scrollY = window.scrollY; const focusId = document.activeElement && document.activeElement.id;
+  const early = R._early;
+  const [vt, vc] = early ? ["Not proven. " + (R.needAccount ? "Choose the loan account in step 2." : "Type the loan's terms in step 2."), "grey"] : verdictText(R);
+  const msgs = R.exceptions.filter(m => m.level !== "stop");
+  const so = state.signoff;
+  const isDraft = !state.step2ok || R.undecided > 0 || R.lenderEnd == null;
+  const accOpts = () => {
+    const cands = R.candidates || []; const others = (state.gl.names).filter(n => !cands.includes(n));
+    let h = ""; if (!R.loan) h += `<option value="">Choose the loan account...</option>`;
+    h += `<optgroup label="Named like a loan">` + cands.map(n => `<option ${n === R.loan ? "selected" : ""}>${esc(n)}</option>`).join("") + `</optgroup>`;
+    h += `<optgroup label="Other accounts">` + others.map(n => `<option ${n === R.loan ? "selected" : ""}>${esc(n)}</option>`).join("") + `</optgroup>`;
+    return h;
+  };
+  const field = (id, label, hint) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" inputmode="decimal" value="${esc(state.raw[id] != null ? state.raw[id] : "")}" class="${state.bad[id] ? "bad" : ""}">${state.bad[id] ? `<div class="err">${esc(state.bad[id])}</div>` : ""}${hint ? `<div class="you">${hint}</div>` : ""}</div>`;
+  let h = `<h1 id="top">Does the loan tie to the lender?</h1>
+  <div>${esc(R.company || "")}</div><div>Year ${us(parseIsoDay(R.yearStart))} to ${us(parseIsoDay(R.yearEnd))}</div>
+  ${state.swapped ? `<div class="msg care"><b>Look.</b> The two files were in each other's boxes. I swapped them back: the ledger is ${esc(state.booksName)}, the lender's file is ${esc(state.lenderName)}.</div>` : ""}
+  <div id="verdict" class="${vc}"><b>${esc(vt)}</b>${early ? "" : `<div>${esc(countLine(R))}</div>`}</div>
+  <div class="signoff">
+   <div><label for="so-client">Client</label><input id="so-client" value="${esc(so.client)}"></div>
+   <div><label for="so-ref">Workpaper ref.</label><input id="so-ref" value="${esc(so.ref)}"></div>
+   <div><label for="so-prep">Prepared by</label><input id="so-prep" value="${esc(so.prep)}"></div>
+   <div><label for="so-prepOn">Prepared on (date)</label><input id="so-prepOn" value="${esc(so.prepOn)}"></div>
+   <div><label for="so-rev">Reviewed by</label><input id="so-rev" value="${esc(so.rev)}"></div>
+   <div><label for="so-revOn">Reviewed on (date)</label><input id="so-revOn" value="${esc(so.revOn)}"></div>
+  </div>
+  <div id="stop-banner" hidden></div>
+  <h2>Check these first</h2>
+  ${msgs.length ? msgs.map(m => `<div class="msg ${m.level}"><b>${m.level === "care" ? "Look." : "For your file."}</b> ${esc(m.message)}</div>`).join("") : "<p>Nothing to flag.</p>"}`;
+  // step 2
+  const lenderSide = state.noLender ? "No lender file: the loan's terms you type" : `${esc(state.lenderName)}, ${state.lenderFile.length} rows${_.lrows && _.lrows.length ? " to " + us(_.lrows[_.lrows.length - 1].date) : ""}`;
+  h += `<section id="step2"><h2>Step 2. Check what was read <span class="you">(you check)</span></h2>
+  <div class="howto"><b>What this is for:</b> make sure the page read the right account, year and balances. <b>What to do:</b> check each line; type the figures from the lender's year-end statement if you have them; then press the button at the bottom.</div>
+  <table class="cards"><thead><tr><th>What</th><th>What was read</th></tr></thead><tbody>
+  <tr><td data-label="What">The general ledger</td><td data-label="What was read">${esc(state.gl.layout)}, ${state.gl.names.length} accounts (${esc(state.booksName)})</td></tr>
+  <tr><td data-label="What">The loan account</td><td data-label="What was read"><select id="account">${accOpts()}</select>${R.loanAccounts && R.loanAccounts.length > 1 ? "<div>With its sub-accounts: " + esc(R.loanAccounts.slice(1).join(", ")) + "</div>" : ""}${(R.candidates || []).length > 1 && R.loanFrom === "guessed" ? "<div>Picked among several: its payments match the lender's.</div>" : ""}</td></tr>
+  <tr><td data-label="What">Interest</td><td data-label="What was read">${esc((R.interestAccounts || []).join(", ") || "none found")}${R.interestAccount ? "; corrections go to " + esc(R.interestAccount) : ""}</td></tr>
+  <tr><td data-label="What">The year</td><td data-label="What was read">${us(parseIsoDay(R.yearStart))} to ${us(parseIsoDay(R.yearEnd))} (${R.yearEndFrom === "heading" ? "from the ledger's heading" : R.yearEndFrom === "typed" ? "you typed it" : "assumed"})</td></tr>
+  <tr><td data-label="What">The lender's side</td><td data-label="What was read">${lenderSide}</td></tr>
+  <tr><td data-label="What">Owed at the start of the year</td><td data-label="What was read">books ${money(early ? Math.round(R.booksOpen * 100) : _.booksOpen)}; the lender ${R.lenderOpen == null ? "not known" : money(_.lenderOpen)}</td></tr>
+  ${!early && !state.noLender ? `<tr><td data-label="What">In the lender's file</td><td data-label="What was read">${_.fileEnd != null ? money(_.fileEnd) + " owed at " + us(_.fileEndDate) : "no balance up to the year end"}; interest paid in the year ${money(_.fileInterest)}</td></tr>` : ""}
+  <tr><td data-label="What">Rate</td><td data-label="What was read">${R.rate == null ? "not known" : R.rate.toFixed(3) + "% (" + (R.rateFrom === "estimated" ? "worked out from the lender's latest interest" : R.rateFrom === "typed" ? "you typed it" : "the terms") + ")"}</td></tr>
+  </tbody></table>`;
+  if (state.noLender) h += `<h3>The loan's terms</h3>${field("rate", "The note's rate, % a year")}${field("t-payment", "The monthly payment (principal and interest)")}${field("t-day", "The day of the month it is due (1 to 31)")}${field("t-start", "The balance owed at the start of the year (if you have it)")}`;
+  h += `<h3>From the lender's year-end statement</h3>
+  ${field("lender-end", "The lender's balance at " + us(parseIsoDay(R.yearEnd)))}
+  ${field("lender-interest", "Interest paid in the year (its statement or Form 1098)")}
+  ${state.noLender ? "" : field("rate", "The note's rate, % a year" + (R.rate != null && R.rateFrom !== "typed" ? " (if not " + R.rate.toFixed(3) + "%)" : ""))}
+  ${field("maturity", "The maturity date (m/d/yyyy), if you have it")}
+  ${field("year-end", "The year end (m/d/yyyy), if not " + us(parseIsoDay(R.yearEnd)))}
+  <p><button id="apply">Update</button> <button class="main" id="read-ok">This is right: go to step 3</button></p></section>`;
+  // step 3
+  if (!early) {
+    const look = _.kept.filter(p => p.kind !== "agrees" || p.transit);
+    const agree = _.kept.filter(p => p.kind === "agrees" && !p.transit);
+    const yr = ymd(_.yearEnd).y;
+    const row = p => `<tr><td data-label="Lender's date">${us(p.date)}</td><td data-label="Payment" class="num">${money(p.total)}</td><td data-label="Lender: principal / interest">${money(p.principal)} / ${money(p.interest)}${p.other ? " + " + money(p.other) + " escrow or fees" : ""}</td><td data-label="In the books">${p.tx ? us(p.tx.date) + (p.tx.num ? " #" + esc(p.tx.num) : "") : "not found"}</td><td data-label="Books: principal / interest">${p.tx ? money(p.tx.P) + " / " + money(p.tx.I) + (p.tx.O.length ? " + " + money(p.tx.sumO) + " to " + esc([...new Set(p.tx.O.map(o => o.acct))].join(", ")) : "") : ""}</td><td data-label="What it is"><b>${esc(p.transit ? "In transit (books " + us(p.tx.date) + ", lender " + us(p.date) + "); " + p.kind : p.kind)}</b>${p.decision ? `<div><label><input type="radio" class="dec" name="dec-${p.id}" data-id="${p.id}" value="record" ${p.decision === "record" ? "checked" : ""}> ${p.kind === "recorded after year end" ? "Move it into " + yr : "Record it in " + yr}</label><div class="you">${p.kind === "recorded after year end" ? "Adds an entry at the year end; better to redate the books' entry." : "Adds an entry recording the payment."}</div><label><input type="radio" class="dec" name="dec-${p.id}" data-id="${p.id}" value="leave" ${p.decision === "leave" ? "checked" : ""}> ${p.kind === "recorded after year end" ? "Leave it in " + (yr + 1) : "Leave it out"}</label><div class="you">It stays a reconciling item.</div></div>` : ""}</td></tr>`;
+    const head = `<thead><tr><th>Lender's date</th><th class="num">Payment</th><th>Lender: principal / interest</th><th>In the books</th><th>Books: principal / interest</th><th>What it is</th></tr></thead>`;
+    h += `<section id="step3"><h2>Step 3. Decide what was found <span class="you">(you decide)</span></h2>
+    <div class="howto"><b>What this is for:</b> every lender payment of the year beside the books' entry. <b>What to do:</b> read the ones that need a look; where there are buttons, choose. Nothing missing is recorded until you say so.</div>
+    <h3>Needs a look (${look.length})</h3>${look.length ? `<table class="cards">${head}<tbody>${look.map(row).join("")}</tbody></table>` : "<p>Nothing.</p>"}
+    <details><summary>${agree.length} payments agree exactly: show them</summary><table class="cards">${head}<tbody class="folded">${agree.map(row).join("")}</tbody></table></details>
+    ${_.booksOnly.length ? `<h3>In the books, not at the lender</h3><ul>${_.booksOnly.map(t => `<li>${us(t.date)} ${t.num ? "#" + esc(t.num) : ""} ${money(t.total)} (principal ${money(t.P)})</li>`).join("")}</ul>` : ""}
+    ${_.afterFile.length ? `<h3>After the lender's file ends</h3><ul>${_.afterFile.map(t => `<li>${us(t.date)} ${t.num ? "#" + esc(t.num) : ""} ${money(t.total)}</li>`).join("")}</ul>` : ""}
+    ${_.returnedList.length ? `<h3>Returned payments</h3><ul>${R.returnedList.map(r => `<li>${esc(r.side)} ${esc(r.date)} ${r.amount != null ? "$" + r.amount.toFixed(2) : ""}</li>`).join("")}</ul>` : ""}
+    ${_.otherRows.length ? `<h3>Lender rows that are not payments</h3><ul>${_.otherRows.map(r => `<li>${us(r.date)} ${esc(r.desc)} ${money(r.total)}</li>`).join("")}</ul>` : ""}
+    </section>`;
+    // step 4
+    const pr = (label, c, cls) => `<tr class="${cls || ""}"><td>${label}</td><td class="num">${c == null ? "not known" : pmoney(c)}</td></tr>`;
+    const srcLabel = R.lenderEndFrom === "typed" ? "typed from its statement" : R.lenderEndFrom === "file" ? "its file, " + us(_.fileEndDate) : R.lenderEndFrom === "terms" ? "the terms" : "not known";
+    h += `<section id="step4"><h2>Step 4. The reconciliation <span class="you">(built from your choices)</span></h2>
+    <p class="noprint"><button class="main" id="print">Print or save as PDF</button> <a href="#" id="startover">Start over with other files</a></p>
+    ${isDraft ? `<div class="draft">Draft, not finished: ${[!state.step2ok ? "step 2 is not checked" : null, R.undecided ? R.undecided + " payment(s) to decide in step 3" : null, R.lenderEnd == null ? "no lender balance" : null].filter(Boolean).join("; ")}.</div>` : ""}
+    <h3>Sources and decisions</h3><table><tbody>
+     <tr><td>The general ledger</td><td>${esc(state.booksName)}</td></tr>
+     <tr><td>The lender's file</td><td>${esc(state.lenderName || "none: the terms typed")}</td></tr>
+     <tr><td>The loan account</td><td>${esc(R.loan)} (${R.loanFrom === "chosen" ? "you chose it" : "picked by the page"})</td></tr>
+     <tr><td>The year</td><td>${us(parseIsoDay(R.yearStart))} to ${us(parseIsoDay(R.yearEnd))} (${esc(R.yearEndFrom)})</td></tr>
+     <tr><td>The lender's balance</td><td>${R.lenderEnd == null ? "not known" : money(_.lenderEnd) + " (" + srcLabel + ")"}${R.lenderEndFrom === "typed" && _.fileEnd != null ? "; the file shows " + money(_.fileEnd) : ""}</td></tr>
+     <tr><td>Step 2 checked</td><td>${state.step2ok ? "yes" : "no"}</td></tr>
+     <tr><td>Decisions</td><td>${_.kept.filter(p => p.decision).length ? _.kept.filter(p => p.decision).map(p => us(p.date) + " " + money(p.total) + ": " + p.decision).join("; ") : "none needed"}</td></tr>
+    </tbody></table>
+    <h3>The proof</h3><table id="proof"><tbody>
+     ${pr("Owed per books, " + us(_.yearEnd), _.booksEnd)}
+     ${pr("Principal the entry corrects", -_.loanCorr)}
+     ${_.recPrin ? pr("Principal of payments to record", -_.recPrin) : ""}
+     ${pr("<b>Owed per books, adjusted</b>", _.adjBooks, "total")}
+     ${pr("Owed per the lender, " + us(_.yearEnd) + " (" + srcLabel + ")", _.lenderEnd)}
+     ${pr("Payments in transit (the books have them, the lender not yet)", _.lenderEnd == null ? null : -_.transitPrin)}
+     ${pr("<b>Owed per the lender, adjusted</b>", _.adjLender, "total")}
+     ${pr("<b>Books over (under) the lender</b>", _.difference == null ? null : -_.difference, "total")}
+     ${_.difference ? _.explained.map(e => pr(esc(e.what) + (e.date ? " " + us(parseIsoDay(e.date)) : "") + (e.num ? " #" + esc(e.num) : ""), e.amount)).join("") + pr("Not explained", _.unexplained) : ""}
+    </tbody></table>
+    <h3>Interest paid in the year</h3><table id="interest"><tbody>
+     ${pr("Per the lender" + (state.inputs.lenderInterest != null ? " (typed)" : ""), _.lenderInterest)}
+     ${pr("Per books now", _.booksInterestNow)}
+     ${pr("The entry's correction", _.intCorr)}
+     ${_.recInt ? pr("Payments to record", _.recInt) : ""}
+     ${pr("<b>Per books after the entry</b>", _.booksInterest, "total")}
+     ${_.lenderInterest != null && _.lenderInterest !== _.booksInterest ? pr("Lender over (under) books", _.lenderInterest - _.booksInterest) + (_.transitPrin ? pr("In transit (interest in the books' year, the lender's next)", -_.kept.filter(p => p.transit).reduce((s, p) => s + p.interest, 0)) : "") : ""}
+    </tbody></table>
+    <h3>Entries</h3><div id="entries">${entriesHtml(R)}</div>
+    <h3>For the year-end statements</h3><ul>
+     <li>${_.current == null ? "Current portion: not known. Type the maturity date, or the rate, in step 2." : "Of the " + money(_.base) + " owed after the entry: current portion " + money(_.current) + ", long-term " + money(_.base - _.current) + " (" + (R.currentFrom === "maturity" ? "from the maturity date you typed" : R.currentFrom === "schedule" ? "the principal of the next 12 payments in the lender's file" : "the next 12 payments projected at " + R.rate.toFixed(3) + "% with the regular payment " + money(R._pay)) + "). If the balance sheet shows them apart, move " + money(_.current) + " to \u201cCurrent portion of long-term debt\u201d."}</li>
+     <li>${_.accrued == null ? "Accrued interest: not known." : _.accrued > 0 ? "Accrued interest " + money(_.accrued) + " from " + us(_.paidTo) + " to " + us(_.yearEnd) + ": debit interest expense, credit accrued interest payable, and reverse it the next day." : "Accrued interest: none; interest is paid to " + us(_.paidTo) + ", past the year end."}</li>
+    </ul>
+    <h3>Questions for the client</h3><ol>${questions(R).map(q => "<li>" + esc(q) + "</li>").join("")}</ol>
+    <div class="sig"><p>Prepared by ________________________ Date ____________</p><p>Reviewed by ________________________ Date ____________</p></div>
+    </section>`;
+  }
+  h += `<footer>Made by "Does the loan tie to the lender?" version ${VERSION}, on this computer. The files were read here and not sent anywhere. Arithmetic is done in whole cents. The lender's figures are the authority; you decide what to post.</footer>`;
+  $("app").innerHTML = h;
+  document.title = (isDraft ? "DRAFT " : "") + "Loan reconciliation: " + (R.loan || "") + ", year ended " + us(parseIsoDay(R.yearEnd));
+  wire();
+  drawBar();
+  if (!first) { window.scrollTo(0, scrollY); if (focusId && $(focusId)) $(focusId).focus(); }
+}
+function entriesHtml(R) {
+  const _ = R._; let h = "";
+  const tbl = (lines) => { const rows = Object.entries(lines).sort((a, b) => b[1] - a[1]); const dr = rows.filter(r => r[1] > 0), cr = rows.filter(r => r[1] < 0); const td = dr.reduce((s, r) => s + r[1], 0); return `<table class="cards"><thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead><tbody>${dr.map(r => `<tr><td data-label="Account">${esc(r[0])}</td><td data-label="Debit" class="num">${money(r[1])}</td><td data-label="Credit" class="num"></td></tr>`).join("")}${cr.map(r => `<tr><td data-label="Account">&nbsp;&nbsp;&nbsp;${esc(r[0])}</td><td data-label="Debit" class="num"></td><td data-label="Credit" class="num">${money(-r[1])}</td></tr>`).join("")}<tr class="total"><td data-label="Totals">Totals</td><td data-label="Debit" class="num">${money(td)}</td><td data-label="Credit" class="num">${money(td)}</td></tr></tbody></table>`; };
+  if (Object.keys(_.entry).length) {
+    h += `<h4>AJE 1, ${us(_.yearEnd)}</h4>` + tbl(_.entry);
+    const n = _.entryWhy.reduce((s, w) => s + w._pays.length, 0);
+    h += `<p><b>Explanation:</b> <i>Correct the year's payments to the lender's split (${n} payment${n === 1 ? "" : "s"}).</i></p><ul>` + _.entryWhy.map(w => `<li>${us(parseIsoDay(w.date))}${w.num ? " #" + esc(w.num) : ""} (${esc(w.kind)}): ${Object.entries(w._lines).map(([a, v]) => esc(a) + " " + pmoney(v)).join(", ")}</li>`).join("") + "</ul>";
+  }
+  let k = Object.keys(_.entry).length ? 2 : 1;
+  for (const r of _.recordList) {
+    h += `<h4>AJE ${k++}, ${us(_.yearEnd)}</h4>` + tbl(r._lines) + `<p><b>Explanation:</b> record the lender's payment of ${us(r._p.date)} (${esc(r.kind)}), paid from ${esc(r.bank)}. Check the bank reconciliation first.</p>`;
+    if (r.kind === "recorded after year end") h += `<p>Better: redate #${esc(r.num || "")} from ${us(r._p.tx.date)} to ${us(r._p.date)}. Or post this at the year end and reverse it the next day.</p>`;
+  }
+  if (!h) {
+    let why = "everything agrees";
+    if (R.lenderEnd == null) why = "the lender's balance is not known (not proven)";
+    else if (R.exceptions.some(e => e.code === "NO_MATCHES")) why = "no payments match";
+    else if (R.left) why = "payments left out by your choice";
+    else if (_.kept.some(p => p.kind === "amount differs" || p.kind.startsWith("booked to another loan"))) why = "the differences need the client's answer";
+    else if (R.splitOnly) why = "split only: nothing is proven or corrected";
+    h = `<p>No entry proposed: ${esc(why)}.</p>`;
+  }
+  return h;
+}
+function questions(R) {
+  const _ = R._; const q = [];
+  for (const p of _.kept.filter(p => p.kind === "amount differs")) q.push(`The lender shows ${money(p.total)} on ${us(p.date)}; the books ${money(p.tx.total)}${p.tx.num ? " (#" + p.tx.num + ")" : ""}. What cleared the bank?`);
+  for (const t of _.booksOnly) q.push(`The books show a loan payment of ${money(t.total)} on ${us(t.date)}${t.num ? " (#" + t.num + ")" : ""} that the lender does not. Was it entered twice, or for another loan?`);
+  for (const p of _.kept.filter(p => p.kind === "not in the books")) q.push(`The lender received ${money(p.total)} on ${us(p.date)}, not in the books. From which account was it paid?`);
+  const be = _.kept.filter(p => p.kind.startsWith("booked all to"));
+  if (be.length) q.push(`Loan payments were booked to ${[...new Set(be.map(p => p.kind.slice(14)))].join(", ")} (${be.map(p => us(p.tx.date) + (p.tx.num ? " #" + p.tx.num : "")).join(", ")}). Is a bank rule doing that? Anything else from the lender booked there?`);
+  const ol = _.kept.filter(p => p.kind.startsWith("booked to another loan"));
+  if (ol.length) q.push(`Payments were booked to another loan (${ol.map(p => us(p.date)).join(", ")}). Which loan were they for?`);
+  if (_.lenderOpen != null && _.lenderOpen !== _.booksOpen) q.push(`Owed at the start of the year differs (books ${money(_.booksOpen)}, lender ${money(_.lenderOpen)}). Was last year's adjusting entry posted?`);
+  if (R.advancesLender !== R.advancesBooks) q.push(`New borrowing differs between the books and the lender. Please send the loan papers (financed fees and add-ons).`);
+  if (R.exceptions.some(e => e.code === "INTEREST_ONLY")) q.push(`The note paid interest only this year. When is it due in full?`);
+  q.push("Is there any other loan, line of credit or note, including from the owner?");
+  return q;
+}
+function readInput(id, v) {
+  const s = String(v).trim();
+  if (s === "") return { ok: true, val: null };
+  if (id === "rate") { const n = parseFloat(s.replace("%", "")); if (!/^\d*\.?\d+\s*%?$/.test(s) || !(n > 0 && n < 100)) return { ok: false, msg: "Not a rate. Type it like 7.25." }; return { ok: true, val: Math.round(n * 1000) }; }
+  if (id === "t-day") { const m = s.match(/^(\d{1,2})(st|nd|rd|th)?$/i); if (!m || +m[1] < 1 || +m[1] > 31) return { ok: false, msg: "Not a day. Type a day 1 to 31." }; return { ok: true, val: +m[1] }; }
+  if (id === "maturity" || id === "year-end") { const d = parseDate(s); if (d == null || !/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(s)) return { ok: false, msg: "Not a date. Type it like 12/31/2026." }; return { ok: true, val: d }; }
+  const a = parseAmount(s); if (a.k !== "ok") return { ok: false, msg: "Not an amount. Type it like 12,345.67." }; return { ok: true, val: a.c };
+}
+const INPUT_KEY = { "lender-end": "lenderEnd", "lender-interest": "lenderInterest", "rate": "rate", "maturity": "maturity", "year-end": "yearEnd", "t-payment": "tPayment", "t-day": "tDay", "t-start": "tStart" };
+function applyInputs() {
+  let changed = false;
+  for (const id of Object.keys(INPUT_KEY)) {
+    const el = $(id); if (!el) continue;
+    const v = el.value; state.raw[id] = v;
+    const r = readInput(id, v);
+    if (!r.ok) { state.bad[id] = r.msg; continue; }
+    delete state.bad[id];
+    if (state.inputs[INPUT_KEY[id]] !== r.val) { if (r.val == null) delete state.inputs[INPUT_KEY[id]]; else state.inputs[INPUT_KEY[id]] = r.val; changed = true; }
+  }
+  return changed;
+}
+function saveSignoff() { const so = state.signoff; for (const [k, id] of [["client", "so-client"], ["ref", "so-ref"], ["prep", "so-prep"], ["prepOn", "so-prepOn"], ["rev", "so-rev"], ["revOn", "so-revOn"]]) if ($(id)) so[k] = $(id).value; }
+function redrawSoon() { setTimeout(() => { saveSignoff(); applyInputs(); recompute(false); }, 0); }
+function wire() {
+  for (const id of Object.keys(INPUT_KEY)) {
+    const el = $(id); if (!el) continue;
+    el.addEventListener("change", redrawSoon);
+    el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); redrawSoon(); } });
+  }
+  for (const id of ["so-client", "so-ref", "so-prep", "so-prepOn", "so-rev", "so-revOn"]) { const el = $(id); if (el) el.addEventListener("input", saveSignoff); }
+  if ($("account")) $("account").addEventListener("change", e => { state.account = e.target.value || null; state.decisions = {}; saveSignoff(); recompute(false); });
+  if ($("apply")) $("apply").addEventListener("click", () => { saveSignoff(); applyInputs(); recompute(false); });
+  if ($("read-ok")) $("read-ok").addEventListener("click", () => { saveSignoff(); applyInputs(); state.step2ok = true; recompute(false); const s = $("step3"); if (s) s.scrollIntoView(); });
+  document.querySelectorAll("input.dec").forEach(r => r.addEventListener("change", e => { state.decisions[e.target.dataset.id] = e.target.value; saveSignoff(); recompute(false); }));
+  if ($("print")) $("print").addEventListener("click", () => {
+    const R = state.report; const draft = !state.step2ok || R.undecided > 0 || R.lenderEnd == null;
+    if (draft && !confirm("This reconciliation is not finished. Print it marked DRAFT?")) return;
+    window.print();
+  });
+  if ($("startover")) $("startover").addEventListener("click", e => { e.preventDefault(); startOver(); });
+}
+function startOver() {
+  if (state.gl && !confirm("Start over with other files? What you typed and decided is cleared; the sign-off boxes are kept.")) return;
+  const so = state.signoff;
+  Object.assign(state, { books: null, lenderFile: null, booksName: null, lenderName: null, gl: null, lender: null, noLender: false, inputs: {}, raw: {}, bad: {}, account: null, decisions: {}, step2ok: false, report: null, swapped: false });
+  state.signoff = so; window.__report = undefined; startScreen(); window.scrollTo(0, 0);
+}
+function drawBar() {
+  const R = state.report; const have = !!(state.gl && R);
+  const steps = [["1", "Give the two files", "you", "top"], ["2", "Check what was read", "you check", "step2"], ["3", "Decide what was found", "you decide", "step3"], ["4", "Print the reconciliation", "built from your choices", "step4"]];
+  const done = { 1: have, 2: have && state.step2ok, 3: have && R.undecided === 0 && !R._early, 4: have && state.step2ok && R.undecided === 0 && R.lenderEnd != null };
+  let cur = 1;
+  if (have) for (const [n, , , id] of steps) { const el = $(id); if (el && el.getBoundingClientRect().top < 140) cur = +n; }
+  $("stepbar").innerHTML = steps.map(([n, t, w, id]) => {
+    const label = `${done[n] ? "\u2713 " : ""}${n} ${t} <small>(${w})</small>`;
+    const cls = +n === cur ? "on" : "";
+    if (!have) return `<span class="${cls}">${label}</span>`;
+    return `<a href="#${id}" data-step="${n}" class="${cls}">${label}</a>`;
+  }).join("");
+  if (have) $("stepbar").querySelectorAll("a").forEach(a => a.addEventListener("click", e => { if (a.dataset.step === "1") { e.preventDefault(); startOver(); } }));
+  const todo = !have ? "Give the two files." : !state.step2ok ? "Still to do: check what was read in step 2." : R.undecided ? "Still to do: decide " + R.undecided + " payment(s) in step 3." : R.lenderEnd == null ? "Still to do: type the lender's balance in step 2." : "Done: print the reconciliation in step 4.";
+  $("where").textContent = "You are looking at step " + cur + " of 4. " + todo;
+}
+window.addEventListener("scroll", () => { if (state.report) drawBar(); }, { passive: true });
+window.addEventListener("error", e => { window.__report = { status: "ERROR", message: String(e.message) }; });
+startScreen();
+</script>
+</body>
+</html>

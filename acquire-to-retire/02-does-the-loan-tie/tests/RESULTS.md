@@ -137,6 +137,24 @@ payment left out by decision (case 35). Now 38 of the 40 are caught. The other t
 - counting accrued days as actual days instead of 30/360 gives the same answer unless interest was
   last paid two or more months before the year end with no later payment known. No case has that.
 
+### Rebuilt from the prompt
+A fresh AI session, given only `PROMPT.txt` (frozen in `rebuild-check/rebuild-1/PROMPT-as-given.txt`)
+and the test runner, wrote the tool from scratch. It never saw this tool, the rules, the generator or
+the answer key. Its first build passed 30 of 35 cases. Four of the failures were its own coding slip
+(a table helper that dropped the decision buttons and the account picker). One was the prompt's: it
+did not say in what order the loan's sub-accounts are listed (case 13). After one round of fixes its
+build passed 35 of 35, 1,774 of 1,774. Its notes list 24 sentences it found unclear. These were
+changed in the prompt afterwards:
+- the order of the loan accounts (the ledger's own order);
+- what a trailing CR or DR does to an amount;
+- which stop wins when a ledger has both unread rows and accounts that do not add up.
+
+It also found that the test runner waited for the report to change after every action, which an
+action that changes no figure (a maturity more than a year out) would not do. The runner now waits up
+to 3 seconds and goes on; both builds still pass 35 of 35. The other ambiguities are in its notes;
+none changes a figure in any of the 35 cases. While it ran, case 02 and its key were changed (May's
+interest booked to a second interest account); its final run used the new case and passed it.
+
 ## Timing
 
 Each case runs in a real browser in 80 to 200 ms, files read and every figure worked out.

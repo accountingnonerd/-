@@ -55,7 +55,8 @@ function compare(key, rep) {
     await page.goto("file://" + agentPath);
     const t0 = Date.now(); let rep = null, shown = {};
     const snap = () => page.evaluate(() => JSON.stringify(window.__report === undefined ? null : window.__report));
-    const wait = (b) => page.waitForFunction((x) => JSON.stringify(window.__report === undefined ? null : window.__report) !== x, b, { timeout: 10000 });
+    // After each action, wait for the report to be redone; an action that changes no figure (a maturity more than a year out) may leave it as it was, so this never fails a case by itself.
+    const wait = (b) => page.waitForFunction((x) => JSON.stringify(window.__report === undefined ? null : window.__report) !== x, b, { timeout: 3000 }).catch(() => page.waitForTimeout(300));
     try {
       await page.setInputFiles("input#books-file", path.join(HERE, "cases", key.booksFile));
       if (key.lenderFile) await page.setInputFiles("input#lender-file", path.join(HERE, "cases", key.lenderFile)); else await page.click("button#no-lender");

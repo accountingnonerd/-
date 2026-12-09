@@ -1,0 +1,486 @@
+{
+  "page": "first-generated.html",
+  "sheetjsStandIn": "cdnjs URL served from local xlsx.full.min.js",
+  "open": {
+    "title": "Does the loan tie to the lender?",
+    "h1": "Does the loan tie to the lender?",
+    "inputs": 2
+  },
+  "errors": [],
+  "verdictBefore": "Ford Truck Loan, year ended 12/31/2026: the books are $1,086.73 over the lender at the year end (11 payments booked differently). After the entry in step 4 they agree: $28,234.07 owed.\n13 payments checked: 2 agree, 9 split differently, 1 booked all to Truck Expense, 1 in transit.",
+  "step2Inputs": {
+    "lender-end": "",
+    "lender-interest": "",
+    "rate": "",
+    "maturity": "",
+    "year-end": ""
+  },
+  "step2Text": "Step 2. Check what was read (you check)\nWhat this is for: make sure the page read the right account, year and balances. What to do: check each line; type the figures from the lender's year-end statement if you have them; then press the button at the bottom.\nWhat\tWhat was read\nThe general ledger\tQuickBooks Online, 4 accounts (mapleton-general-ledger.xlsx)\nThe loan account\t\nFord Truck Loan\nChecking\nInterest Expense\nTruck Expense\n\nInterest\tInterest Expense; corrections go to Interest Expense\nThe year\t1/1/2026 to 12/31/2026 (from the ledger's heading)\nThe lender's side\tmapleton-ford-credit-history.csv, 29 rows to 1/4/2027\nOwed at the start of the year\tbooks $38,304.10; the lender $38,304.10\nIn the lender's file\t$29,035.62 owed at 12/3/2026; interest paid in the year $2,353.52\nRate\t6.900% (worked out from the lender's latest interest)\nFrom the lender's year-end statement\nThe lender's balance at 12/31/2026\nInterest paid in the year (its statement or Form 1098)\nThe note's rate, % a year (if not 6.900%)\nThe maturity date (m/d/yyyy), if you have it\nThe year end (m/d/yyyy), if not 12/31/2026\n\nUpdate This is right: go to step 3",
+  "verdict": "Ford Truck Loan, year ended 12/31/2026: the books are $1,086.73 over the lender at the year end (11 payments booked differently). After the entry in step 4 they agree: $28,234.07 owed.\n13 payments checked: 2 agree, 9 split differently, 1 booked all to Truck Expense, 1 in transit.",
+  "checkFirst": [
+    "Look. Split differently from the lender's principal and interest: 3/3/2026 $968.50, 4/3/2026 $968.50, 5/3/2026 $968.50, 6/3/2026 $968.50 and 6 more. Corrected in the entry (step 4).",
+    "Look. Booked to another account, not the loan and interest: 8/3/2026 $968.50 to Truck Expense. Corrected in the entry (step 4).",
+    "For your file. In transit at the year end: $968.50 (books 12/29/2026, lender 1/4/2027). A reconciling item, not an error.",
+    "For your file. The rate, 6.900%, is worked out from the lender's interest on 12/3/2026. Type the note's rate in step 2 if it differs."
+  ],
+  "step3": "Step 3. Decide what was found (you decide)\nWhat this is for: every lender payment of the year beside the books' entry. What to do: read the ones that need a look; where there are buttons, choose. Nothing missing is recorded until you say so.\nNeeds a look (11)\nLender's date\tPayment\tLender: principal / interest\tIn the books\tBooks: principal / interest\tWhat it is\n3/3/2026\t$968.50\t$756.88 / $211.62\t3/1/2026 #3102\t$748.25 / $220.25\tsplit differs\n4/3/2026\t$968.50\t$761.23 / $207.27\t4/1/2026 #3103\t$748.25 / $220.25\tsplit differs\n5/3/2026\t$968.50\t$765.61 / $202.89\t5/1/2026 #3104\t$748.25 / $220.25\tsplit differs\n6/3/2026\t$968.50\t$770.01 / $198.49\t6/1/2026 #3105\t$748.25 / $220.25\tsplit differs\n7/3/2026\t$968.50\t$774.44 / $194.06\t7/1/2026 #3106\t$748.25 / $220.25\tsplit differs\n8/3/2026\t$968.50\t$778.89 / $189.61\t8/1/2026 #3107\t$0.00 / $0.00 + $968.50 to Truck Expense\tbooked all to Truck Expense\n9/3/2026\t$968.50\t$783.37 / $185.13\t9/1/2026 #3108\t$748.25 / $220.25\tsplit differs\n10/3/2026\t$968.50\t$787.88 / $180.62\t10/1/2026 #3109\t$748.25 / $220.25\tsplit differs\n11/3/2026\t$968.50\t$792.41 / $176.09\t11/1/2026 #3110\t$748.25 / $220.25\tsplit differs\n12/3/2026\t$968.50\t$796.96 / $171.54\t12/1/2026 #3111\t$748.25 / $220.25\tsplit differs\n1/4/2027\t$968.50\t$801.55 / $166.95\t12/29/2026 #3112\t$748.25 / $220.25\tIn transit (books 12/29/2026, lender 1/4/2027); split differs\n2 payments agree exactly: show them",
+  "proof": "Owed per books, 12/31/2026\t$29,320.80\nPrincipal the entry corrects\t($1,086.73)\nOwed per books, adjusted\t$28,234.07\nOwed per the lender, 12/31/2026 (its file, 12/3/2026)\t$29,035.62\nPayments in transit (the books have them, the lender not yet)\t($801.55)\nOwed per the lender, adjusted\t$28,234.07\nBooks over (under) the lender\t$0.00",
+  "interest": "Per the lender\t$2,353.52\nPer books now\t$2,638.70\nThe entry's correction\t($118.23)\nPer books after the entry\t$2,520.47\nLender over (under) books\t($166.95)\nIn transit (interest in the books' year, the lender's next)\t($166.95)",
+  "entries": "AJE 1, 12/31/2026\nAccount\tDebit\tCredit\nFord Truck Loan\t$1,086.73\t\n   Interest Expense\t\t$118.23\n   Truck Expense\t\t$968.50\nTotals\t$1,086.73\t$1,086.73\n\nExplanation: Correct the year's payments to the lender's split (11 payments).\n\n3/1/2026 #3102 (split differs): Ford Truck Loan $8.63, Interest Expense ($8.63)\n4/1/2026 #3103 (split differs): Ford Truck Loan $12.98, Interest Expense ($12.98)\n5/1/2026 #3104 (split differs): Ford Truck Loan $17.36, Interest Expense ($17.36)\n6/1/2026 #3105 (split differs): Ford Truck Loan $21.76, Interest Expense ($21.76)\n7/1/2026 #3106 (split differs): Ford Truck Loan $26.19, Interest Expense ($26.19)\n8/1/2026 #3107 (booked all to Truck Expense): Ford Truck Loan $778.89, Interest Expense $189.61, Truck Expense ($968.50)\n9/1/2026 #3108 (split differs): Ford Truck Loan $35.12, Interest Expense ($35.12)\n10/1/2026 #3109 (split differs): Ford Truck Loan $39.63, Interest Expense ($39.63)\n11/1/2026 #3110 (split differs): Ford Truck Loan $44.16, Interest Expense ($44.16)\n12/1/2026 #3111 (split differs): Ford Truck Loan $48.71, Interest Expense ($48.71)\n12/29/2026 #3112 (split differs): Ford Truck Loan $53.30, Interest Expense ($53.30)",
+  "yearEndText": [
+    "Of the $28,234.07 owed after the entry: current portion $9,985.73, long-term $18,248.34 (the next 12 payments projected at 6.900% with the regular payment $968.50). If the balance sheet shows them apart, move $9,985.73 to “Current portion of long-term debt”."
+  ],
+  "report": {
+    "version": "2.0.0",
+    "files": {
+      "books": "mapleton-general-ledger.xlsx",
+      "lender": "mapleton-ford-credit-history.csv"
+    },
+    "status": "COMPUTED",
+    "exceptions": [
+      {
+        "code": "SPLIT_DIFFERS",
+        "level": "care",
+        "message": "Split differently from the lender's principal and interest: 3/3/2026 $968.50, 4/3/2026 $968.50, 5/3/2026 $968.50, 6/3/2026 $968.50 and 6 more. Corrected in the entry (step 4)."
+      },
+      {
+        "code": "BOOKED_ELSEWHERE",
+        "level": "care",
+        "message": "Booked to another account, not the loan and interest: 8/3/2026 $968.50 to Truck Expense. Corrected in the entry (step 4)."
+      },
+      {
+        "code": "IN_TRANSIT",
+        "level": "info",
+        "message": "In transit at the year end: $968.50 (books 12/29/2026, lender 1/4/2027). A reconciling item, not an error."
+      },
+      {
+        "code": "RATE_ESTIMATED",
+        "level": "info",
+        "message": "The rate, 6.900%, is worked out from the lender's interest on 12/3/2026. Type the note's rate in step 2 if it differs."
+      }
+    ],
+    "company": "Mapleton Landscaping LLC",
+    "accounts": [
+      "Checking",
+      "Ford Truck Loan",
+      "Interest Expense",
+      "Truck Expense"
+    ],
+    "yearEnd": "2026-12-31",
+    "yearStart": "2026-01-01",
+    "yearEndFrom": "heading",
+    "computed": false,
+    "needTerms": false,
+    "needAccount": false,
+    "candidates": [
+      "Ford Truck Loan"
+    ],
+    "loan": "Ford Truck Loan",
+    "loanFrom": "guessed",
+    "loanAccounts": [
+      "Ford Truck Loan"
+    ],
+    "interestAccounts": [
+      "Interest Expense"
+    ],
+    "booksOpen": 38304.1,
+    "booksEnd": 29320.8,
+    "splitOnly": false,
+    "exact": 13,
+    "interestAccount": "Interest Expense",
+    "payFrom": "Checking",
+    "payments": [
+      {
+        "id": "p0",
+        "kind": "agrees",
+        "lenderDate": "2026-01-03",
+        "total": 968.5,
+        "principal": 748.25,
+        "interest": 220.25,
+        "other": 0,
+        "booksDate": "2026-01-01",
+        "booksPrincipal": 748.25,
+        "booksInterest": 220.25,
+        "booksOther": 0,
+        "booksTotal": 968.5,
+        "booksNum": "3100",
+        "booksOtherAccts": [],
+        "transit": false,
+        "decision": null
+      },
+      {
+        "id": "p1",
+        "kind": "agrees",
+        "lenderDate": "2026-02-03",
+        "total": 968.5,
+        "principal": 752.55,
+        "interest": 215.95,
+        "other": 0,
+        "booksDate": "2026-02-01",
+        "booksPrincipal": 752.55,
+        "booksInterest": 215.95,
+        "booksOther": 0,
+        "booksTotal": 968.5,
+        "booksNum": "3101",
+        "booksOtherAccts": [],
+        "transit": false,
+        "decision": null
+      },
+      {
+        "id": "p2",
+        "kind": "split differs",
+        "lenderDate": "2026-03-03",
+        "total": 968.5,
+        "principal": 756.88,
+        "interest": 211.62,
+        "other": 0,
+        "booksDate": "2026-03-01",
+        "booksPrincipal": 748.25,
+        "booksInterest": 220.25,
+        "booksOther": 0,
+        "booksTotal": 968.5,
+        "booksNum": "3102",
+        "booksOtherAccts": [],
+        "transit": false,
+        "decision": null
+      },
+      {
+        "id": "p3",
+        "kind": "split differs",
+        "lenderDate": "2026-04-03",
+        "total": 968.5,
+        "principal": 761.23,
+        "interest": 207.27,
+        "other": 0,
+        "booksDate": "2026-04-01",
+        "booksPrincipal": 748.25,
+        "booksInterest": 220.25,
+        "booksOther": 0,
+        "booksTotal": 968.5,
+        "booksNum": "3103",
+        "booksOtherAccts": [],
+        "transit": false,
+        "decision": null
+      },
+      {
+        "id": "p4",
+        "kind": "split differs",
+        "lenderDate": "2026-05-03",
+        "total": 968.5,
+        "principal": 765.61,
+        "interest": 202.89,
+        "other": 0,
+        "booksDate": "2026-05-01",
+        "booksPrincipal": 748.25,
+        "booksInterest": 220.25,
+        "booksOther": 0,
+        "booksTotal": 968.5,
+        "booksNum": "3104",
+        "booksOtherAccts": [],
+        "transit": false,
+        "decision": null
+      },
+      {
+        "id": "p5",
+        "kind": "split differs",
+        "lenderDate": "2026-06-03",
+        "total": 968.5,
+        "principal": 770.01,
+        "interest": 198.49,
+        "other": 0,
+        "booksDate": "2026-06-01",
+        "booksPrincipal": 748.25,
+        "booksInterest": 220.25,
+        "booksOther": 0,
+        "booksTotal": 968.5,
+        "booksNum": "3105",
+        "booksOtherAccts": [],
+        "transit": false,
+        "decision": null
+      },
+      {
+        "id": "p6",
+        "kind": "split differs",
+        "lenderDate": "2026-07-03",
+        "total": 968.5,
+        "principal": 774.44,
+        "interest": 194.06,
+        "other": 0,
+        "booksDate": "2026-07-01",
+        "booksPrincipal": 748.25,
+        "booksInterest": 220.25,
+        "booksOther": 0,
+        "booksTotal": 968.5,
+        "booksNum": "3106",
+        "booksOtherAccts": [],
+        "transit": false,
+        "decision": null
+      },
+      {
+        "id": "p7",
+        "kind": "booked all to Truck Expense",
+        "lenderDate": "2026-08-03",
+        "total": 968.5,
+        "principal": 778.89,
+        "interest": 189.61,
+        "other": 0,
+        "booksDate": "2026-08-01",
+        "booksPrincipal": 0,
+        "booksInterest": 0,
+        "booksOther": 968.5,
+        "booksTotal": 968.5,
+        "booksNum": "3107",
+        "booksOtherAccts": [
+          "Truck Expense"
+        ],
+        "transit": false,
+        "decision": null
+      },
+      {
+        "id": "p8",
+        "kind": "split differs",
+        "lenderDate": "2026-09-03",
+        "total": 968.5,
+        "principal": 783.37,
+        "interest": 185.13,
+        "other": 0,
+        "booksDate": "2026-09-01",
+        "booksPrincipal": 748.25,
+        "booksInterest": 220.25,
+        "booksOther": 0,
+        "booksTotal": 968.5,
+        "booksNum": "3108",
+        "booksOtherAccts": [],
+        "transit": false,
+        "decision": null
+      },
+      {
+        "id": "p9",
+        "kind": "split differs",
+        "lenderDate": "2026-10-03",
+        "total": 968.5,
+        "principal": 787.88,
+        "interest": 180.62,
+        "other": 0,
+        "booksDate": "2026-10-01",
+        "booksPrincipal": 748.25,
+        "booksInterest": 220.25,
+        "booksOther": 0,
+        "booksTotal": 968.5,
+        "booksNum": "3109",
+        "booksOtherAccts": [],
+        "transit": false,
+        "decision": null
+      },
+      {
+        "id": "p10",
+        "kind": "split differs",
+        "lenderDate": "2026-11-03",
+        "total": 968.5,
+        "principal": 792.41,
+        "interest": 176.09,
+        "other": 0,
+        "booksDate": "2026-11-01",
+        "booksPrincipal": 748.25,
+        "booksInterest": 220.25,
+        "booksOther": 0,
+        "booksTotal": 968.5,
+        "booksNum": "3110",
+        "booksOtherAccts": [],
+        "transit": false,
+        "decision": null
+      },
+      {
+        "id": "p11",
+        "kind": "split differs",
+        "lenderDate": "2026-12-03",
+        "total": 968.5,
+        "principal": 796.96,
+        "interest": 171.54,
+        "other": 0,
+        "booksDate": "2026-12-01",
+        "booksPrincipal": 748.25,
+        "booksInterest": 220.25,
+        "booksOther": 0,
+        "booksTotal": 968.5,
+        "booksNum": "3111",
+        "booksOtherAccts": [],
+        "transit": false,
+        "decision": null
+      },
+      {
+        "id": "p12",
+        "kind": "split differs",
+        "lenderDate": "2027-01-04",
+        "total": 968.5,
+        "principal": 801.55,
+        "interest": 166.95,
+        "other": 0,
+        "booksDate": "2026-12-29",
+        "booksPrincipal": 748.25,
+        "booksInterest": 220.25,
+        "booksOther": 0,
+        "booksTotal": 968.5,
+        "booksNum": "3112",
+        "booksOtherAccts": [],
+        "transit": true,
+        "decision": null
+      }
+    ],
+    "booksOnly": [],
+    "afterFile": 0,
+    "afterFileList": [],
+    "entry": {
+      "Ford Truck Loan": 1086.73,
+      "Interest Expense": -118.23,
+      "Truck Expense": -968.5
+    },
+    "entryWhy": [
+      {
+        "id": "p2",
+        "date": "2026-03-01",
+        "num": "3102",
+        "kind": "split differs",
+        "lines": {
+          "Ford Truck Loan": 8.63,
+          "Interest Expense": -8.63
+        }
+      },
+      {
+        "id": "p3",
+        "date": "2026-04-01",
+        "num": "3103",
+        "kind": "split differs",
+        "lines": {
+          "Ford Truck Loan": 12.98,
+          "Interest Expense": -12.98
+        }
+      },
+      {
+        "id": "p4",
+        "date": "2026-05-01",
+        "num": "3104",
+        "kind": "split differs",
+        "lines": {
+          "Ford Truck Loan": 17.36,
+          "Interest Expense": -17.36
+        }
+      },
+      {
+        "id": "p5",
+        "date": "2026-06-01",
+        "num": "3105",
+        "kind": "split differs",
+        "lines": {
+          "Ford Truck Loan": 21.76,
+          "Interest Expense": -21.76
+        }
+      },
+      {
+        "id": "p6",
+        "date": "2026-07-01",
+        "num": "3106",
+        "kind": "split differs",
+        "lines": {
+          "Ford Truck Loan": 26.19,
+          "Interest Expense": -26.19
+        }
+      },
+      {
+        "id": "p7",
+        "date": "2026-08-01",
+        "num": "3107",
+        "kind": "booked all to Truck Expense",
+        "lines": {
+          "Ford Truck Loan": 778.89,
+          "Interest Expense": 189.61,
+          "Truck Expense": -968.5
+        }
+      },
+      {
+        "id": "p8",
+        "date": "2026-09-01",
+        "num": "3108",
+        "kind": "split differs",
+        "lines": {
+          "Ford Truck Loan": 35.12,
+          "Interest Expense": -35.12
+        }
+      },
+      {
+        "id": "p9",
+        "date": "2026-10-01",
+        "num": "3109",
+        "kind": "split differs",
+        "lines": {
+          "Ford Truck Loan": 39.63,
+          "Interest Expense": -39.63
+        }
+      },
+      {
+        "id": "p10",
+        "date": "2026-11-01",
+        "num": "3110",
+        "kind": "split differs",
+        "lines": {
+          "Ford Truck Loan": 44.16,
+          "Interest Expense": -44.16
+        }
+      },
+      {
+        "id": "p11",
+        "date": "2026-12-01",
+        "num": "3111",
+        "kind": "split differs",
+        "lines": {
+          "Ford Truck Loan": 48.71,
+          "Interest Expense": -48.71
+        }
+      },
+      {
+        "id": "p12",
+        "date": "2026-12-29",
+        "num": "3112",
+        "kind": "split differs",
+        "lines": {
+          "Ford Truck Loan": 53.3,
+          "Interest Expense": -53.3
+        }
+      }
+    ],
+    "toRecord": 0,
+    "recordList": [],
+    "adjBooks": 28234.07,
+    "lenderEnd": 29035.62,
+    "lenderEndFrom": "file",
+    "fileEnd": 29035.62,
+    "fileEndDate": "2026-12-03",
+    "fileInterest": 2353.52,
+    "adjLender": 28234.07,
+    "difference": 0,
+    "transit": 801.55,
+    "explained": [],
+    "unexplained": 0,
+    "lenderOpen": 38304.1,
+    "lenderInterest": 2353.52,
+    "booksInterest": 2520.47,
+    "booksInterestNow": 2638.7,
+    "rate": 6.9,
+    "rateFrom": "estimated",
+    "current": 9985.73,
+    "currentFrom": "projected",
+    "base": 28234.07,
+    "accrued": 0,
+    "paidTo": "2027-01-03",
+    "advancesLender": 0,
+    "advancesBooks": 0,
+    "returned": 0,
+    "returnedList": [],
+    "otherRows": 0,
+    "otherList": [],
+    "undecided": 0,
+    "left": 0,
+    "verdict": "ties after the entry",
+    "ties": true
+  }
+}
