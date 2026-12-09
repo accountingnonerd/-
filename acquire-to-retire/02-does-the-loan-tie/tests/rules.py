@@ -15,7 +15,8 @@ dates are datetime.date. In the ledger, debits are positive: a loan's balance ow
      when its principal is negative or its description has advance, disbursement, draw or funding;
      otherwise a payment: total = the total column, else principal + interest + escrow + fees; other =
      escrow + fees. Rows after the year end are kept for timing and the current portion.
-   - the loan terms she types (no file): the balance owed at the start of the year, the annual rate,
+   - the loan terms she types (no file): the balance owed at the start of the year (if not typed, the
+     books' balance owed the day before the year starts), the annual rate,
      the monthly payment (principal and interest) and the day of the month it is due. Payments are due
      on that day (the month's last day if shorter) of each month of the year and of the next 12 months;
      each month's interest = balance x rate / 12, rounded half up to the cent; principal = payment -
@@ -114,7 +115,10 @@ def tie(gl, loan, lender=None, terms=None, year_end=None, typed_end=None, typed_
     loan_accts = [a for a in gl if a == loan or a.startswith(loan + ":")]
     int_accts = [a for a in gl if INT_RE.search(a) and not NOT_INT_RE.search(a)]
     computed = lender is None
-    if computed: lender = schedule_from_terms(terms["start"], terms["mp"], terms["payment"], terms["day"], ys, 24)
+    if computed:
+        start = terms.get("start")
+        if start is None: start = -sum(gl[a]["opening"] + sum(l["amount"] for l in gl[a]["lines"] if l["date"] < ys) for a in loan_accts)
+        lender = schedule_from_terms(start, terms["mp"], terms["payment"], terms["day"], ys, 24)
     pays = sorted([r for r in lender if not r["advance"]], key=lambda r: r["date"])
     # transactions
     tx = {}

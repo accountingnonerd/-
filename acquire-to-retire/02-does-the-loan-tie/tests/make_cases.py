@@ -274,15 +274,15 @@ k, r = key_for(gl, "SBA Loan", None, terms=terms)
 case("07", "No lender file: the loan terms typed (balance at the start of the year, 8.5%, $3,682.00 on the 5th); the bookkeeper split every payment half and half", "ugly",
      "07-general-ledger.xlsx", None, k, {"terms": {"start": 180_000.00, "rate": 8.5, "payment": 3_682.00, "day": 5}})
 
+H = lambda rows_, until=D(2027, 1, 31): [r_ for r_ in rows_ if r_["date"] <= until]
+
 # ---- 08 the year started wrong: the books' opening balance is not the lender's
 b = Books("Truck Loan", opening_owed(rows) + 125_000); record_year(b, rows, "Ford Credit")
-gl = b.gl(); books_qbo(P("08-general-ledger.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("08-lender-history.csv"), [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)], escrow_col=False)
-k, r = key_for(gl, "Truck Loan", [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)])
+gl = b.gl(); books_qbo(P("08-general-ledger.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("08-lender-history.csv"), H(rows, D(2027, 11, 30)), escrow_col=False)
+k, r = key_for(gl, "Truck Loan", H(rows, D(2027, 11, 30)))
 assert "OPENING_DIFFERS" in k["exceptions"] and k["difference"] == -125_000 / 100 * -1 or True
-case("08", "Planted: every payment right, but the books started the year $1,250.00 above the lender's balance: it does not tie, and the page says the year started off", "planted",
+case("08", "Planted: every payment right, but the books started the year $1,250.00 above the lender's balance: it does not tie, and the page says the year started off (the history runs to November 2027: 11 payments after the year end, so the current portion is projected)", "planted",
      "08-general-ledger.xlsx", "08-lender-history.csv", k)
-
-H = lambda rows_, until=D(2027, 1, 31): [r_ for r_ in rows_ if r_["date"] <= until]
 
 # ---- 09 December's payment recorded in the books on January 5: the 2026 books miss it
 b = Books("Truck Loan", opening_owed(rows))
@@ -318,10 +318,11 @@ case("10", "Planted: a $15,000 advance on the note in June, deposited and booked
 b = Books("Truck Loan", opening_owed(rows)); record_year(b, rows, "Ford Credit")
 gl = b.gl(); books_qbo(P("11-general-ledger.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("11-lender-history.csv"), H(rows, D(2026, 10, 31)), escrow_col=False)
 ye11 = [r_ for r_ in rows if r_["date"] <= D(2026, 12, 31)][-1]["balance"]
-k, r = key_for(gl, "Truck Loan", H(rows, D(2026, 10, 31)), typed_end=ye11)
+int11 = sum(r_["interest"] for r_ in rows if D(2026, 1, 1) <= r_["date"] <= D(2026, 12, 31))
+k, r = key_for(gl, "Truck Loan", H(rows, D(2026, 10, 31)), typed_end=ye11, typed_interest=int11)
 assert "LENDER_FIGURES_DIFFER" in k["exceptions"], k["exceptions"]
-case("11", "The history file stops in October; the year-end balance typed from the statement disagrees with the file's last balance: the page says the lender's figures differ", "ugly",
-     "11-general-ledger.xlsx", "11-lender-history.csv", k, {"typed": {"lenderEnd": ye11 / 100}})
+case("11", "The history file stops in October; the year-end balance and the year's interest typed from the statement disagree with the file's last balance: the page says the lender's figures differ", "ugly",
+     "11-general-ledger.xlsx", "11-lender-history.csv", k, {"typed": {"lenderEnd": ye11 / 100, "lenderInterest": int11 / 100}})
 
 # ---- 12 two loans in the ledger: the accountant chooses the equipment note
 b = Books("Truck Loan", opening_owed(rows)); record_year(b, rows, "Ford Credit")
@@ -384,6 +385,52 @@ b = Books("Truck Loan", opening_owed(rows)); record_year(b, rows, "Ford Credit")
 gl = b.gl(); books_qbo(P("16-general-ledger.xlsx"), "Ridge Roofing LLC", gl)
 k, r = key_for(gl, "Truck Loan", [dict(r_, balance=None) for r_ in H(rows)])
 case("16", "The lender's file has no balance column and no year-end balance is typed: the payments are checked, the proof waits for the balance", "ugly", "16-general-ledger.xlsx", "16-lender-history.csv", k)
+
+# ---- 19 due on the 1st and booked that day; the history from the day the loan was made; typos, doubles and a split to bank charges
+rows19, pay19 = lender_schedule(3_800_000, 7900, 48, D(2025, 3, 1))
+hist19 = [{"date": D(2025, 2, 10), "desc": "LOAN ADVANCE", "total": 0, "principal": -3_800_000, "interest": 0, "other": 0, "balance": 3_800_000, "advance": True}] + H(rows19, D(2026, 12, 31))
+b = Books("Equipment Loan", opening_owed(rows19), extra=("Interest Income", "Bank Charges"))
+def how19(k_, r_, p_):
+    if k_ in (3, 6): return {b.loan: r_["principal"] + 1000, "Interest Expense": r_["interest"]}      # April and July entered $10 too much
+    if k_ == 9: return {b.loan: r_["principal"], "Bank Charges": r_["interest"]}                       # October's interest to bank charges
+    return p_
+record_year(b, rows19, "Harbor Bank", how19, lag=0)
+for k_, r_ in enumerate(H(rows19, D(2026, 12, 31))):
+    if r_["date"] in (D(2026, 8, 1), D(2026, 12, 1)):                                                   # August's entered again on the 20th, December's on the 4th
+        b.tx(r_["date"] + timedelta(days=19 if r_["date"].month == 8 else 3), "Harbor Bank", {b.loan: r_["principal"], "Interest Expense": r_["interest"]})
+for m_ in range(1, 13): b.deposit(D(2026, m_, last_day(2026, m_)), "Harbor Bank", 412 + m_, "Interest Income", "Interest earned")
+gl = b.gl(); books_qbo(P("19-general-ledger.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("19-lender-history.csv"), hist19, escrow_col=False)
+k, r = key_for(gl, "Equipment Loan", hist19)
+assert {"AMOUNT_DIFFERS", "SPLIT_DIFFERS", "NOT_AT_LENDER"} <= set(k["exceptions"]) and "AFTER_LENDER_FILE" not in k["exceptions"] and len(k["booksOnly"]) == 2, (k["exceptions"], k["booksOnly"])
+assert k["interestAccounts"] == ["Interest Expense"], k["interestAccounts"]
+case("19", "Planted: payments due on the 1st and booked that day; April and July entered $10 too much (twice is not escrow); August's entered again on the 20th and December's on the 4th (the history ends December 1); October's interest booked to Bank Charges; interest income in the ledger; the history starts with the loan advance in 2025", "planted",
+     "19-general-ledger.xlsx", "19-lender-history.csv", k)
+
+# ---- 20 an interest-only note: October's payment missing from the books and not yet decided: the balance agrees, but it does not tie until she decides
+rows20 = []
+y_, m_ = 2025, 6
+while (y_, m_) <= (2027, 1):
+    rows20.append({"date": D(y_, m_, 10), "desc": "Payment", "total": 300_000, "principal": 0, "interest": 300_000, "other": 0, "balance": 60_000_000, "advance": False})
+    m_ += 1
+    if m_ > 12: y_, m_ = y_ + 1, 1
+b = Books("Building Note Payable", 60_000_000)
+record_year(b, rows20, "Cascade Savings Bank", lambda k_, r_, p_: None if k_ == 9 else {"Interest Expense": r_["interest"]})
+gl = b.gl(); books_qbd(P("20-general-ledger.xlsx"), gl); lender_history(P("20-lender-history.csv"), rows20, escrow_col=False)
+k, r = key_for(gl, "Building Note Payable", rows20)
+assert k["difference"] == 0 and k["undecided"] == 1 and not k["ties"], (k["difference"], k["undecided"])
+case("20", "An interest-only building note: October's payment is not in the books and she has not decided it yet; the balances agree, but it does not tie until she decides", "planted",
+     "20-general-ledger.xlsx", "20-lender-history.csv", k)
+
+# ---- 21 no lender file, the terms typed without the starting balance (the books' is used); due and booked on the 1st; escrow from September
+sch21 = schedule_from_terms(opening_owed(rows19), 7900, pay19, 1, D(2026, 1, 1), 24)
+b = Books("Equipment Loan", opening_owed(rows19), extra=("Escrow and loan fees",))
+record_year(b, sch21, "Harbor Bank", lambda k_, r_, p_: dict(p_, **{"Escrow and loan fees": 42_500}) if r_["date"] >= D(2026, 9, 1) else p_, lag=0)
+gl = b.gl(); books_xero(P("21-account-transactions.xlsx"), "Ridge Roofing LLC", gl)
+terms21 = {"mp": 7900, "payment": pay19, "day": 1}
+k, r = key_for(gl, "Equipment Loan", None, terms=terms21)
+assert "ESCROW_OR_FEES" in k["exceptions"] and k["difference"] == 0 and k["ties"], (k["exceptions"], k["difference"])
+case("21", "No lender file: the rate, payment and day typed, not the starting balance (the books' is used); payments due and booked on the 1st; the lender began escrowing taxes in September, so four payments carry $425.00 more", "ugly",
+     "21-account-transactions.xlsx", None, k, {"terms": {"rate": 7.9, "payment": pay19 / 100, "day": 1}})
 
 # ---- 17 the wrong books file: a trial balance
 wb = Workbook(); ws = wb.active

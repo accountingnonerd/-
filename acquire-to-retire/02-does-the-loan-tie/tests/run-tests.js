@@ -68,7 +68,7 @@ function compare(key, rep) {
         if (t.lenderEnd != null) await page.fill("#lender-end", t.lenderEnd.toFixed(2));
         if (t.lenderInterest != null) await page.fill("#lender-interest", t.lenderInterest.toFixed(2));
         if (t.rate != null) await page.fill("#rate", String(t.rate));
-        if (tm) { await page.fill("#rate", String(tm.rate)); await page.fill("#t-start", tm.start.toFixed(2)); await page.fill("#t-payment", tm.payment.toFixed(2)); await page.fill("#t-day", String(tm.day)); }
+        if (tm) { await page.fill("#rate", String(tm.rate)); if (tm.start != null) await page.fill("#t-start", tm.start.toFixed(2)); await page.fill("#t-payment", tm.payment.toFixed(2)); await page.fill("#t-day", String(tm.day)); }
         await page.click("button#apply"); await wait(b);
       }
       for (const [pid, choice] of key.decide || []) { const b = await snap(); await page.check(`input.dec[data-id="${pid}"][value="${choice}"]`); await wait(b); }
