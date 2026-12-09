@@ -1,0 +1,34 @@
+Series 2 · Agent 3 | Does the loan tie to the lender?
+
+The truck loan in the books: $29,320.80. The lender's statement: $29,035.62.
+
+$285.18 apart. Close enough to plug?
+
+No. That $285.18 is $1,086.73 of misposted payments, less $801.55 mailed on December 29 and posted by the lender in January. Plug it, and interest expense is wrong, Truck Expense is wrong, and next year starts from a balance nobody can prove.
+
+Agent 3 of One Painful Problem is a free tool that ties the loan to the lender from two files you already have: the general ledger and the lender's payment history. Watch it in the video: about a minute, on a sample client.
+
+→ Every payment of the year sits beside the lender's: agrees, split differently, booked to another account, missing, paid twice, or in transit
+→ Nothing missing is recorded until you decide
+→ It writes the correcting entry, and shows each payment's share of it
+→ The proof ties to the cent, with every difference itemised
+→ Plus the current portion, the accrued interest and the questions for the client
+
+Nothing is uploaded.
+
+Before release: 35 test files, 1,774 checks. A skeptical-CPA review found the first version gave a balloon note a level-payment current portion, and could merge two autopays into one loan. Both are fixed.
+
+Get it in three steps:
+1. Open the link below. (The repository's name is a single hyphen. That's right.)
+2. Download agent/does-the-loan-tie.html (press "Download raw file"; it works offline), or copy PROMPT.txt (press "Copy raw file") and rebuild it with an AI assistant in about 15 minutes.
+3. Try the files in sample/ first. Its README shows the numbers you should see.
+
+It reads QuickBooks Online, QuickBooks Desktop and Xero general ledgers, and the lender's history as CSV or Excel. No history? Type the loan's terms.
+
+https://github.com/accountingnonerd/-/tree/main/acquire-to-retire/02-does-the-loan-tie
+
+Next in Series 2: payroll, tied to the general ledger.
+
+Which loan gives you the most trouble at year end?
+
+#Accounting #CPA #YearEnd
