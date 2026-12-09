@@ -30,7 +30,8 @@ origination, deferred, discount or prepaid.
      (a fee assessed, escrow paid out or refunded: listed, never matched) when principal and interest
      are 0; an advance when its description says advance, disbursement, draw or funding, or its
      principal is negative; other activity when its total is negative; else a payment. A returned row
-     cancels the latest earlier payment with the same principal and interest: both are left out.
+     cancels the latest earlier payment with the same principal and interest (a
+     lender may show the reversal with either sign): both are left out.
    - the loan terms she types (no file): the rate, the monthly payment (principal and interest), the
      day it is due, and the balance owed at the start of the year if she has it. Payments are due that
      day (the month's last day if shorter) each month of the year and the next 12 months; interest =
@@ -216,7 +217,7 @@ def tie(gl, loan=None, lender=None, terms=None, period=None, year_end=None, type
     returned_l = []
     for r in rows:
         if r["kind"] != "returned": continue
-        prev = [q for q in rows if q["kind"] == "payment" and q["date"] <= r["date"] and q["principal"] == -r["principal"] and q["interest"] == -r["interest"] and not q.get("cancelled")]
+        prev = [q for q in rows if q["kind"] == "payment" and q["date"] <= r["date"] and q["principal"] == abs(r["principal"]) and q["interest"] == abs(r["interest"]) and not q.get("cancelled")]
         if prev: prev[-1]["cancelled"] = True; returned_l.append((prev[-1], r))
         else: returned_l.append((None, r))
     lend_pays = [r for r in rows if r["kind"] == "payment" and not r.get("cancelled")]

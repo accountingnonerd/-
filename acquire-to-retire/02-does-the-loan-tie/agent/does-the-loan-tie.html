@@ -570,7 +570,7 @@ function tie(booksRows, lenderRows, files, opts){
   // 3. the lender's rows
   var rows = computed ? [] : Lf.rows.map(function(r){ var x = Object.assign({}, r); x.kind = rowKind(x); return x; }), retL = [];
   rows.forEach(function(r){ if (r.kind !== "returned") return;
-    var prev = rows.filter(function(q){ return q.kind === "payment" && q.date <= r.date && q.principal === -r.principal && q.interest === -r.interest && !q.cancelled; });
+    var prev = rows.filter(function(q){ return q.kind === "payment" && q.date <= r.date && q.principal === Math.abs(r.principal) && q.interest === Math.abs(r.interest) && !q.cancelled; });
     if (prev.length) { prev[prev.length - 1].cancelled = true; retL.push([prev[prev.length - 1], r]); } else retL.push([null, r]); });
   var lendPays = rows.filter(function(r){ return r.kind === "payment" && !r.cancelled; });
   // 2. the loan account
@@ -779,7 +779,7 @@ function tie(booksRows, lenderRows, files, opts){
   rep.rate = mp == null ? null : mp / 1000; rep.rateFrom = rateFrom; rep.current = dollars(cur); rep.currentFrom = curFrom; rep.base = dollars(base); rep.accrued = dollars(accrued); rep.paidTo = paidTo == null ? null : isoOf(paidTo);
   rep.advancesLender = dollars(advL); rep.advancesBooks = dollars(advB);
   rep.returned = retL.length + retB.length;
-  rep.returnedList = retL.map(function(x){ return { side: "lender", date: isoOf(x[1].date), amount: dollars(-x[1].total), paired: !!x[0] }; }).concat(retB.map(function(x){ return { side: "books", date: isoOf(x[1].date), amount: dollars(x[1].Pc + x[1].Ic), num: x[1].num, paired: !!x[0] }; }));
+  rep.returnedList = retL.map(function(x){ return { side: "lender", date: isoOf(x[1].date), amount: dollars(Math.abs(x[1].total)), paired: !!x[0] }; }).concat(retB.map(function(x){ return { side: "books", date: isoOf(x[1].date), amount: dollars(x[1].Pc + x[1].Ic), num: x[1].num, paired: !!x[0] }; }));
   rep.otherRows = otherRows.length; rep.otherList = otherRows.map(function(r){ return { date: isoOf(r.date), desc: r.desc, amount: dollars(r.total) }; });
   rep.undecided = undecided; rep.left = left; rep.verdict = verdict; rep.ties = verdict === "ties" || verdict === "ties after the entry"; rep.splitOnly = splitOnly; rep.exact = exact;
   rep.status = "COMPUTED";

@@ -219,7 +219,7 @@
   "otherRows": 0
  },
  "02": {
-  "title": "Planted: every payment split the way January was split, so interest is overstated and the loan understated paid down: one entry fixes it",
+  "title": "Planted: every payment split the way January was split, so interest is overstated and the loan understated paid down: one entry fixes it (to Interest Expense, not the Credit Card Interest account listed before it)",
   "kind": "planted",
   "booksFile": "02-general-ledger.xlsx",
   "lenderFile": "02-lender-history.csv",
@@ -237,6 +237,7 @@
    "Truck Loan"
   ],
   "interestAccounts": [
+   "Credit Card Interest",
    "Interest Expense"
   ],
   "interestAccount": "Interest Expense",
@@ -669,7 +670,7 @@
   "otherRows": 0
  },
  "04": {
-  "title": "Planted: June's payment missing from the books (recorded on her decision) and September's entered twice: the double stays unexplained; Xero ledger",
+  "title": "Planted: June's payment missing from the books (recorded on her decision), the owner's own $612.40 car payment entered to the truck loan three days later (not taken for June's), and September's entered twice; Xero ledger",
   "kind": "planted",
   "booksFile": "04-account-transactions.xlsx",
   "lenderFile": "04-lender-history.csv",
@@ -865,6 +866,10 @@
   ],
   "booksOnly": [
    {
+    "date": "2026-06-18",
+    "amount": 612.4
+   },
+   {
     "date": "2026-09-18",
     "amount": 953.19
    }
@@ -873,11 +878,11 @@
   "entry": {},
   "toRecord": 1,
   "payFrom": "Checking",
-  "booksEnd": 42779.6,
-  "adjBooks": 41843.48,
+  "booksEnd": 42167.2,
+  "adjBooks": 41231.08,
   "lenderEnd": 42796.67,
   "adjLender": 42796.67,
-  "difference": 953.19,
+  "difference": 1565.59,
   "unexplained": 0.0,
   "transit": 0.0,
   "lenderOpen": 54066.45,
@@ -1126,7 +1131,7 @@
   }
  },
  "06": {
-  "title": "A mortgage with escrow: the amortization schedule from the loan papers (principal and interest only); three payments put the escrow in interest",
+  "title": "A mortgage with escrow: the amortization schedule from the loan papers (principal and interest only); three payments put the escrow in interest, and June's put the interest and the escrow in Property Taxes",
   "kind": "planted",
   "booksFile": "06-general-ledger.xlsx",
   "lenderFile": "06-amortization-schedule.xlsx",
@@ -1222,7 +1227,7 @@
    },
    {
     "id": "p5",
-    "kind": "agrees",
+    "kind": "split differs",
     "lenderDate": "2026-06-05",
     "total": 3923.25,
     "principal": 668.35,
@@ -1230,7 +1235,7 @@
     "other": 1185.0,
     "booksDate": "2026-06-03",
     "booksPrincipal": 668.35,
-    "booksInterest": 2069.9,
+    "booksInterest": 0.0,
     "transit": false,
     "decision": null
    },
@@ -1323,7 +1328,8 @@
   "afterFile": 0,
   "entry": {
    "Escrow and loan fees": 3555.0,
-   "Interest Expense": -3555.0
+   "Interest Expense": -1485.1,
+   "Property Taxes": -2069.9
   },
   "toRecord": 0,
   "payFrom": "Checking",
@@ -1338,7 +1344,7 @@
   "booksOpen": 408821.87,
   "lenderInterest": 24817.07,
   "booksInterest": 24817.07,
-  "booksInterestNow": 28372.07,
+  "booksInterestNow": 26302.17,
   "rate": 6.125,
   "current": 8548.57,
   "accrued": 1772.9,
@@ -3105,7 +3111,7 @@
   "otherRows": 0
  },
  "15": {
-  "title": "Planted: May's payment entered as $1,244.00 instead of $1,235.00: the amount differs, it is not corrected for her, and it does not tie by $9.00",
+  "title": "Planted: May's payment entered as $1,253.00 instead of $1,235.00 (digits transposed): the amount differs, it is not corrected for her, and it does not tie by $18.00",
   "kind": "planted",
   "booksFile": "15-general-ledger.xlsx",
   "lenderFile": "15-lender-history.csv",
@@ -3194,7 +3200,7 @@
     "interest": 304.5,
     "other": 0.0,
     "booksDate": "2026-05-13",
-    "booksPrincipal": 939.5,
+    "booksPrincipal": 948.5,
     "booksInterest": 304.5,
     "transit": false,
     "decision": null
@@ -3303,11 +3309,11 @@
   "entry": {},
   "toRecord": 0,
   "payFrom": "Checking",
-  "booksEnd": 42787.67,
-  "adjBooks": 42787.67,
+  "booksEnd": 42778.67,
+  "adjBooks": 42778.67,
   "lenderEnd": 42796.67,
   "adjLender": 42796.67,
-  "difference": 9.0,
+  "difference": 18.0,
   "unexplained": 0.0,
   "transit": 0.0,
   "lenderOpen": 54066.45,
@@ -3545,7 +3551,7 @@
   "otherRows": 0
  },
  "19": {
-  "title": "Planted: payments due on the 1st and booked that day; April and July entered $10 too much (twice is not escrow); August's entered again on the 20th and December's on the 4th (the history ends December 1); October's interest booked to Bank Charges; interest income in the ledger; the history starts with the loan advance in 2025",
+  "title": "Planted: payments due on the 1st and booked that day; April and July entered $10 too much, the $10 to Bank Charges (twice is not escrow); August's entered again on the 20th and December's on the 4th (the history ends December 1); October's interest booked to Bank Charges; interest income in the ledger; the history starts with the loan advance in 2025",
   "kind": "planted",
   "booksFile": "19-general-ledger.xlsx",
   "lenderFile": "19-lender-history.csv",
@@ -3622,7 +3628,7 @@
     "interest": 189.99,
     "other": 0.0,
     "booksDate": "2026-04-01",
-    "booksPrincipal": 745.92,
+    "booksPrincipal": 735.92,
     "booksInterest": 189.99,
     "transit": false,
     "decision": null
@@ -3664,7 +3670,7 @@
     "interest": 175.36,
     "other": 0.0,
     "booksDate": "2026-07-01",
-    "booksPrincipal": 760.55,
+    "booksPrincipal": 750.55,
     "booksInterest": 175.36,
     "transit": false,
     "decision": null
@@ -3757,11 +3763,11 @@
   },
   "toRecord": 0,
   "payFrom": "Checking",
-  "booksEnd": 20508.39,
-  "adjBooks": 20508.39,
+  "booksEnd": 20528.39,
+  "adjBooks": 20528.39,
   "lenderEnd": 22059.46,
   "adjLender": 22059.46,
-  "difference": 1551.07,
+  "difference": 1531.07,
   "unexplained": 0.0,
   "transit": 0.0,
   "lenderOpen": 31038.83,
@@ -4924,7 +4930,7 @@
   "otherRows": 0
  },
  "25": {
-  "title": "A five-year balloon note due June 1, 2027 (the maturity typed): the whole balance is current; March and April paid with one check on February 27",
+  "title": "A five-year balloon note due June 1, 2027 (the maturity typed): the whole balance is current; March and April paid with one check on February 27, and June, July and August with one on July 15",
   "kind": "ugly",
   "booksFile": "25-general-ledger.xlsx",
   "lenderFile": "25-lender-history.csv",
@@ -5019,43 +5025,43 @@
    },
    {
     "id": "p5",
-    "kind": "agrees",
+    "kind": "paid together",
     "lenderDate": "2026-06-01",
     "total": 1127.67,
     "principal": 715.57,
     "interest": 412.1,
     "other": 0.0,
-    "booksDate": "2026-06-01",
-    "booksPrincipal": 715.57,
-    "booksInterest": 412.1,
+    "booksDate": "2026-07-15",
+    "booksPrincipal": 2160.15,
+    "booksInterest": 1222.86,
     "transit": false,
     "decision": null
    },
    {
     "id": "p6",
-    "kind": "agrees",
+    "kind": "paid together",
     "lenderDate": "2026-07-01",
     "total": 1127.67,
     "principal": 720.04,
     "interest": 407.63,
     "other": 0.0,
-    "booksDate": "2026-07-01",
-    "booksPrincipal": 720.04,
-    "booksInterest": 407.63,
+    "booksDate": "2026-07-15",
+    "booksPrincipal": 2160.15,
+    "booksInterest": 1222.86,
     "transit": false,
     "decision": null
    },
    {
     "id": "p7",
-    "kind": "agrees",
+    "kind": "paid together",
     "lenderDate": "2026-08-01",
     "total": 1127.67,
     "principal": 724.54,
     "interest": 403.13,
     "other": 0.0,
-    "booksDate": "2026-08-01",
-    "booksPrincipal": 724.54,
-    "booksInterest": 403.13,
+    "booksDate": "2026-07-15",
+    "booksPrincipal": 2160.15,
+    "booksInterest": 1222.86,
     "transit": false,
     "decision": null
    },
@@ -5369,7 +5375,7 @@
   "otherRows": 1
  },
  "27": {
-  "title": "A variable-rate SBA loan (9% to 7.75% from July): from July the bookkeeper kept a memorized split; an Accrued Interest Payable account comes first in the ledger; December's payment in transit",
+  "title": "A variable-rate SBA loan (9% to 7.75% from July): from July the bookkeeper kept a memorized split; an Accrued Interest Payable account comes first in the ledger; a $14.20 interest adjustment credited in July is listed, not matched; December's payment in transit",
   "kind": "planted",
   "booksFile": "27-general-ledger.xlsx",
   "lenderFile": "27-lender-history.csv",
@@ -5381,6 +5387,7 @@
   "verdict": "ties after the entry",
   "exceptions": [
    "IN_TRANSIT",
+   "LENDER_OTHER_ACTIVITY",
    "RATE_ESTIMATED",
    "SPLIT_DIFFERS"
   ],
@@ -5590,7 +5597,7 @@
   "undecided": 0,
   "left": 0,
   "returned": 0,
-  "otherRows": 0
+  "otherRows": 1
  },
  "28": {
   "title": "A new truck loan in March: the lender financed $53,850.00 (fees and add-ons), the books show $52,000.00 borrowed: a new loan, not a wrong opening; it does not tie by $1,850.00",
@@ -5773,7 +5780,7 @@
   "otherRows": 0
  },
  "29": {
-  "title": "A mortgage history with an \"Escrow/Impound\" column, a property tax paid from escrow and an escrow refund: every payment agrees, the escrow activity is listed, nothing is matched to it",
+  "title": "A mortgage history with an \"Escrow/Impound\" column, a property tax paid from escrow, an escrow refund, and March's payment reversed by the servicer (shown with plus amounts) and posted again: every payment agrees, the escrow activity is listed, nothing is matched to it",
   "kind": "ugly",
   "booksFile": "29-general-ledger.xlsx",
   "lenderFile": "29-lender-history.csv",
@@ -5786,7 +5793,8 @@
   "exceptions": [
    "ESCROW_OR_FEES",
    "LENDER_OTHER_ACTIVITY",
-   "RATE_ESTIMATED"
+   "RATE_ESTIMATED",
+   "RETURNED_PAYMENT"
   ],
   "loanAccounts": [
    "Mortgage Payable"
@@ -5990,7 +5998,7 @@
   "advancesBooks": 0.0,
   "undecided": 0,
   "left": 0,
-  "returned": 0,
+  "returned": 1,
   "otherRows": 2
  },
  "30": {
@@ -6440,7 +6448,7 @@
   }
  },
  "32": {
-  "title": "A line of credit: two draws, interest paid monthly, two paydowns; it matures April 30, 2027 (typed), so all of it is current",
+  "title": "A line of credit: two draws (shown by the lender as plus amounts), interest paid monthly, two paydowns; it matures April 30, 2027 (typed), so all of it is current",
   "kind": "ugly",
   "booksFile": "32-general-ledger.xlsx",
   "lenderFile": "32-lender-history.csv",
@@ -6908,6 +6916,414 @@
   "returned": 0,
   "otherRows": 0,
   "chooseAccount": "Ford Credit"
+ },
+ "34": {
+  "title": "The history was downloaded in October and stops at September's payment, and nothing is typed: October to December in the books are after the file ends, and the page asks for the lender's year-end balance instead of proving against September's",
+  "kind": "ugly",
+  "booksFile": "34-general-ledger.xlsx",
+  "lenderFile": "34-lender-history.csv",
+  "status": "COMPUTED",
+  "loan": "Truck Loan",
+  "yearEnd": "2026-12-31",
+  "yearEndFrom": "heading",
+  "computed": false,
+  "verdict": "not proven",
+  "exceptions": [
+   "AFTER_LENDER_FILE",
+   "NEED_LENDER_BALANCE",
+   "RATE_ESTIMATED"
+  ],
+  "loanAccounts": [
+   "Truck Loan"
+  ],
+  "interestAccounts": [
+   "Interest Expense"
+  ],
+  "interestAccount": "Interest Expense",
+  "ties": false,
+  "payments": [
+   {
+    "id": "p0",
+    "kind": "agrees",
+    "lenderDate": "2026-01-15",
+    "total": 1235.0,
+    "principal": 908.35,
+    "interest": 326.65,
+    "other": 0.0,
+    "booksDate": "2026-01-13",
+    "booksPrincipal": 908.35,
+    "booksInterest": 326.65,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p1",
+    "kind": "agrees",
+    "lenderDate": "2026-02-15",
+    "total": 1235.0,
+    "principal": 913.84,
+    "interest": 321.16,
+    "other": 0.0,
+    "booksDate": "2026-02-13",
+    "booksPrincipal": 913.84,
+    "booksInterest": 321.16,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p2",
+    "kind": "agrees",
+    "lenderDate": "2026-03-15",
+    "total": 1235.0,
+    "principal": 919.36,
+    "interest": 315.64,
+    "other": 0.0,
+    "booksDate": "2026-03-13",
+    "booksPrincipal": 919.36,
+    "booksInterest": 315.64,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p3",
+    "kind": "agrees",
+    "lenderDate": "2026-04-15",
+    "total": 1235.0,
+    "principal": 924.91,
+    "interest": 310.09,
+    "other": 0.0,
+    "booksDate": "2026-04-13",
+    "booksPrincipal": 924.91,
+    "booksInterest": 310.09,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p4",
+    "kind": "agrees",
+    "lenderDate": "2026-05-15",
+    "total": 1235.0,
+    "principal": 930.5,
+    "interest": 304.5,
+    "other": 0.0,
+    "booksDate": "2026-05-13",
+    "booksPrincipal": 930.5,
+    "booksInterest": 304.5,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p5",
+    "kind": "agrees",
+    "lenderDate": "2026-06-15",
+    "total": 1235.0,
+    "principal": 936.12,
+    "interest": 298.88,
+    "other": 0.0,
+    "booksDate": "2026-06-13",
+    "booksPrincipal": 936.12,
+    "booksInterest": 298.88,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p6",
+    "kind": "agrees",
+    "lenderDate": "2026-07-15",
+    "total": 1235.0,
+    "principal": 941.78,
+    "interest": 293.22,
+    "other": 0.0,
+    "booksDate": "2026-07-13",
+    "booksPrincipal": 941.78,
+    "booksInterest": 293.22,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p7",
+    "kind": "agrees",
+    "lenderDate": "2026-08-15",
+    "total": 1235.0,
+    "principal": 947.47,
+    "interest": 287.53,
+    "other": 0.0,
+    "booksDate": "2026-08-13",
+    "booksPrincipal": 947.47,
+    "booksInterest": 287.53,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p8",
+    "kind": "agrees",
+    "lenderDate": "2026-09-15",
+    "total": 1235.0,
+    "principal": 953.19,
+    "interest": 281.81,
+    "other": 0.0,
+    "booksDate": "2026-09-13",
+    "booksPrincipal": 953.19,
+    "booksInterest": 281.81,
+    "transit": false,
+    "decision": null
+   }
+  ],
+  "booksOnly": [],
+  "afterFile": 3,
+  "entry": {},
+  "toRecord": 0,
+  "payFrom": "Checking",
+  "booksEnd": 42796.67,
+  "adjBooks": 42796.67,
+  "lenderEnd": null,
+  "adjLender": null,
+  "difference": null,
+  "unexplained": null,
+  "transit": 0.0,
+  "lenderOpen": 54066.45,
+  "booksOpen": 54066.45,
+  "lenderInterest": 2739.48,
+  "booksInterest": 3550.22,
+  "booksInterestNow": 3550.22,
+  "rate": 7.25,
+  "current": 12114.55,
+  "accrued": 137.9,
+  "advancesLender": 0.0,
+  "advancesBooks": 0.0,
+  "undecided": 0,
+  "left": 0,
+  "returned": 0,
+  "otherRows": 0
+ },
+ "35": {
+  "title": "An interest-only note due June 1, 2029 (typed): October's payment is not in the books and she leaves it out: no principal is involved, so the balances agree, but the verdict says what was left out; none of it is current",
+  "kind": "ugly",
+  "booksFile": "35-general-ledger.xlsx",
+  "lenderFile": "35-lender-history.csv",
+  "status": "COMPUTED",
+  "loan": "Building Note Payable",
+  "yearEnd": "2026-12-31",
+  "yearEndFrom": "heading",
+  "computed": false,
+  "verdict": "left out",
+  "exceptions": [
+   "NOT_IN_BOOKS",
+   "RATE_ESTIMATED"
+  ],
+  "loanAccounts": [
+   "Building Note Payable"
+  ],
+  "interestAccounts": [
+   "Interest Expense"
+  ],
+  "interestAccount": "Interest Expense",
+  "ties": false,
+  "payments": [
+   {
+    "id": "p0",
+    "kind": "agrees",
+    "lenderDate": "2026-01-10",
+    "total": 3000.0,
+    "principal": 0.0,
+    "interest": 3000.0,
+    "other": 0.0,
+    "booksDate": "2026-01-08",
+    "booksPrincipal": 0.0,
+    "booksInterest": 3000.0,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p1",
+    "kind": "agrees",
+    "lenderDate": "2026-02-10",
+    "total": 3000.0,
+    "principal": 0.0,
+    "interest": 3000.0,
+    "other": 0.0,
+    "booksDate": "2026-02-08",
+    "booksPrincipal": 0.0,
+    "booksInterest": 3000.0,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p2",
+    "kind": "agrees",
+    "lenderDate": "2026-03-10",
+    "total": 3000.0,
+    "principal": 0.0,
+    "interest": 3000.0,
+    "other": 0.0,
+    "booksDate": "2026-03-08",
+    "booksPrincipal": 0.0,
+    "booksInterest": 3000.0,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p3",
+    "kind": "agrees",
+    "lenderDate": "2026-04-10",
+    "total": 3000.0,
+    "principal": 0.0,
+    "interest": 3000.0,
+    "other": 0.0,
+    "booksDate": "2026-04-08",
+    "booksPrincipal": 0.0,
+    "booksInterest": 3000.0,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p4",
+    "kind": "agrees",
+    "lenderDate": "2026-05-10",
+    "total": 3000.0,
+    "principal": 0.0,
+    "interest": 3000.0,
+    "other": 0.0,
+    "booksDate": "2026-05-08",
+    "booksPrincipal": 0.0,
+    "booksInterest": 3000.0,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p5",
+    "kind": "agrees",
+    "lenderDate": "2026-06-10",
+    "total": 3000.0,
+    "principal": 0.0,
+    "interest": 3000.0,
+    "other": 0.0,
+    "booksDate": "2026-06-08",
+    "booksPrincipal": 0.0,
+    "booksInterest": 3000.0,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p6",
+    "kind": "agrees",
+    "lenderDate": "2026-07-10",
+    "total": 3000.0,
+    "principal": 0.0,
+    "interest": 3000.0,
+    "other": 0.0,
+    "booksDate": "2026-07-08",
+    "booksPrincipal": 0.0,
+    "booksInterest": 3000.0,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p7",
+    "kind": "agrees",
+    "lenderDate": "2026-08-10",
+    "total": 3000.0,
+    "principal": 0.0,
+    "interest": 3000.0,
+    "other": 0.0,
+    "booksDate": "2026-08-08",
+    "booksPrincipal": 0.0,
+    "booksInterest": 3000.0,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p8",
+    "kind": "agrees",
+    "lenderDate": "2026-09-10",
+    "total": 3000.0,
+    "principal": 0.0,
+    "interest": 3000.0,
+    "other": 0.0,
+    "booksDate": "2026-09-08",
+    "booksPrincipal": 0.0,
+    "booksInterest": 3000.0,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p9",
+    "kind": "not in the books",
+    "lenderDate": "2026-10-10",
+    "total": 3000.0,
+    "principal": 0.0,
+    "interest": 3000.0,
+    "other": 0.0,
+    "booksDate": null,
+    "booksPrincipal": null,
+    "booksInterest": null,
+    "transit": false,
+    "decision": "leave"
+   },
+   {
+    "id": "p10",
+    "kind": "agrees",
+    "lenderDate": "2026-11-10",
+    "total": 3000.0,
+    "principal": 0.0,
+    "interest": 3000.0,
+    "other": 0.0,
+    "booksDate": "2026-11-08",
+    "booksPrincipal": 0.0,
+    "booksInterest": 3000.0,
+    "transit": false,
+    "decision": null
+   },
+   {
+    "id": "p11",
+    "kind": "agrees",
+    "lenderDate": "2026-12-10",
+    "total": 3000.0,
+    "principal": 0.0,
+    "interest": 3000.0,
+    "other": 0.0,
+    "booksDate": "2026-12-08",
+    "booksPrincipal": 0.0,
+    "booksInterest": 3000.0,
+    "transit": false,
+    "decision": null
+   }
+  ],
+  "booksOnly": [],
+  "afterFile": 0,
+  "entry": {},
+  "toRecord": 0,
+  "payFrom": "Checking",
+  "booksEnd": 600000.0,
+  "adjBooks": 600000.0,
+  "lenderEnd": 600000.0,
+  "adjLender": 600000.0,
+  "difference": 0.0,
+  "unexplained": 0.0,
+  "transit": 0.0,
+  "lenderOpen": 600000.0,
+  "booksOpen": 600000.0,
+  "lenderInterest": 36000.0,
+  "booksInterest": 33000.0,
+  "booksInterestNow": 33000.0,
+  "rate": 6.0,
+  "current": 0.0,
+  "accrued": 2100.0,
+  "advancesLender": 0.0,
+  "advancesBooks": 0.0,
+  "undecided": 0,
+  "left": 1,
+  "returned": 0,
+  "otherRows": 0,
+  "decide": [
+   [
+    "p9",
+    "leave"
+   ]
+  ],
+  "typed": {
+   "maturity": "2029-06-01"
+  }
  },
  "17": {
   "title": "A trial balance instead of the general ledger: the page stops and says which report to export",
