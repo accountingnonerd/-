@@ -12,7 +12,7 @@ const GH = "https://github.com/accountingnonerd/-/blob/main/acquire-to-retire/02
     const pre = document.getElementById("prompt-block");
     const box = document.createElement("p");
     const nw = (t) => '<span style="white-space:nowrap">' + t + '</span>';
-    box.innerHTML = '<b>The prompt</b> is about 34,000 characters, so it lives on GitHub. Links in a PDF may not open on LinkedIn: use the link in the post, or type ' + nw('github.com/accountingnonerd/-') + ' and open ' + nw('acquire-to-retire') + ', then ' + nw('02-does-the-loan-tie') + ', then ' + nw('PROMPT.txt') + '. Press "Copy raw file" there. The sample files are in the ' + nw('sample') + ' folder next to it.';
+    box.innerHTML = '<b>The prompt</b> is about 35,000 characters, so it lives on GitHub. Links in a PDF may not open on LinkedIn: use the link in the post, or type ' + nw('github.com/accountingnonerd/-') + ' and open ' + nw('acquire-to-retire') + ', then ' + nw('02-does-the-loan-tie') + ', then ' + nw('PROMPT.txt') + '. Press "Copy raw file" there. The sample files are in the ' + nw('sample') + ' folder next to it.';
     box.style.cssText = "background:#e4f0eb;border-left:6px solid #15614a;padding:14px 18px";
     pre.replaceWith(box);
     for (const el of document.querySelectorAll("p, li")) {
