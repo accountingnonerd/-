@@ -1,4 +1,5 @@
 <!--
+Published 2026-12-09 as a regular LinkedIn post with the tutorial video (https://www.linkedin.com/feed/update/urn:li:ugcPost:7536519349084368896); this article is the PDF in the repository.
 One Painful Problem, Series 2, Agent 3 (Acquire-to-Retire, financing). For a regular LinkedIn post with the tutorial video (LINKEDIN-POST.txt);
 this article is the long version, as a PDF (build_pdf.js) in the repository. LinkedIn's editor has no tables: lists are used instead.
 SEO title (max 60): Does the loan tie to the lender? A free loan reconciliation

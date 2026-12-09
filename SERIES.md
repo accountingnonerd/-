@@ -34,7 +34,7 @@ had said they could not see how the tools work or where to find the prompt. See 
 |---|---|---|---|
 | Agent 1 | Record-to-Report | [Bank reconciliation](record-to-report/02-why-wont-the-bank-rec-tie/) | published 2026-11-28 ([post](https://www.linkedin.com/feed/update/urn:li:ugcPost:7532513131529674752)) |
 | Agent 2 | Order-to-Cash and Procure-to-Pay | [13-week cash flow](order-to-cash/03-will-the-cash-last/) from the bank and the AR and AP agings | published 2026-11-30 ([post](https://www.linkedin.com/feed/update/urn:li:ugcPost:7533271500846600193)) |
-| Agent 3 | Acquire-to-Retire (financing) | [Loan tied to the lender](acquire-to-retire/02-does-the-loan-tie/) | built and tested (2.0.0); post ready, not yet published |
+| Agent 3 | Acquire-to-Retire (financing) | [Loan tied to the lender](acquire-to-retire/02-does-the-loan-tie/) | published 2026-12-09 ([post](https://www.linkedin.com/feed/update/urn:li:ugcPost:7536519349084368896)) |
 | Agent 4 | Hire-to-Retire | Payroll tied to the general ledger | to be chosen in Stage 1 |
 | Agent 5 | to be chosen | Leases, or the next common problem readers ask for | to be chosen in Stage 1 |
 
