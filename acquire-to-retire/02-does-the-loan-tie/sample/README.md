@@ -6,7 +6,7 @@ real client's file. Everything here is made up: the business, the lender's file,
 | File | What it is |
 |---|---|
 | `mapleton-general-ledger.xlsx` | The client's general ledger for 2026, as QuickBooks Online exports it (Reports, General Ledger, Export to Excel). The truck loan is "Ford Truck Loan"; it is paid $968.50 a month by check. |
-| `mapleton-ford-credit-history.csv` | The lender's payment history for the loan, downloaded from its website: each payment's date, principal, interest and the balance after it, from December 2025 to January 4, 2027. |
+| `mapleton-ford-credit-history.csv` | The lender's payment history for the loan, downloaded from its website: each payment's date, principal, interest and the balance after it, from the first payment in October 2024 to January 4, 2027. |
 
 What the bookkeeper did: January and February were split the way the lender split them. From March a
 recurring entry kept January's split, so every payment put too little on the loan and too much in
@@ -31,7 +31,9 @@ Under it: 13 payments checked: 2 agree, 9 split differently, 1 booked to another
 - The rate, 6.900%, is worked out from the lender's latest interest. A real note would tell you; here
   it is right.
 
-Nothing to type: the lender's file reaches the year end. Press "This is right".
+Nothing to type: the lender's file reaches the year end. (The tutorial video types the balance from the
+lender's statement, 29,035.62, as a check. It is the same as the file's, so nothing changes.) Press
+"This is right".
 
 **Step 3. Decide what was found.** Nothing to decide. "Needs a look" lists 11 payments: nine split
 differently (books $748.25 principal and $220.25 interest each month, lender more principal each
