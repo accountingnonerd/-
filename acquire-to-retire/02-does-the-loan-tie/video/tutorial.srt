@@ -1,0 +1,39 @@
+1
+00:00:00,450 --> 00:00:04,631
+At year end, the loan in the books should match the lender. Often, it doesn't.
+
+2
+00:00:05,631 --> 00:00:09,044
+Drop in the general ledger, and the lender's payment history.
+
+3
+00:00:10,694 --> 00:00:17,350
+In a second, it tells you: the books are a thousand and eighty-six dollars over. After its entry, they agree.
+
+4
+00:00:18,350 --> 00:00:23,171
+You check the loan, the year and the rate, and type the balance from the lender's statement.
+
+5
+00:00:25,071 --> 00:00:32,388
+Every payment sits beside the lender's. From March, the books kept January's split, and August's went to truck expense.
+
+6
+00:00:33,388 --> 00:00:36,929
+It writes the correcting entry, and shows each payment's share of it.
+
+7
+00:00:37,929 --> 00:00:42,302
+Then the proof: after the entry, the books and the lender agree, to the cent.
+
+8
+00:00:43,302 --> 00:00:47,441
+Plus the current portion, the accrued interest, and the questions for the client.
+
+9
+00:00:48,441 --> 00:00:50,788
+It's free, and nothing is ever uploaded.
+
+10
+00:00:51,788 --> 00:00:57,249
+Open the link in the post. Download the tool, or copy the prompt. Try the sample first.
