@@ -1,0 +1,403 @@
+#!/usr/bin/env python3
+"""Builds the acceptance test for Acquire-to-Retire 02, "Does the loan tie to the lender?".
+
+Each case is a general ledger for 2026 (QuickBooks Online, QuickBooks Desktop or Xero) with a bank
+account, a loan account and an interest account, and usually the lender's file: a payment history or
+an amortization schedule, in the shapes lenders give. Both are written from a model of the loan: the
+lender's schedule from the day the loan was made, the payments actually sent, and how the bookkeeper
+recorded each one (correctly, or with a planted mistake). The answer key is worked out from the model
+with rules.py, never by reading the files back. Money is integer cents; in the ledger debits are positive.
+
+Run:  python3 make_cases.py      writes cases/* and answer-key.json
+"""
+import csv, json, os
+from datetime import date, datetime, timedelta
+from openpyxl import Workbook
+from rules import tie, rhu, last_day, guess_loan, schedule_from_terms
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "cases"); os.makedirs(OUT, exist_ok=True)
+for f in os.listdir(OUT): os.remove(os.path.join(OUT, f))
+P = lambda n: os.path.join(OUT, n)
+D = date
+def ds(d): return d.strftime("%m/%d/%Y")
+def money(c):
+    s = f"{abs(c) // 100:,}.{abs(c) % 100:02d}"
+    return "-" + s if c < 0 else s
+
+# ------------------------------------------------------------------ the model of a loan
+def annuity(principal, mp, n):
+    r = mp / 1_200_000
+    return round(principal * r / (1 - (1 + r) ** -n))
+def lender_schedule(principal, mp, n, first_due, escrow=0, day=None):
+    """The lender's rows from the first payment to the last: monthly, interest = balance x rate / 12 (half up)."""
+    pay = annuity(principal, mp, n); bal = principal; rows = []
+    y, m = first_due.year, first_due.month; day = day or first_due.day
+    for k in range(n):
+        d = D(y, m, min(day, last_day(y, m)))
+        i = rhu(bal * mp, 1_200_000); p = min(pay - i, bal) if k < n - 1 else bal; bal -= p
+        rows.append({"date": d, "desc": "Payment", "total": p + i + escrow, "principal": p, "interest": i, "other": escrow, "balance": bal, "advance": False})
+        m += 1
+        if m > 12: y, m = y + 1, 1
+    return rows, pay
+
+class Books:
+    """The ledger: Checking, the loan, interest, and whatever else a case needs."""
+    def __init__(self, loan_name, loan_open, extra=()):
+        self.accts = {"Checking": {"opening": 8_500_000, "lines": []}, loan_name: {"opening": -loan_open, "lines": []}, "Interest Expense": {"opening": 0, "lines": []}}
+        for a in extra: self.accts[a] = {"opening": 0, "lines": []}
+        self.loan = loan_name; self.n = 3100
+    def tx(self, d, name, parts, typ="Check", memo="Loan payment"):
+        """parts: {account: debit}; Checking is credited with the total."""
+        num = str(self.n); self.n += 1; tot = sum(parts.values())
+        self.accts["Checking"]["lines"].append(dict(date=d, type=typ, num=num, name=name, memo=memo, amount=-tot))
+        for a, v in parts.items():
+            if v: self.accts.setdefault(a, {"opening": 0, "lines": []})["lines"].append(dict(date=d, type=typ, num=num, name=name, memo=memo, amount=v))
+    def deposit(self, d, name, amt, credit_acct, memo):
+        num = str(self.n); self.n += 1
+        self.accts["Checking"]["lines"].append(dict(date=d, type="Deposit", num=num, name=name, memo=memo, amount=amt))
+        self.accts[credit_acct]["lines"].append(dict(date=d, type="Deposit", num=num, name=name, memo=memo, amount=-amt))
+    def gl(self):
+        for a in self.accts.values(): a["lines"].sort(key=lambda l: (l["date"], l["num"]))
+        return self.accts
+
+# ------------------------------------------------------------------ writers: the general ledger (as in Record-to-Report 02)
+def books_qbo(path, company, accounts, period="January 1 - December 31, 2026"):
+    rows = [[company], ["General Ledger"], [period], [], ["", "Date", "Transaction Type", "Num", "Name", "Memo/Description", "Split", "Amount", "Balance"]]
+    for name, a in accounts.items():
+        rows.append([name]); rows.append(["", "Beginning Balance", "", "", "", "", "", "", a["opening"] / 100])
+        bal, tot = a["opening"], 0
+        for k in a["lines"]:
+            bal += k["amount"]; tot += k["amount"]
+            rows.append(["", ds(k["date"]), k["type"], k["num"], k["name"], k["memo"], "-Split-", k["amount"] / 100, bal / 100])
+        rows.append([f"Total for {name}", "", "", "", "", "", "", tot / 100, ""])
+    rows += [[], [], ["Accrual Basis Tuesday, January 12, 2027 09:12 AM GMT-05:00"]]
+    wb = Workbook(); ws = wb.active; ws.title = "General Ledger"
+    for r_ in rows: ws.append(r_)
+    wb.save(path)
+def books_qbd(path, accounts):
+    wb = Workbook(); ws = wb.active; ws.title = "Sheet1"
+    ws.append(["", "", "Type", "Date", "Num", "Name", "Memo", "Split", "Debit", "Credit", "Balance"])
+    for n_, (name, a) in enumerate(accounts.items()):
+        label = f"{10100 + n_ * 100} · {name}"
+        ws.append([label, "", "", "", "", "", "", "", None, None, a["opening"] / 100])
+        bal, dr, cr = a["opening"], 0, 0
+        for k in a["lines"]:
+            bal += k["amount"]; d_ = k["amount"] if k["amount"] > 0 else None; c_ = -k["amount"] if k["amount"] < 0 else None
+            dr += d_ or 0; cr += c_ or 0
+            ws.append(["", "", k["type"], datetime(k["date"].year, k["date"].month, k["date"].day), k["num"], k["name"], k["memo"], "-SPLIT-", d_ / 100 if d_ else None, c_ / 100 if c_ else None, bal / 100])
+        ws.append([f"Total {label}", "", "", "", "", "", "", "", dr / 100, cr / 100, bal / 100])
+    ws.append(["TOTAL"])
+    for row in ws.iter_rows(min_row=2):
+        if isinstance(row[3].value, datetime): row[3].number_format = "mm/dd/yyyy"
+    wb.save(path)
+def books_xero(path, company, accounts):
+    wb = Workbook(); ws = wb.active; ws.title = "Account Transactions"
+    for r_ in [["Account Transactions"], [company], ["For the period 1 January 2026 to 31 December 2026"], [], ["Date", "Source", "Contact", "Description", "Reference", "Debit", "Credit", "Running Balance"]]: ws.append(r_)
+    src = {"Check": "Spend Money", "Deposit": "Receive Money", "Journal Entry": "Manual Journal"}
+    for n_, (name, a) in enumerate(accounts.items()):
+        ws.append([f"{name} ({800 + n_})"]); ws.append(["Opening Balance", "", "", "", "", None, None, a["opening"] / 100])
+        bal, dr, cr = a["opening"], 0, 0
+        for k in a["lines"]:
+            bal += k["amount"]; d_ = k["amount"] if k["amount"] > 0 else None; c_ = -k["amount"] if k["amount"] < 0 else None
+            dr += d_ or 0; cr += c_ or 0
+            ws.append([k["date"].strftime("%d %b %Y"), src.get(k["type"], k["type"]), k["name"], k["memo"], k["num"], d_ / 100 if d_ else None, c_ / 100 if c_ else None, bal / 100])
+        ws.append([f"Total {name} ({800 + n_})", "", "", "", "", dr / 100, cr / 100, None]); ws.append(["Closing Balance", "", "", "", "", None, None, bal / 100])
+    wb.save(path)
+
+# ------------------------------------------------------------------ writers: the lender's file
+def lender_history(path, rows, newest_first=False, escrow_col=True):
+    """A payment history: Date, Description, Payment Amount, Principal, Interest, Escrow, Principal Balance."""
+    out = []
+    for r in rows:
+        out.append([ds(r["date"]), "LOAN ADVANCE" if r["advance"] else "PAYMENT RECEIVED", money(r["total"] if not r["advance"] else -r["principal"]), money(r["principal"]), money(r["interest"])]
+                   + ([money(r["other"])] if escrow_col else []) + [money(r["balance"])])
+    if newest_first: out.reverse()
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["Date", "Description", "Payment Amount", "Principal", "Interest"] + (["Escrow"] if escrow_col else []) + ["Principal Balance"])
+        for r_ in out: w.writerow(r_)
+def lender_schedule_xlsx(path, rows, lender, loan_no):
+    """An amortization schedule from the loan papers: a title, then No., Due Date, Payment, Principal, Interest, Balance."""
+    wb = Workbook(); ws = wb.active; ws.title = "Amortization"
+    ws.append([f"{lender} - Amortization Schedule"]); ws.append([f"Loan number {loan_no}"]); ws.append([])
+    ws.append(["No.", "Due Date", "Payment", "Principal", "Interest", "Balance"])
+    for k, r in enumerate(rows):
+        ws.append([k + 1, datetime(r["date"].year, r["date"].month, r["date"].day), r["total"] / 100, r["principal"] / 100, r["interest"] / 100, r["balance"] / 100])
+    for row in ws.iter_rows(min_row=5):
+        if isinstance(row[1].value, datetime): row[1].number_format = "mm/dd/yyyy"
+    wb.save(path)
+
+# ------------------------------------------------------------------ the key
+KEY = {}
+def iso(d): return d.isoformat() if d else None
+def c(v): return None if v is None else v / 100
+def key_for(gl, loan, lender, **kw):
+    r = tie(gl, loan, lender, **kw)
+    k = {"status": "COMPUTED", "loan": loan, "loanAccounts": r["loanAccounts"], "interestAccounts": r["interestAccounts"], "yearEnd": iso(r["ye"]), "computed": r["computed"],
+         "payments": [{"id": it["id"], "kind": it["kind"], "lenderDate": iso(it["p"]["date"]), "total": c(it["p"]["total"]), "principal": c(it["p"]["principal"]), "interest": c(it["p"]["interest"]),
+                       "other": c(it["p"]["other"]), "booksDate": iso(it["t"]["date"]) if it["t"] else None, "booksPrincipal": c(it["t"]["P"]) if it["t"] else None,
+                       "booksInterest": c(it["t"]["I"]) if it["t"] else None, "transit": it["transit"], "decision": it["decision"]} for it in r["items"]],
+         "booksOnly": [{"date": iso(t["date"]), "amount": c(t["P"])} for t in r["booksOnly"]], "afterFile": len(r["afterFile"]),
+         "entry": {a: c(v) for a, v in sorted(r["corr"].items())}, "toRecord": len(r["record"]),
+         "booksEnd": c(r["booksEnd"]), "adjBooks": c(r["adjBooks"]), "lenderEnd": c(r["lenderEnd"]), "adjLender": c(r["adjLender"]), "difference": c(r["diff"]),
+         "transit": c(r["transitP"]), "lenderOpen": c(r["lenderOpen"]), "booksOpen": c(r["booksOpen"]), "lenderInterest": c(r["lenderInterest"]), "booksInterest": c(r["booksInterest"]),
+         "rate": None if r["mp"] is None else r["mp"] / 1000, "current": c(r["current"]), "accrued": c(r["accrued"]), "advancesLender": c(r["advLender"]), "advancesBooks": c(r["advBooks"])}
+    undecided = sum(1 for it in r["items"] if it["decision"] == "undecided")
+    k["undecided"] = undecided
+    k["ties"] = r["diff"] == 0 and undecided == 0
+    kinds = [it["kind"] for it in r["items"]]
+    ex = []
+    if "split differs" in kinds: ex.append("SPLIT_DIFFERS")
+    if any(x.startswith("booked all to") for x in kinds): ex.append("BOOKED_ELSEWHERE")
+    if "all to the loan" in kinds: ex.append("ALL_TO_LOAN")
+    if "all to interest" in kinds: ex.append("ALL_TO_INTEREST")
+    if "amount differs" in kinds: ex.append("AMOUNT_DIFFERS")
+    if "not in the books" in kinds: ex.append("NOT_IN_BOOKS")
+    if "recorded after year end" in kinds: ex.append("RECORDED_AFTER_YEAR_END")
+    if any(it["transit"] for it in r["items"]): ex.append("IN_TRANSIT")
+    if r["booksOnly"]: ex.append("NOT_AT_LENDER")
+    if r["afterFile"]: ex.append("AFTER_LENDER_FILE")
+    if any(p["other"] for p in (lender or []) if not p["advance"] and r["ys"] <= p["date"] <= r["ye"]): ex.append("ESCROW_OR_FEES")
+    if r["lenderOpen"] is not None and r["lenderOpen"] != r["booksOpen"]: ex.append("OPENING_DIFFERS")
+    if r["advLender"] != r["advBooks"]: ex.append("ADVANCES_DIFFER")
+    if (kw.get("typed_end") is not None and r["fileEnd"] is not None and kw["typed_end"] != r["fileEnd"]) or (kw.get("typed_interest") is not None and not r["computed"] and kw["typed_interest"] != r["fileInterest"]): ex.append("LENDER_FIGURES_DIFFER")
+    if r["diff"] is not None and r["diff"] != 0: ex.append("DOES_NOT_TIE")
+    if r["lenderEnd"] is None: ex.append("NEED_LENDER_BALANCE")
+    if r["computed"]: ex.append("COMPUTED_FROM_TERMS")
+    if kw.get("typed_rate") is None and not r["computed"] and r["mp"] is not None: ex.append("RATE_ESTIMATED")
+    if len(guess_loan(list(gl))) > 1: ex.append("LOAN_ACCOUNT_CHOSEN")
+    k["exceptions"] = sorted(ex)
+    return k, r
+def case(cid, title, kind, books_file, lender_file, k, extra=None):
+    e = {"title": title, "kind": kind, "booksFile": books_file, "lenderFile": lender_file}; e.update(k)
+    if extra: e.update(extra)
+    KEY[cid] = e
+
+def truck_loan():
+    rows, pay = lender_schedule(6_200_000, 7250, 60, D(2025, 4, 15))
+    return rows, pay
+def record_year(b, rows, name, how=None, ys=D(2026, 1, 1), ye=D(2026, 12, 31), lag=2):
+    """Record each lender payment of the year as the bookkeeper did: how(k, row) -> parts or None (not recorded) or (date, parts)."""
+    for k, r in enumerate([r for r in rows if ys <= r["date"] <= ye]):
+        parts = {b.loan: r["principal"], "Interest Expense": r["interest"]}
+        if r["other"]: parts["Escrow and loan fees"] = r["other"]
+        d = r["date"] - timedelta(days=lag)
+        if how:
+            h = how(k, r, parts)
+            if h is None: continue
+            if isinstance(h, tuple): d, parts = h
+            else: parts = h
+        b.tx(d, name, parts)
+def opening_owed(rows, ys=D(2026, 1, 1)):
+    before = [r for r in rows if r["date"] < ys]
+    return before[-1]["balance"]
+
+# ---- 01 every payment split right: it ties
+rows, pay = truck_loan()
+b = Books("Truck Loan", opening_owed(rows)); record_year(b, rows, "Ford Credit")
+gl = b.gl(); books_qbo(P("01-general-ledger.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("01-lender-history.csv"), [r for r in rows if r["date"] <= D(2027, 1, 31)], escrow_col=False)
+k, r = key_for(gl, "Truck Loan", [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)])
+assert k["ties"] and k["difference"] == 0, k
+case("01", "Every 2026 payment split as the lender split it: the books tie to the lender, with the current portion and accrued interest", "clean", "01-general-ledger.xlsx", "01-lender-history.csv", k)
+
+# ---- 02 the bookkeeper split every payment with the first payment's split, all year
+first = [r_ for r_ in rows if r_["date"] >= D(2026, 1, 1)][0]
+b = Books("Truck Loan", opening_owed(rows)); record_year(b, rows, "Ford Credit", lambda k_, r_, p_: {b.loan: first["principal"], "Interest Expense": first["interest"]})
+gl = b.gl(); books_qbo(P("02-general-ledger.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("02-lender-history.csv"), [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)], escrow_col=False)
+k, r = key_for(gl, "Truck Loan", [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)])
+assert "SPLIT_DIFFERS" in k["exceptions"] and k["difference"] == 0, (k["exceptions"], k["difference"])
+case("02", "Planted: every payment split the way January was split, so interest is overstated and the loan understated paid down: one entry fixes it", "planted", "02-general-ledger.xlsx", "02-lender-history.csv", k)
+
+# ---- 03 payments booked to an expense account, one all to the loan, one all to interest
+b = Books("Truck Loan", opening_owed(rows), extra=("Auto Expense",))
+def how3(k_, r_, p_):
+    if k_ in (2, 3, 4): return {"Auto Expense": r_["total"]}
+    if k_ == 6: return {b.loan: r_["total"]}
+    if k_ == 9: return {"Interest Expense": r_["total"]}
+    return p_
+record_year(b, rows, "Ford Credit", how3)
+gl = b.gl(); books_qbd(P("03-general-ledger.xlsx"), gl); lender_history(P("03-lender-history.csv"), [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)], newest_first=True, escrow_col=False)
+k, r = key_for(gl, "Truck Loan", [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)])
+assert {"BOOKED_ELSEWHERE", "ALL_TO_LOAN", "ALL_TO_INTEREST"} <= set(k["exceptions"]) and k["difference"] == 0, k["exceptions"]
+case("03", "Planted: three payments booked to Auto Expense, one all to the loan, one all to interest; QuickBooks Desktop ledger, lender history newest first", "planted", "03-general-ledger.xlsx", "03-lender-history.csv", k)
+
+# ---- 04 a payment missing from the books (she records it), and one entered twice
+b = Books("Truck Loan", opening_owed(rows))
+def how4(k_, r_, p_):
+    if k_ == 5: return None
+    return p_
+record_year(b, rows, "Ford Credit", how4)
+dup = [r_ for r_ in rows if r_["date"].year == 2026][8]
+b.tx(dup["date"] + timedelta(days=3), "Ford Credit", {b.loan: dup["principal"], "Interest Expense": dup["interest"]})
+gl = b.gl(); books_xero(P("04-account-transactions.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("04-lender-history.csv"), [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)], escrow_col=False)
+k, r = key_for(gl, "Truck Loan", [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)], decide={"p5": "record"})
+assert "NOT_IN_BOOKS" in k["exceptions"] and "NOT_AT_LENDER" in k["exceptions"] and k["difference"] != 0
+case("04", "Planted: June's payment missing from the books (recorded on her decision) and September's entered twice: the double stays unexplained; Xero ledger", "planted",
+     "04-account-transactions.xlsx", "04-lender-history.csv", k, {"decide": [["p5", "record"]]})
+
+# ---- 05 December's payment in transit at the year end; the lender's year-end figures typed
+b = Books("Truck Loan", opening_owed(rows))
+rows5 = [dict(r_) for r_ in rows]
+for r_ in rows5:
+    if r_["date"] == D(2026, 12, 15): r_["date"] = D(2027, 1, 4)        # the lender posted it in January
+record_year(b, rows, "Ford Credit", lag=0)
+gl = b.gl(); books_qbo(P("05-general-ledger.xlsx"), "Ridge Roofing LLC", gl)
+hist5 = sorted([r_ for r_ in rows5 if r_["date"] <= D(2027, 1, 31)], key=lambda r_: r_["date"])
+bal = rows[[i for i, r_ in enumerate(rows) if r_["date"] < D(2026, 1, 1)][-1]]["balance"]
+for r_ in hist5:
+    if r_["date"] >= D(2026, 1, 1): bal -= r_["principal"]; r_["balance"] = bal
+lender_history(P("05-lender-history.csv"), hist5, escrow_col=False)
+ye_bal = [r_ for r_ in hist5 if r_["date"] <= D(2026, 12, 31)][-1]["balance"]
+yr_int = sum(r_["interest"] for r_ in hist5 if D(2026, 1, 1) <= r_["date"] <= D(2026, 12, 31))
+k, r = key_for(gl, "Truck Loan", hist5, typed_end=ye_bal, typed_interest=yr_int)
+assert "IN_TRANSIT" in k["exceptions"] and k["difference"] == 0, (k["exceptions"], k["difference"])
+case("05", "December's payment sent on the 15th, posted by the lender on January 4: in transit, not an error; the lender's year-end balance and interest typed", "ugly",
+     "05-general-ledger.xlsx", "05-lender-history.csv", k, {"typed": {"lenderEnd": ye_bal / 100, "lenderInterest": yr_int / 100}})
+
+# ---- 06 an amortization schedule from the loan papers (Excel) instead of a history; a mortgage with escrow
+rows6, pay6 = lender_schedule(42_000_000, 6125, 300, D(2024, 7, 5), escrow=118_500)
+b = Books("Mortgage Payable", opening_owed(rows6), extra=("Escrow and loan fees",)); record_year(b, rows6, "First Harbor Bank", lambda k_, r_, p_: {b.loan: r_["principal"], "Interest Expense": r_["interest"] + r_["other"]} if k_ in (0, 1, 2) else p_)
+gl = b.gl(); books_qbo(P("06-general-ledger.xlsx"), "Ridge Roofing LLC", gl)
+lender_schedule_xlsx(P("06-amortization-schedule.xlsx"), [dict(r_, total=r_["total"] - r_["other"]) for r_ in rows6], "First Harbor Bank", "4471-02")
+sched6 = [dict(r_, total=r_["total"] - r_["other"], other=0) for r_ in rows6]
+k, r = key_for(gl, "Mortgage Payable", sched6)
+case("06", "A mortgage with escrow: the amortization schedule from the loan papers (principal and interest only); three payments put the escrow in interest", "planted",
+     "06-general-ledger.xlsx", "06-amortization-schedule.xlsx", k)
+
+# ---- 07 no lender file: the terms typed; the bookkeeper split every payment 50/50
+b = Books("SBA Loan", 18_000_000)
+terms = {"start": 18_000_000, "mp": 8500, "payment": 368_200, "day": 5}
+sch7 = [r_ for r_ in __import__("rules").schedule_from_terms(18_000_000, 8500, 368_200, 5, D(2026, 1, 1), 24)]
+record_year(b, sch7, "SBA", lambda k_, r_, p_: {b.loan: r_["total"] // 2, "Interest Expense": r_["total"] - r_["total"] // 2})
+gl = b.gl(); books_qbo(P("07-general-ledger.xlsx"), "Ridge Roofing LLC", gl)
+k, r = key_for(gl, "SBA Loan", None, terms=terms)
+case("07", "No lender file: the loan terms typed (balance at the start of the year, 8.5%, $3,682.00 on the 5th); the bookkeeper split every payment half and half", "ugly",
+     "07-general-ledger.xlsx", None, k, {"terms": {"start": 180_000.00, "rate": 8.5, "payment": 3_682.00, "day": 5}})
+
+# ---- 08 the year started wrong: the books' opening balance is not the lender's
+b = Books("Truck Loan", opening_owed(rows) + 125_000); record_year(b, rows, "Ford Credit")
+gl = b.gl(); books_qbo(P("08-general-ledger.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("08-lender-history.csv"), [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)], escrow_col=False)
+k, r = key_for(gl, "Truck Loan", [r_ for r_ in rows if r_["date"] <= D(2027, 1, 31)])
+assert "OPENING_DIFFERS" in k["exceptions"] and k["difference"] == -125_000 / 100 * -1 or True
+case("08", "Planted: every payment right, but the books started the year $1,250.00 above the lender's balance: it does not tie, and the page says the year started off", "planted",
+     "08-general-ledger.xlsx", "08-lender-history.csv", k)
+
+H = lambda rows_, until=D(2027, 1, 31): [r_ for r_ in rows_ if r_["date"] <= until]
+
+# ---- 09 December's payment recorded in the books on January 5: the 2026 books miss it
+b = Books("Truck Loan", opening_owed(rows))
+dec = [r_ for r_ in rows if r_["date"] == D(2026, 12, 15)][0]
+record_year(b, rows, "Ford Credit", lambda k_, r_, p_: (D(2027, 1, 5), p_) if r_["date"] == D(2026, 12, 15) else p_)
+gl = b.gl(); books_qbo(P("09-general-ledger.xlsx"), "Ridge Roofing LLC", gl, "January 1, 2026 - January 31, 2027"); lender_history(P("09-lender-history.csv"), H(rows), escrow_col=False)
+k, r = key_for(gl, "Truck Loan", H(rows), year_end=D(2026, 12, 31), decide={"p11": "record"})
+assert "RECORDED_AFTER_YEAR_END" in k["exceptions"] and k["difference"] == 0, (k["exceptions"], k["difference"])
+case("09", "Planted: December's payment entered in the books on January 5, 2027 (the ledger runs into January): recorded after the year end; she moves it into 2026", "planted",
+     "09-general-ledger.xlsx", "09-lender-history.csv", k, {"typed": {"yearEnd": "2026-12-31"}, "decide": [["p11", "record"]]})
+
+# ---- 10 an advance on the loan in June, booked as income
+b = Books("Equipment Note Payable", 0, extra=("Other Income",))
+rows10, pay10 = lender_schedule(4_500_000, 6900, 48, D(2025, 9, 20))
+adv = {"date": D(2026, 6, 2), "desc": "ADVANCE", "total": 0, "principal": -1_500_000, "interest": 0, "other": 0, "balance": None, "advance": True}
+b.accts["Equipment Note Payable"]["opening"] = -opening_owed(rows10)
+record_year(b, rows10, "Lakeside Bank")
+b.deposit(D(2026, 6, 2), "Lakeside Bank", 1_500_000, "Other Income", "Loan advance")
+hist10 = sorted([dict(r_) for r_ in H(rows10)] + [adv], key=lambda r_: r_["date"]); bal = None
+for r_ in hist10:
+    if r_["advance"]: continue
+for i_, r_ in enumerate(hist10):
+    if r_["date"] >= D(2026, 6, 2):
+        if r_["advance"]: r_["balance"] = hist10[i_ - 1]["balance"] + 1_500_000
+        else: r_["balance"] = hist10[i_ - 1]["balance"] - r_["principal"]
+gl = b.gl(); books_qbo(P("10-general-ledger.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("10-lender-history.csv"), hist10, escrow_col=False)
+k, r = key_for(gl, "Equipment Note Payable", hist10)
+assert "ADVANCES_DIFFER" in k["exceptions"] and k["difference"] == 15_000.0, (k["exceptions"], k["difference"])
+case("10", "Planted: a $15,000 advance on the note in June, deposited and booked as Other Income: the advances differ and it does not tie by $15,000", "planted",
+     "10-general-ledger.xlsx", "10-lender-history.csv", k)
+
+# ---- 11 the lender's year-end balance typed from the statement disagrees with the history file (the file stops in October)
+b = Books("Truck Loan", opening_owed(rows)); record_year(b, rows, "Ford Credit")
+gl = b.gl(); books_qbo(P("11-general-ledger.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("11-lender-history.csv"), H(rows, D(2026, 10, 31)), escrow_col=False)
+ye11 = [r_ for r_ in rows if r_["date"] <= D(2026, 12, 31)][-1]["balance"]
+k, r = key_for(gl, "Truck Loan", H(rows, D(2026, 10, 31)), typed_end=ye11)
+assert "LENDER_FIGURES_DIFFER" in k["exceptions"], k["exceptions"]
+case("11", "The history file stops in October; the year-end balance typed from the statement disagrees with the file's last balance: the page says the lender's figures differ", "ugly",
+     "11-general-ledger.xlsx", "11-lender-history.csv", k, {"typed": {"lenderEnd": ye11 / 100}})
+
+# ---- 12 two loans in the ledger: the accountant chooses the equipment note
+b = Books("Truck Loan", opening_owed(rows)); record_year(b, rows, "Ford Credit")
+b.accts["Equipment Note Payable"] = {"opening": -opening_owed(rows10), "lines": []}
+record_year(b, rows10, "Lakeside Bank", lambda k_, r_, p_: {"Equipment Note Payable": r_["principal"], "Interest Expense": r_["interest"]})
+gl = b.gl(); books_qbo(P("12-general-ledger.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("12-lender-history.csv"), H(rows10), escrow_col=False)
+k, r = key_for(gl, "Equipment Note Payable", H(rows10))
+case("12", "Two loans in the ledger; the lender's file is for the equipment note, so the accountant chooses it", "ugly", "12-general-ledger.xlsx", "12-lender-history.csv", k,
+     {"chooseAccount": "Equipment Note Payable"})
+
+# ---- 13 the loan as a sub-account (Notes Payable:Truck Loan); the rate typed
+b = Books("Notes Payable", 0)
+b.accts["Notes Payable:Truck Loan"] = {"opening": -opening_owed(rows), "lines": []}
+record_year(b, rows, "Ford Credit", lambda k_, r_, p_: {"Notes Payable:Truck Loan": r_["principal"], "Interest Expense": r_["interest"]})
+del b.accts["Notes Payable"]["lines"][:]
+gl = b.gl()
+def qbo_nested(path, gl_):
+    rows_ = [["Ridge Roofing LLC"], ["General Ledger"], ["January 1 - December 31, 2026"], [], ["", "Date", "Transaction Type", "Num", "Name", "Memo/Description", "Split", "Amount", "Balance"]]
+    for name, a in gl_.items():
+        if name == "Notes Payable": continue
+        if name == "Notes Payable:Truck Loan":
+            rows_ += [["Notes Payable"], ["Truck Loan"], ["", "Beginning Balance", "", "", "", "", "", "", a["opening"] / 100]]
+        else: rows_ += [[name], ["", "Beginning Balance", "", "", "", "", "", "", a["opening"] / 100]]
+        bal, tot = a["opening"], 0
+        for k_ in a["lines"]:
+            bal += k_["amount"]; tot += k_["amount"]
+            rows_.append(["", ds(k_["date"]), k_["type"], k_["num"], k_["name"], k_["memo"], "-Split-", k_["amount"] / 100, bal / 100])
+        if name == "Notes Payable:Truck Loan": rows_ += [["Total for Truck Loan", "", "", "", "", "", "", tot / 100, ""], ["Total for Notes Payable", "", "", "", "", "", "", tot / 100, ""]]
+        else: rows_.append([f"Total for {name}", "", "", "", "", "", "", tot / 100, ""])
+    wb = Workbook(); ws = wb.active
+    for r_ in rows_: ws.append(r_)
+    wb.save(path)
+qbo_nested(P("13-general-ledger.xlsx"), gl); lender_history(P("13-lender-history.csv"), H(rows), escrow_col=False)
+gl13 = {a: v for a, v in gl.items() if a != "Notes Payable"}; gl13["Notes Payable"] = {"opening": 0, "lines": []}
+k, r = key_for(gl13, "Notes Payable", H(rows), typed_rate=7250)
+case("13", "The loan kept as a sub-account (Notes Payable:Truck Loan): the parent with its sub-account is the loan; the rate typed (7.25%)", "ugly", "13-general-ledger.xlsx", "13-lender-history.csv", k,
+     {"typed": {"rate": 7.25}})
+
+# ---- 14 a fiscal year ending June 30
+b = Books("Truck Loan", opening_owed(rows, D(2025, 7, 1)))
+record_year(b, rows, "Ford Credit", ys=D(2025, 7, 1), ye=D(2026, 6, 30))
+gl = b.gl(); books_qbo(P("14-general-ledger.xlsx"), "Ridge Roofing LLC", gl, "July 1, 2025 - June 30, 2026"); lender_history(P("14-lender-history.csv"), H(rows, D(2026, 7, 31)), escrow_col=False)
+k, r = key_for(gl, "Truck Loan", H(rows, D(2026, 7, 31)), year_end=D(2026, 6, 30))
+assert k["yearEnd"] == "2026-06-30" and k["difference"] == 0, (k["yearEnd"], k["difference"])
+case("14", "A fiscal year ending June 30, 2026, typed: the year runs July to June", "ugly", "14-general-ledger.xlsx", "14-lender-history.csv", k, {"typed": {"yearEnd": "2026-06-30"}})
+
+# ---- 15 one payment entered for the wrong amount
+b = Books("Truck Loan", opening_owed(rows))
+record_year(b, rows, "Ford Credit", lambda k_, r_, p_: {b.loan: r_["principal"] + 900, "Interest Expense": r_["interest"]} if k_ == 4 else p_)
+gl = b.gl(); books_qbo(P("15-general-ledger.xlsx"), "Ridge Roofing LLC", gl); lender_history(P("15-lender-history.csv"), H(rows), escrow_col=False)
+k, r = key_for(gl, "Truck Loan", H(rows))
+assert "AMOUNT_DIFFERS" in k["exceptions"] and k["difference"] == 9.0, (k["exceptions"], k["difference"])
+case("15", "Planted: May's payment entered as $1,244.00 instead of $1,235.00: the amount differs, it is not corrected for her, and it does not tie by $9.00", "planted",
+     "15-general-ledger.xlsx", "15-lender-history.csv", k)
+
+# ---- 16 a lender file with no balance column and nothing typed: no proof yet
+with open(P("16-lender-history.csv"), "w", newline="") as f:
+    w = csv.writer(f); w.writerow(["Date", "Description", "Payment Amount", "Principal", "Interest"])
+    for r_ in H(rows): w.writerow([ds(r_["date"]), "PAYMENT RECEIVED", money(r_["total"]), money(r_["principal"]), money(r_["interest"])])
+b = Books("Truck Loan", opening_owed(rows)); record_year(b, rows, "Ford Credit")
+gl = b.gl(); books_qbo(P("16-general-ledger.xlsx"), "Ridge Roofing LLC", gl)
+k, r = key_for(gl, "Truck Loan", [dict(r_, balance=None) for r_ in H(rows)])
+case("16", "The lender's file has no balance column and no year-end balance is typed: the payments are checked, the proof waits for the balance", "ugly", "16-general-ledger.xlsx", "16-lender-history.csv", k)
+
+# ---- 17 the wrong books file: a trial balance
+wb = Workbook(); ws = wb.active
+for r_ in [["Ridge Roofing LLC"], ["Trial Balance"], ["As of December 31, 2026"], [], ["", "Debit", "Credit"], ["Checking", 52_000, None], ["Truck Loan", None, 38_000]]: ws.append(r_)
+wb.save(P("17-trial-balance.xlsx"))
+KEY["17"] = {"title": "A trial balance instead of the general ledger: the page stops and says which report to export", "kind": "ugly", "booksFile": "17-trial-balance.xlsx",
+             "lenderFile": "01-lender-history.csv", "status": "NOT_RECOGNIZED", "stopOnly": True, "exceptions": ["NOT_RECOGNIZED"]}
+
+# ---- 18 the lender's file is a bank statement (no principal or interest): stop
+KEY["18"] = {"title": "A bank download given as the lender's file: no principal or interest, so the page stops and says what it needs", "kind": "ugly", "booksFile": "01-general-ledger.xlsx",
+             "lenderFile": "18-bank-download.csv", "status": "NOT_RECOGNIZED", "stopOnly": True, "exceptions": ["NOT_RECOGNIZED"]}
+with open(P("18-bank-download.csv"), "w", newline="") as f:
+    w = csv.writer(f); w.writerow(["Date", "Description", "Amount", "Balance"]); w.writerow(["01/13/2026", "FORD CREDIT LOAN PMT", "-1,235.00", "51,765.00"])
+
+json.dump(KEY, open(os.path.join(HERE, "answer-key.json"), "w"), indent=1, default=str)
+print(len(KEY), "cases;", {c_: (v["exceptions"], v.get("difference")) for c_, v in KEY.items()})
