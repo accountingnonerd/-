@@ -96,7 +96,7 @@ const server = http.createServer((req, res) => { const f = path.join(ROOT, decod
     const fadeIn = (d) => clamp((t - sc.start) / d, 0, 1), fadeOut = (d) => clamp((sc.end - t) / d, 0, 1);
     const hOp = (prev && prev.headline === sc.headline ? 1 : fadeIn(0.4)) * (next && next.headline === sc.headline ? 1 : fadeOut(0.25));
     const sOp = Math.min(fadeIn(0.3), fadeOut(0.2));
-    const cardOp = sc.card ? (prev && prev.card === sc.card ? 1 : fadeIn(0.45)) * (next && next.card === sc.card ? 1 : (next ? fadeOut(0.35) : 1)) : 0;
+    const cardOp = sc.card ? (!prev || prev.card === sc.card ? 1 : fadeIn(0.45)) * (next && next.card === sc.card ? 1 : (next ? fadeOut(0.35) : 1)) : 0;
     const cursorOp = sc.cursor ? Math.min(fadeIn(0.3), next && next.cursor ? 1 : fadeOut(0.3)) : 0;
     const chipState = chips.map((c) => { const p = ease((t - c.t) / (c.land - c.t)), op = t < c.land ? clamp((t - c.t) / 0.25, 0, 1) : clamp(1 - (t - c.land) / 0.12, 0, 1);
       const to = toScreen(cam, c.to.x, c.to.y); return { id: c.id, html: c.html, x: mix(c.from.x, to.x, p), y: mix(c.from.y, to.y, p) - Math.sin(Math.PI * p) * 120, op, s: t < c.land ? 1 : 1 - 0.2 * clamp((t - c.land) / 0.3, 0, 1) }; });

@@ -64,5 +64,9 @@ It writes `tutorial.mp4` (1080 x 1350, the 4:5 shape LinkedIn's feed shows large
   `am_michael`) are set in the storyboard. To use a recorded human voice instead, replace the
   `vo-NN.wav` files.
 
+The first scene must be the title card with the question the tool answers. LinkedIn uses the
+video's first frame as the cover in the feed, so the first card is shown fully from frame 0 (it does
+not fade in). Check it: `ffmpeg -i tutorial.mp4 -frames:v 1 first.jpg`.
+
 Check before posting: watch it once with sound and once muted. Each caption should match what is on
 screen, the cursor should land on what it clicks, and every number should be readable on a phone.
