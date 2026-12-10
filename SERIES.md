@@ -29,6 +29,8 @@ From 2026-11-30 each agent also ships a 30 to 60 second tutorial video (`video/t
 with `tools/video/` from a storyboard: the real tool on the sample client, one idea per scene, narration
 with on-screen captions, and an end card that says how to get the tool and where the prompt is. Readers
 had said they could not see how the tools work or where to find the prompt. See `tools/video/README.md`.
+From 2026-12-10 the video's first frame is the title card with the question the tool answers, shown
+fully from frame 0: LinkedIn uses that frame as the cover in the feed. Check it before posting.
 
 | Series 2 | Process | Agent | Status |
 |---|---|---|---|
